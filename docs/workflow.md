@@ -84,7 +84,7 @@ Steps marked **Claude Code** do nothing in other agents.
    ```
 
    12526 is SonarQube Cloud and 1236702 is Claude; both are off on
-   agent-skills. The apps stay installed and keep their other access. Send
+   agent-skills-work. The apps stay installed and keep their other access. Send
    `"setting": true` to bring one back, for example before you turn on
    SonarQube Cloud analysis for the repo.
 

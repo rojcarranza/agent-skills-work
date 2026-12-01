@@ -1,4 +1,4 @@
-# agent-skills
+# agent-skills-work
 
 Agent skills for code review, code comprehension, repository onboarding,
 root-cause investigation and DevOps team workflows. Each skill is one
@@ -21,7 +21,7 @@ installs, pins and records what you load in your own `cali.yaml` and
    folder:
 
    ```bash
-   cali setup github:rojcarranza/agent-skills
+   cali setup github:rojcarranza/agent-skills-work
    cali load roj-one-slide
    cali status -g          # what is installed, and what has a newer version
    cali update -g          # newer versions; add --apply to take them
@@ -31,12 +31,18 @@ installs, pins and records what you load in your own `cali.yaml` and
    the Linux home and `%USERPROFILE%` (what Windows-side VS Code and
    JetBrains read).
 
+   This repo was called `agent-skills` before. GitHub forwards the old
+   address, so an earlier `cali setup github:rojcarranza/agent-skills` keeps
+   working. To use the new name, change that line under `sources:` in your
+   own `cali.yaml`; running `cali setup` again with the new name lists both,
+   and `cali load` then asks which one to use.
+
 **The extras, with `install.py`** — personal instructions, the Superpowers
 start-up note, the JetBrains instruction block, the removal of the retired GitHub MCP server entry and
 `graphify`. It installs no skills and never runs `cali`:
 
 ```bash
-git clone https://github.com/rojcarranza/agent-skills && cd agent-skills
+git clone https://github.com/rojcarranza/agent-skills-work && cd agent-skills-work
 python3 install.py --target both        # or claude / copilot
 python3 install.py --status             # what it wrote, leftovers
 ```
@@ -55,18 +61,18 @@ longer touched; `cali doctor` lists them. Earlier versions of `install.py`
 also linked `~/.config/cali/cali.yaml` to this clone's `cali.yaml`. If you
 ran one, remove the link so Cali writes your loads in your own file, not in
 the clone: `rm ~/.config/cali/cali.yaml` (or under `$CALI_CONFIG_DIR` /
-`$XDG_CONFIG_HOME`), then run `cali setup github:rojcarranza/agent-skills`.
+`$XDG_CONFIG_HOME`), then run `cali setup github:rojcarranza/agent-skills-work`.
 
 To add or drop a skill in the list, edit `cali.yaml` here.
 
-**Only some skills, with Node.js** — `npx skills add rojcarranza/agent-skills`
+**Only some skills, with Node.js** — `npx skills add rojcarranza/agent-skills-work`
 (interactive), or `-s <skill> -a github-copilot -g`.
 
 **In a team repository** — run Cali inside that repo, without `-g`, naming
 each skill's folder:
 
 ```bash
-cali add github:rojcarranza/agent-skills//skills/roj-review-code --target copilot
+cali add github:rojcarranza/agent-skills-work//skills/roj-review-code --target copilot
 cali add https://bitbucket.example.com/scm/PROJ/team-skills.git//skills/<name> --target copilot
 ```
 
@@ -100,7 +106,7 @@ tools, is in [docs/workflow.md](docs/workflow.md).
 
 **Archived:** `roj-idea-to-project` (raw app idea → build-ready project,
 for Claude Code) was removed in #92. The last commit that has it is
-[`4529a19`](https://github.com/rojcarranza/agent-skills/tree/4529a190bf9a455d2c02b7f896ca7aa41ae41778/skills/roj-idea-to-project);
+[`4529a19`](https://github.com/rojcarranza/agent-skills-work/tree/4529a190bf9a455d2c02b7f896ca7aa41ae41778/skills/roj-idea-to-project);
 `git checkout 4529a19 -- skills/roj-idea-to-project` brings it back.
 `install.py` no longer touches installed skills; delete an old copy by hand.
 

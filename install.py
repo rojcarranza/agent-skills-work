@@ -16,13 +16,13 @@ instructions into the Windows home (--windows-home PATH names it).
 
 This script installs no skills and never runs cali. Skills are installed by
 cali (https://github.com/rojcarranza/cali), which reads this repo's cali.yaml
-from GitHub: `cali setup github:rojcarranza/agent-skills` once, then
+from GitHub: `cali setup github:rojcarranza/agent-skills-work` once, then
 `cali load <skill>`. Here: personal instructions, the start-up note, the
 JetBrains block, removal of the retired GitHub MCP entry (RETIRED_MCP_SERVERS)
 and graphify (EXTERNALS), whose own CLI installs its skill.
 
 Any single skill also installs without this script, in any agent the
-`skills` CLI supports: npx skills add rojcarranza/agent-skills -s <name>.
+`skills` CLI supports: npx skills add rojcarranza/agent-skills-work -s <name>.
 """
 import argparse
 import contextlib
@@ -242,8 +242,12 @@ INSTRUCTIONS_OLD_RELS = (".apm/instructions/personal.instructions.md",)
 STARTUP_NOTE_SRC = REPO_ROOT / "instructions" / "superpowers.instructions.md"
 # JetBrains reads one global instruction file and not ~/.copilot/instructions.
 # install.py owns only the part between these markers; text outside is kept.
-JETBRAINS_BEGIN = "<!-- BEGIN agent-skills: written by install.py, edits inside are replaced -->"
-JETBRAINS_END = "<!-- END agent-skills -->"
+JETBRAINS_BEGIN = "<!-- BEGIN agent-skills-work: written by install.py, edits inside are replaced -->"
+JETBRAINS_END = "<!-- END agent-skills-work -->"
+# Also matches the markers written before the repo was renamed from agent-skills,
+# so that block is replaced in place instead of a second one being added.
+JETBRAINS_BLOCK = re.compile(
+    r"<!-- BEGIN agent-skills(-work)?: .*?<!-- END agent-skills(-work)? -->\n?", re.S)
 
 
 def instruction_path(target):
@@ -388,13 +392,9 @@ def inspect_jetbrains_instructions(path=None, label="copilot"):
         new, state, text = block, "missing", None
     else:
         current = current.replace("\r\n", "\n")
-        begin = current.find(JETBRAINS_BEGIN)
-        end = current.find(JETBRAINS_END, begin + 1) if begin >= 0 else -1
-        if begin >= 0 and end >= 0:
-            end += len(JETBRAINS_END)
-            if current[end:end + 1] == "\n":
-                end += 1
-            new = current[:begin] + block + current[end:]
+        found = JETBRAINS_BLOCK.search(current)
+        if found:
+            new = current[:found.start()] + block + current[found.end():]
             text = None
         else:
             sep = "" if not current.strip() else (
@@ -714,7 +714,7 @@ _RUN_STAMP = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
 def backup_dir(home=None):
     """Where install.py keeps what it moved aside, one folder per run, in
     the Linux home or, for the WSL Windows leg, in `home`."""
-    return (home or Path.home()) / ".agent-skills-backups" / _RUN_STAMP
+    return (home or Path.home()) / ".agent-skills-work-backups" / _RUN_STAMP
 
 
 def _move_aside(path, target, dry_run, home=None):
@@ -1033,7 +1033,7 @@ written. Either
       python3 install.py --windows-home /mnt/c/Users/<your Windows user>
   - or run install.py from Git Bash on Windows."""
 SKILLS_HINT = ("Skills are installed by cali, not this script: "
-               "`cali setup github:rojcarranza/agent-skills` once, then "
+               "`cali setup github:rojcarranza/agent-skills-work` once, then "
                "`cali load <skill>`. See the README.")
 
 

@@ -10,7 +10,7 @@ Cali reads this repo's skill list from GitHub, so no clone is needed:
 
 ```bash
 go install github.com/rojcarranza/cali/cmd/cali@latest   # or `make install` in a cali clone
-cali setup github:rojcarranza/agent-skills               # once
+cali setup github:rojcarranza/agent-skills-work          # once
 cali load roj-one-slide                                  # from any folder
 cali status -g                                           # installed, newer versions
 cali update -g --apply                                   # take newer versions
@@ -140,11 +140,14 @@ reads that folder; JetBrains does not, it reads one global file
 `%LOCALAPPDATA%\github-copilot\intellij\global-copilot-instructions.md` on
 Windows, per Microsoft's Java blog of July 9, 2025; the WSL run also writes
 the Windows one). `install.py` writes the note and the personal instructions
-there between `<!-- BEGIN agent-skills ... -->` and `<!-- END agent-skills -->`;
+there between `<!-- BEGIN agent-skills-work ... -->` and `<!-- END agent-skills-work -->`;
 text outside the markers is kept, and edits inside are replaced on the next run.
+A block an earlier run wrote under the repo's old name, between
+`<!-- BEGIN agent-skills ... -->` and `<!-- END agent-skills -->`, is replaced the
+same way, so the file never holds two.
 Claude gets none: it reads the global `~/.claude/CLAUDE.md`.
 An earlier `~/.claude/rules/personal.md` is moved to
-`~/.agent-skills-backups/<UTC time>/claude/` when its body is a version this repo shipped; an edited copy
+`~/.agent-skills-work-backups/<UTC time>/claude/` when its body is a version this repo shipped; an edited copy
 or a link is kept with a warning. A deployed file is replaced when it is
 missing, a version this repo shipped (any commit of that file), or the
 dotfiles repo's link; one you edited, or a link to anything else, is kept
@@ -169,10 +172,10 @@ lists skill folders Cali did not install, and you can delete them by hand.
 Earlier versions also linked `~/.config/cali/cali.yaml` (or under
 `$CALI_CONFIG_DIR` / `$XDG_CONFIG_HOME`) to this clone's `cali.yaml`, so Cali
 wrote your loads into the clone. If you ran one, remove the link and run
-`cali setup github:rojcarranza/agent-skills` again:
+`cali setup github:rojcarranza/agent-skills-work` again:
 
 ```bash
-rm ~/.config/cali/cali.yaml    # only if it is a link into the agent-skills clone
+rm ~/.config/cali/cali.yaml    # only if it is a link into a clone of this repo
 ```
 
 A WSL run once wrote `.installed-from-wsl` into
@@ -438,7 +441,7 @@ Setup checklist:
    date, signed in.
 2. **Settings → Languages & Frameworks → GitHub Copilot → Chat → Agent** —
    enable agent mode. Restart the IDE if the toggle has just appeared.
-3. `cali setup github:rojcarranza/agent-skills`, then `cali load <skill>`
+3. `cali setup github:rojcarranza/agent-skills-work`, then `cali load <skill>`
    (needs a network that reaches GitHub), and `python install.py --target
    copilot` for the instructions; `--skills-only` only skips `graphify`, for
    a blocked PyPI.

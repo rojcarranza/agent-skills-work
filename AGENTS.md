@@ -1,4 +1,4 @@
-# agent-skills — instructions for agents working in this repo
+# agent-skills-work - instructions for agents working in this repo
 
 ## Track every change with an issue
 
