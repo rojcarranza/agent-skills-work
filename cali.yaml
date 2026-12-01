@@ -1,6 +1,6 @@
-# The skills agent-skills offers, as a list cali reads
+# The skills agent-skills-work offers, as a list cali reads
 # (https://github.com/rojcarranza/cali). install.py does not read or run it:
-# install cali, run `cali setup github:rojcarranza/agent-skills` once, then
+# install cali, run `cali setup github:rojcarranza/agent-skills-work` once, then
 # `cali load <skill>` from any folder. cali records each load in your own
 # cali.yaml and cali.lock. Copilot is the work agent, so every skill targets
 # [copilot], except roj-one-slide, which also targets Claude. Community refs

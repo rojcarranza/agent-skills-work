@@ -814,7 +814,7 @@ skills:
 
     def test_header_says_cali_reads_the_list(self):
         head = (install.REPO_ROOT / "cali.yaml").read_text("utf-8").split("version:")[0]
-        self.assertIn("cali setup github:rojcarranza/agent-skills", head)
+        self.assertIn("cali setup github:rojcarranza/agent-skills-work", head)
         self.assertNotIn("cali sync", head)
 
 
@@ -1029,16 +1029,17 @@ class TestInstructions(TempDirTest):
         self.assertNotIn("applyTo", text)  # front matter is dropped
 
     def test_jetbrains_keeps_own_text_and_replaces_only_the_block(self):
-        self.jetbrains.parent.mkdir(parents=True)
-        self.jetbrains.write_text("Mine above.\n\n" + install.JETBRAINS_BEGIN
-                                  + "\nstale\n" + install.JETBRAINS_END
-                                  + "\n\nMine below.\n")
-        self.deploy("copilot")
-        text = self.jetbrains.read_text()
-        self.assertTrue(text.startswith("Mine above.\n\n"))
-        self.assertTrue(text.endswith(install.JETBRAINS_END + "\n\nMine below.\n"))
-        self.assertNotIn("stale", text)
-        self.assertEqual(text.count(install.JETBRAINS_BEGIN), 1)
+        old = ("<!-- BEGIN agent-skills: written by install.py, edits inside are replaced -->",
+               "<!-- END agent-skills -->")  # what runs wrote before the rename (#142)
+        for begin, end in ((install.JETBRAINS_BEGIN, install.JETBRAINS_END), old):
+            self.jetbrains.parent.mkdir(parents=True, exist_ok=True)
+            self.jetbrains.write_text(f"Mine above.\n\n{begin}\nstale\n{end}\n\nMine below.\n")
+            self.deploy("copilot")
+            text = self.jetbrains.read_text()
+            self.assertTrue(text.startswith("Mine above.\n\n" + install.JETBRAINS_BEGIN), begin)
+            self.assertTrue(text.endswith(install.JETBRAINS_END + "\n\nMine below.\n"), begin)
+            self.assertNotIn("stale", text)
+            self.assertEqual(text.count(install.JETBRAINS_BEGIN), 1)
 
     def test_jetbrains_appends_the_block_to_a_file_without_markers(self):
         self.jetbrains.parent.mkdir(parents=True)
@@ -1229,7 +1230,7 @@ class TestMain(TempDirTest):
             with self.subTest(target=t):
                 self.assertFalse((home / f"mcp-{t}.json").exists())
                 self.assertFalse((home / t).exists())
-        self.assertIn("cali setup github:rojcarranza/agent-skills", out)
+        self.assertIn("cali setup github:rojcarranza/agent-skills-work", out)
 
     def test_run_removes_the_github_entry_it_wrote(self):
         home = self.tmp / "home"
@@ -1558,8 +1559,7 @@ class TestWindowsLeg(TempDirTest):
         code, calls, _, _ = self.wsl_main()
         self.assertEqual(code, 0)
         self.assertEqual(calls, [])
-        self.assertIn("BEGIN agent-skills",
-                      (self.win / "jetbrains.md").read_text(encoding="utf-8"))
+        self.assertIn(install.JETBRAINS_BEGIN, (self.win / "jetbrains.md").read_text(encoding="utf-8"))
         self.assertFalse((self.win / ".copilot").exists())
 
     def test_windows_home_flag_names_the_home(self):

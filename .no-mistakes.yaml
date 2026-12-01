@@ -38,7 +38,7 @@ gates:
       done
       test -f "$HOME/.copilot/instructions/personal.instructions.md"
       test -f "$HOME/.copilot/instructions/superpowers.instructions.md"
-      grep -q "BEGIN agent-skills" "$HOME/.config/github-copilot/intellij/global-copilot-instructions.md"
+      grep -q "BEGIN agent-skills-work" "$HOME/.config/github-copilot/intellij/global-copilot-instructions.md"
       test ! -e "$HOME/.claude/rules/personal.md"
       cat > "$HOME/.claude.json" <<EOF
       {"mcpServers": {"github-mcp-server": {"type": "http", "url": "https://api.githubcopilot.com/mcp/"}, "neon": {"command": "x"}}}
