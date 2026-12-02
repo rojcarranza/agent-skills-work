@@ -4,7 +4,7 @@
 no_ci: true
 allow_repo_commands: false
 commands:
-  lint: uv run --no-project --python 3.12 python tools/sync_shared.py --check
+  lint: "uv run --no-project --python 3.12 python tools/sync_shared.py --check && baseline lint ."
 gates:
   - name: unittest-suite
     after: test
@@ -65,3 +65,10 @@ gates:
         grep -qE "^[^a-zA-Z0-9]*${n}[[:space:]]*$" "${TMPDIR:-/tmp}/skills-list.clean" || { echo "$n not discovered"; exit 1; }
       done
       '
+auto_fix:
+  rebase: 0
+  lint: 0
+  test: 0
+  document: 0
+  ci: 0
+  review: 0
