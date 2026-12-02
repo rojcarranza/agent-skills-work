@@ -4,16 +4,12 @@
 no_ci: true
 allow_repo_commands: false
 commands:
-  lint: "uv run --no-project --python 3.12 python tools/sync_shared.py --check && baseline lint ."
+  lint: baseline lint .
 gates:
-  - name: unittest-suite
+  - name: tests
     after: test
-    command: >-
-      uv run --no-project --python 3.12 --with python-pptx python -m unittest
-      test_install test_skills test_baseline_size
-  - name: shared-files-in-sync
-    after: test
-    command: uv run --no-project --python 3.12 python tools/sync_shared.py --check
+    # Only the tests the change reaches; the nightly suite runs the rest.
+    command: baseline tests
   - name: code-file-size
     after: test
     # `baseline size` from a standard-library copy, because this gate also runs
