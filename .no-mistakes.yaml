@@ -1,6 +1,7 @@
 # Gates run locally (Actions is off, docs/workflow.md).
-# CI used Python 3.12, so every Python command runs under uv's 3.12. Windows
-# (Git Bash) and Ubuntu run the suite by hand, see AGENTS.md.
+# The tests run under uv's Python 3.12 with python-pptx, so no test skips. Lint
+# and the picker need the baseline program on the computer. Windows (Git Bash)
+# and Ubuntu run the suite by hand, see AGENTS.md.
 no_ci: true
 allow_repo_commands: false
 commands:
@@ -12,8 +13,7 @@ gates:
     command: baseline tests
   - name: code-file-size
     after: test
-    # `baseline size` from a standard-library copy, because this gate also runs
-    # on computers without the baseline program. Keep the words "baseline size"
+    # `baseline size` from a standard-library copy. Keep the words "baseline size"
     # here: baseline's own check finds this gate by them.
     command: uv run --no-project --python 3.12 python tools/baseline_size.py
   - name: installer-smoke
