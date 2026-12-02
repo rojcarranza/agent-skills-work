@@ -21,8 +21,8 @@
 ## Commits and pull requests
 
 - Branch names are `<type>/<short-topic>`, matching the change:
-  `feat/skills-inventory`, `fix/soundboarding-default-dir`, `docs/...`,
-  `test/...`, `chore/...`. Never commit on a branch a session or harness
+  feat/skills-inventory, fix/soundboarding-default-dir, docs/...,
+  test/..., chore/.... Never commit on a branch a session or harness
   named after itself (such as `<agent>/...`): create the descriptive branch
   first, even when the session or harness starts on another one.
 
@@ -42,6 +42,9 @@
 
 ## Before pushing
 
+Quick check, in seconds: `python3 tools/sync_shared.py --check && python3 -m unittest test_baseline_size`.
+The gate runs only the tests a change reaches (`baseline tests`); the nightly full suite is `uv run --no-project --python 3.12 --with python-pptx python -m unittest test_install test_skills test_baseline_size`.
+
 ```bash
 python3 -m unittest test_install test_skills test_baseline_size
 python3 tools/sync_shared.py --check
@@ -50,8 +53,19 @@ python3 tools/baseline_size.py
 
 Push through `git push no-mistakes <branch>`, never `origin`: the
 `.no-mistakes.yaml` gates (the checks above, an installer smoke test and the skills
-listing) run under Python 3.12 via `uv` on whichever computer does the work.
+listing) need the baseline program on the computer doing the work; the tests run under
+Python 3.12 via `uv`.
 Run `/code-review` only on PRs that did not go through no-mistakes. The gates
 cover only the computer they run on: before changing the installer, run the
 commands above by hand on the other two of macOS, Ubuntu and Windows (Git Bash),
 with Python 3.12 as CI did.
+<!-- baseline:start v2 - kept current by baseline -->
+## Working rules
+- Find or create the issue first. Name the branch `<type>/<short-topic>`.
+- Run the quick check, then push once through the gate: no-mistakes.
+- Secrets live in Infisical. Never commit one or put one on a command line.
+- No code file over 1,000 lines.
+- Keep the README and documents current in the same pull request.
+- Read VISION.md before judging what is worth building, once it exists.
+- Write and fix tests by the test rules in `~/.baseline/rules/test-rules.md`.
+<!-- baseline:end -->

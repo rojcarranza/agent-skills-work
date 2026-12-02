@@ -9,3 +9,4 @@ __pycache__/
 *.potx
 *-slide.json
 *-slide.png
+.env

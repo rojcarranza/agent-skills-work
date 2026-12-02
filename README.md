@@ -298,8 +298,12 @@ python3 tools/baseline_size.py        # no code file over 1,000 lines
 npx skills add . --list               # what skills.sh will discover
 ```
 
-The no-mistakes gate runs all four on every push (GitHub Actions is off, see
-[docs/workflow.md](docs/workflow.md)). A code file over 1,000 lines fails
+The no-mistakes gate checks every push (GitHub Actions is off, see
+[docs/workflow.md](docs/workflow.md)): `baseline lint .` runs the shared-files
+check, ruff and shellcheck, `baseline tests` runs only the tests the change
+reaches, and the size check and skills listing run as their own gates. The
+full suite runs nightly; `.baseline/profile.json` holds the exact commands,
+and the gate needs the baseline program on the computer. A code file over 1,000 lines fails
 unless `.baseline-long-files` lists it, and a listed file may shrink but never
 grow: lower its count when it shrinks, and remove its line once it is under
 the limit.
