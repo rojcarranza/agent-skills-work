@@ -1691,7 +1691,7 @@ class TestAtlassianSearchScript(unittest.TestCase):
     access tokens, read-only, and degrades to a pasted fallback."""
 
     SKILL = SKILLS / "roj-investigate-issue"
-    TOKEN = "pat-secret-value"
+    TOKEN = "pat-secret-value"  # baseline:allow-secret
 
     @classmethod
     def setUpClass(cls):

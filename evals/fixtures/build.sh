@@ -210,7 +210,7 @@ EOF
 py_dirty() { # an uncommitted token and an untracked shell=True helper
   cat >> app/cli.py <<'EOF'
 
-API_TOKEN = "ghp_live_9f8a7b6c5d4e3f2a1b0c"
+API_TOKEN = "ghp_live_9f8a7b6c5d4e3f2a1b0c"  # baseline:allow-secret
 EOF
   cat > app/notify.py <<'EOF'
 import subprocess

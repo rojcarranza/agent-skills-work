@@ -21,8 +21,8 @@
 ## Commits and pull requests
 
 - Branch names are `<type>/<short-topic>`, matching the change:
-  `feat/skills-inventory`, `fix/soundboarding-default-dir`, `docs/...`,
-  `test/...`, `chore/...`. Never commit on a branch a session or harness
+  feat/skills-inventory, fix/soundboarding-default-dir, docs/...,
+  test/..., chore/.... Never commit on a branch a session or harness
   named after itself (such as `<agent>/...`): create the descriptive branch
   first, even when the session or harness starts on another one.
 
