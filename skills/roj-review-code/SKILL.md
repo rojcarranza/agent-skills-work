@@ -268,7 +268,7 @@ A PR target ends `review.md` and the chat answer with `### Comments to paste`
 and `Tested by:` question, each headed by `path:line` on the PR head, opening
 with a label (issue, suggestion, question, nitpick, praise) and blocking or
 non-blocking; an unsure finding is a question; a fix is a `suggestion` block,
-numbered steps or a test stub. A branch's verdict ends `+ <a> Major, <b>
+numbered steps or a test stub. A branch or checkout's verdict ends `+ <a> Major, <b>
 Minor recommendations` and, with a Blocker, chat shows no recommendation,
 only `<n> recommendations in the report file - fix the Blocker first`.
 
