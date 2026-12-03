@@ -228,7 +228,7 @@ Further suggestions:
 <suggestions that got no inline slot, one per line as `path:line` - summary>
 
 Question for the author:
-<the `Tested by` question of a reused review.md, only when it got no inline slot>
+<the `Tested by` question, only when it got no inline slot>
 ```
 
 Inline comments - defects (<n>):
@@ -273,9 +273,10 @@ Close the draft with exactly one line:
 
 - Explicit post request and REST available: skip the line and go to step 8.
 - REST available otherwise: "Post the <n> defect comments to PR <id>? Say
-  yes; say yes, improve to post the <s> suggestions too." When the request
-  already says `improve`: "Post the <n> defect and <s> suggestion comments
-  to PR <id>? Say yes." No suggestions in the draft: "Post these to PR
+  yes; say yes, improve to post the <s> suggestions and the question for the author
+  too (when the draft has one)." When the request
+  already says `improve`: "Post the <n> defect and <s> suggestion comments (and the question for the
+  author, when the draft has one) to PR <id>? Say yes." No suggestions in the draft: "Post these to PR
   <id>? Say yes."
 - No token: "Nothing posted. To post, set `BITBUCKET_TOKEN` and
   `BITBUCKET_URL` (see `references/bitbucket-rest.md`) and say post;
