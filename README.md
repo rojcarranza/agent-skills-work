@@ -103,6 +103,7 @@ tools, is in [docs/workflow.md](docs/workflow.md).
 | [`roj-grill-plan`](skills/roj-grill-plan/USAGE.md) | Grills a story, SB document or plan in rounds of questions with recommended answers, looks facts up itself, then writes the decisions back into the file. |
 | [`roj-interview-prep`](skills/roj-interview-prep/USAGE.md) | DevOps technical-interview document generated from a candidate's CV. |
 | [`roj-one-slide`](skills/roj-one-slide/USAGE.md) | One demo slide for a finished story (SB document, story file or ticket text), built on your team's own `.pptx` template: linked key and title, the Goal, how it was implemented, the result and what is next, with one optional visual: steps, a screenshot or a changed path. Renders and checks the slide when LibreOffice is installed. Never touches git. |
+| [`roj-work-baseline`](skills/roj-work-baseline/USAGE.md) | Brings one standard setup to a Bitbucket, Bamboo and Copilot work project and commits it for the team: a small `AGENTS.md`, a pre-push hook (Jira-key branch name, lint, 1,000-line limit, secret scan, the tests a change reaches), a Copilot agent hook that blocks `--no-verify` and force pushes, and the Bamboo task that repeats the checks. No AI step in any check. Never pushes, opens the PR or edits Bamboo Specs. |
 
 **Archived:** `roj-idea-to-project` (raw app idea → build-ready project,
 for Claude Code) was removed in #92. The last commit that has it is
@@ -248,11 +249,13 @@ cali.yaml         every skill and community skill, as a list Cali reads (`cali s
 instructions/      personal instructions install.py deploys to Copilot
 tools/            sync_shared.py — copies shared files into every skill using them
                   baseline_size.py - fails a code file over 1,000 lines
+                  sync_baseline.py - keeps roj-work-baseline's pinned copy of the baseline's checks equal to it
 .baseline-long-files  code files over 1,000 lines when the limit came in; they may shrink, never grow
 install.py        deploys instructions, removes the retired GitHub MCP entry, installs graphify; installs no skills (docs/installer.md)
 test_install.py   installer tests
 test_skills.py    spec, publishing, evals and description-routing checks
 test_baseline_size.py  the 1,000-line limit checks
+test_work_baseline_integration.py  roj-work-baseline: hook, guard, apply and the pinned engine in scratch projects
 ```
 
 ## Writing or changing a skill
@@ -293,7 +296,7 @@ test_baseline_size.py  the 1,000-line limit checks
 ## Tests
 
 ```bash
-python3 -m unittest test_install test_skills test_baseline_size -v
+python3 -m unittest test_install test_skills test_baseline_size test_work_baseline_integration -v
 python3 tools/sync_shared.py --check
 python3 tools/baseline_size.py        # no code file over 1,000 lines
 npx skills add . --list               # what skills.sh will discover

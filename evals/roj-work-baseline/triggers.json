@@ -1,0 +1,50 @@
+[
+  {
+    "query": "baseline this work project",
+    "should_trigger": true
+  },
+  {
+    "query": "set up the pre-push checks in this repo",
+    "should_trigger": true
+  },
+  {
+    "query": "bring the baseline rules to this repo",
+    "should_trigger": true
+  },
+  {
+    "query": "check this repo against the work baseline",
+    "should_trigger": true
+  },
+  {
+    "query": "add a pre-push hook that checks the branch name and secrets",
+    "should_trigger": true
+  },
+  {
+    "query": "make Copilot agents unable to push with no-verify",
+    "should_trigger": true
+  },
+  {
+    "query": "review this PR for bugs",
+    "should_trigger": false
+  },
+  {
+    "query": "write an SB document for this ticket",
+    "should_trigger": false
+  },
+  {
+    "query": "explain this branch to me",
+    "should_trigger": false
+  },
+  {
+    "query": "make a demo slide for this story",
+    "should_trigger": false
+  },
+  {
+    "query": "fix this failing Bamboo build",
+    "should_trigger": false
+  },
+  {
+    "query": "summarize this repo for a new teammate",
+    "should_trigger": false
+  }
+]

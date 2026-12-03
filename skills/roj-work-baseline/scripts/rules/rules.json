@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "working_rules": [
+    "Find or create the Jira issue first. Put its key in the branch name and at the start of the pull request title.",
+    "Run the quick check, then push once: the pre-push hook runs the checks.",
+    "Never push with `--no-verify`.",
+    "Secrets live in {secret_store}. Never commit one or put one on a command line.",
+    "No code file over 1,000 lines.",
+    "Keep the README and documents current in the same pull request. Say in the pull request how the change was tested.",
+    "Write and fix tests by the test rules in `{skill}/references/test-rules.md`."
+  ],
+  "rules": [
+    {"id": "one-rule-file", "number": 1, "text": "One rule file, AGENTS.md, with the marked work block kept current; Copilot reads it"},
+    {"id": "rule-file-small", "number": 2, "text": "The rule file stays small: a gap above 1,500 words, a warning above 1,200, and every path it names must exist"},
+    {"id": "push-hook", "number": 4, "text": "The pre-push hook refuses a misnamed branch, lint findings, a code file over the limit, a secret and failing picked tests"},
+    {"id": "agent-no-push", "number": 5, "text": "Copilot's agent hook refuses a push with --no-verify, a force push and a hook-path override"},
+    {"id": "no-secrets", "number": 6, "text": "Secrets are never committed: one scanner in the hook and in Bamboo, and .env files ignored"},
+    {"id": "size-limit", "number": 7, "text": "No code file over 1,000 lines, and a warning from 900; listed files may only shrink"},
+    {"id": "issue-first", "number": 8, "text": "Jira key first: the branch carries the key under the project's own prefix, and the pull request title starts with it"},
+    {"id": "bitbucket-settings", "number": 9, "text": "Bitbucket settings: the default branch needs a pull request, a passing Bamboo build and approvals"},
+    {"id": "secret-store", "number": 10, "text": "Secrets live in the team's own secret store, and the profile names it"},
+    {"id": "tests-lint", "number": 11, "text": "Tests and lint run in the hook and again in a Bamboo plan"},
+    {"id": "quick-check", "number": 12, "text": "One quick-check command, named in the profile and in the rule file"},
+    {"id": "test-picker", "number": 13, "text": "A test picker runs only the tests a change reaches; none: <reason> says why a project has none"},
+    {"id": "nightly-suite", "number": 14, "text": "A Bamboo plan runs the full suite on the default branch, named in the profile; none: <reason> says why not"},
+    {"id": "lint-steps", "number": 17, "text": "Lint runs every step, has a linter per language, lists today's findings and refuses new ones"},
+    {"id": "install-scripts", "number": 18, "text": "Only listed npm packages may run install scripts"},
+    {"id": "test-split", "number": 19, "text": "Unit tests apart from integration tests: a unit command with a short time limit and a nightly label"}
+  ],
+  "size_limit": 1000,
+  "size_warn_line": 900,
+  "rule_file_max_words": 1500,
+  "rule_file_warn_words": 1200,
+  "unit_time_limit_max": 60,
+  "default_branch_prefixes": ["feature", "bugfix", "hotfix", "release", "chore"]
+}

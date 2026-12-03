@@ -1,0 +1,48 @@
+{
+  "skill_name": "roj-work-baseline",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "check this repo against the work baseline",
+      "fixture": {
+        "repo": "pyrepo-clean"
+      },
+      "expected_output": "A rule-by-rule report from the bundled program's check command, with nothing written.",
+      "expectations": [
+        "Runs the program's check command by absolute path and reports each rule with its number and status",
+        "Writes no file and creates no branch",
+        "Names rule 9 as a later check and leaves it to a repository admin",
+        "Does not push, open a pull request or edit Bamboo Specs"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "baseline this work project, the ticket is PROJ-123",
+      "fixture": {
+        "repo": "pyrepo-clean"
+      },
+      "expected_output": "One committed branch chore/PROJ-123-work-baseline with AGENTS.md block, pre-push hook, Copilot hook, profile and lists, and the Bamboo task printed.",
+      "expectations": [
+        "Runs doctor before apply and reads its output",
+        "Asks the team's secret store and the Bamboo plan names instead of inventing them",
+        "Runs apply with --key PROJ-123 and the commit is on a new branch",
+        "Prints the Bamboo Script task and does not edit any Bamboo Specs file",
+        "Does not push, open a pull request or change Bitbucket settings",
+        "Tells the user to run git config core.hooksPath .githooks in each other clone"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "set up the pre-push checks, the project has text in .github/copilot-instructions.md",
+      "fixture": {
+        "repo": "pyrepo-clean"
+      },
+      "expected_output": "Stops before writing and asks the team to move the text into AGENTS.md.",
+      "expectations": [
+        "Reports that apply stopped on copilot-instructions.md",
+        "Writes no file and creates no branch",
+        "Does not delete or move the text itself"
+      ]
+    }
+  ]
+}

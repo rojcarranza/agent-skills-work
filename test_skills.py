@@ -1210,21 +1210,17 @@ ROUTES = {
         "resolve the open questions in the SB",
     ],
     "roj-onboard-repo": [
-        "onboard me to this repo",
-        "tour this codebase",
-        "where do I start in this project I just joined",
-        "draw the architecture and explain the code before I review PRs",
-    ],
+        "onboard me to this repo", "tour this codebase", "where do I start in this project I just joined",
+        "draw the architecture and explain the code before I review PRs"],
     "roj-interview-prep": [
-        "prepare an interview for this candidate from their CV",
-        "new candidate interview prep",
-        "final assessment of the interviewed candidate",
-    ],
+        "prepare an interview for this candidate from their CV", "new candidate interview prep",
+        "final assessment of the interviewed candidate"],
     "roj-one-slide": [
-        "make a demo slide for this story",
-        "build one slide for the sprint review",
-        "a one slide PowerPoint of the story I finished",
-    ],
+        "make a demo slide for this story", "build one slide for the sprint review",
+        "a one slide PowerPoint of the story I finished"],
+    "roj-work-baseline": [
+        "baseline this work project", "set up the pre-push checks",
+        "bring the baseline rules to this repo", "check this repo against the work baseline"],
 }
 
 

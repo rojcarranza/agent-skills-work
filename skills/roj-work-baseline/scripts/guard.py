@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Copilot agent pre-tool hook: refuse a push that skips the pre-push hook.
+
+Copilot Chat's agent mode runs this before each tool call and sends the call as JSON on stdin.
+A terminal command that pushes with --no-verify, forces a push or changes core.hooksPath is
+refused with exit code 2 and a deny decision on stdout; anything else is allowed.
+Python 3.9 or newer, standard library only.
+"""
+import json
+import re
+import sys
+
+GIT = re.compile(r"(?<![\w./-])git(?:\.exe)?(?![\w.-])")
+SEPARATORS = re.compile(r"[;&|\n)`]")
+# Options git takes before the subcommand, with the number of words they consume.
+GLOBAL_WITH_VALUE = {"-c", "-C", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
+
+
+def command_texts(node):
+    """Every string in the tool call; a string that is itself JSON is read too."""
+    if isinstance(node, dict):
+        for value in node.values():
+            yield from command_texts(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from command_texts(value)
+    elif isinstance(node, str):
+        yield node
+        if node.lstrip().startswith(("{", "[")):
+            try:
+                yield from command_texts(json.loads(node))
+            except ValueError:
+                pass
+
+
+def words(span):
+    return [w for w in re.split(r"\s+", span.replace('"', " ").replace("'", " ")) if w]
+
+
+def check_span(span):
+    """The reason this git command is refused, or None."""
+    args = words(span)
+    index, config = 0, []
+    while index < len(args) and args[index].startswith("-"):
+        if args[index] in GLOBAL_WITH_VALUE:
+            config += args[index + 1:index + 2]
+            index += 2
+        else:
+            index += 1
+    if any(value.lower().startswith("core.hookspath") for value in config):
+        return "changing core.hooksPath would turn off the pre-push hook"
+    if index >= len(args) or args[index] != "push":
+        return None
+    for arg in args[index + 1:]:
+        # git accepts any unique start of a long option, so --no-v and --for count.
+        if arg.startswith("--no-v") and "--no-verify".startswith(arg.split("=")[0]):
+            return "a push with --no-verify skips the pre-push hook"
+        if arg.startswith("--for") or arg in ("--mirror", "--prune"):
+            return "a force push can overwrite the team's work"
+        if re.fullmatch(r"-[A-Za-z]+", arg) and "f" in arg:
+            return "a force push can overwrite the team's work"
+        if arg.startswith("+") and len(arg) > 1:
+            return "a refspec starting with + is a force push"
+    return None
+
+
+def refusal(text, depth=0):
+    # Turning the hook on, with the folder the project commits, is the one change allowed.
+    if re.fullmatch(r"\s*git config core\.hooksPath \.githooks/?\s*", text, re.IGNORECASE):
+        return None
+    if "core.hookspath" in text.lower() and not re.search(r"--get\b|--list\b", text):
+        return "changing core.hooksPath would turn off the pre-push hook"
+    for match in GIT.finditer(text):
+        span = SEPARATORS.split(text[match.end():], 1)[0]
+        reason = check_span(span)
+        if reason:
+            return reason
+    # A quoted command string, as in bash -c "git push --no-verify", is read on its own too.
+    if depth < 2:
+        for quoted in re.findall(r"\"([^\"]*)\"|'([^']*)'", text):
+            for part in quoted:
+                if part and GIT.search(part):
+                    reason = refusal(part, depth + 1)
+                    if reason:
+                        return reason
+    return None
+
+
+def main():
+    raw = sys.stdin.read()
+    try:
+        texts = list(command_texts(json.loads(raw)))
+    except ValueError:
+        texts = [raw]
+    for text in texts:
+        reason = refusal(text)
+        if reason:
+            message = f"roj-work-baseline: refused: {reason}. Push without options and let the pre-push hook run."
+            print(json.dumps({"hookSpecificOutput": {
+                "hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": message}}))
+            print(message, file=sys.stderr)
+            return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

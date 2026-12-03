@@ -1,0 +1,81 @@
+# Work rules
+
+The baseline is the standard setup the user's personal projects follow.
+This page says which of its 20 rules a work project gets, and what each rule means for Bitbucket, Bamboo and Copilot.
+The numbers are the baseline's own rule numbers, so a rule keeps its number when the baseline changes.
+
+## Contents
+
+- [Rules a work project gets](#rules-a-work-project-gets)
+- [Rules left out](#rules-left-out)
+- [Profile keys](#profile-keys)
+- [What the hook checks](#what-the-hook-checks)
+- [Limits](#limits)
+
+## Rules a work project gets
+
+Sixteen rules: eight as the baseline has them, eight rebuilt for Bitbucket, Bamboo and Copilot.
+
+| # | Rule | How at work |
+| --- | --- | --- |
+| 1 | One rule file | `AGENTS.md` only, with a marked work block. Copilot reads it in VS Code and JetBrains. No `CLAUDE.md`. Text in `.github/copilot-instructions.md` stops the setup until the team decides. |
+| 2 | Rule file stays small | A warning above 1,200 words, a gap above 1,500, and every path it names must exist. |
+| 4 | Push hook | `.githooks/pre-push` is the gate: branch name, lint, size, secret scan and the picked tests. |
+| 5 | Agent cannot skip the hook | `.github/hooks/work-baseline.json` runs `guard.py` before each Copilot agent tool call and refuses `--no-verify`, a force push and a hook-path override. |
+| 6 | Secrets never committed | The baseline's scanner, in the hook and in Bamboo. `.env` files are ignored. Bitbucket's own secret scanning only reports after a push. |
+| 7 | No code file over 1,000 lines | A warning from 900. Files that are long today are listed in `.baseline-long-files` and may only shrink. |
+| 8 | Jira key first | The branch is `<prefix>/<KEY>-<topic>` under the project's own Bitbucket prefix, and the pull request title starts with the key. |
+| 9 | Bitbucket settings | Read only, by a later check. Until then a repository admin confirms the default branch needs a pull request, a passing Bamboo build and approvals. |
+| 10 | Secrets in the team's store | The profile names the store, and the work block names it. |
+| 11 | Tests and lint in the gate | The fast part runs in the hook, the same commands run in a Bamboo plan. The program prints the Bamboo task and never edits Bamboo Specs. |
+| 12 | One quick check | Named in the profile and in `AGENTS.md`. |
+| 13 | Test picker | Runs only the tests a change reaches. Java, Maven, Python, Go and JavaScript projects are understood. |
+| 14 | Nightly suite | A Bamboo plan on the default branch, named in the profile, or `none: <reason>`. |
+| 17 | Lint refuses only new findings | A linter for each language in the project, today's findings listed in `.baseline-lint-known`. The one-sentence-per-line Markdown search is off, because teammates write the documents; `markdown_one_sentence: true` turns it on. |
+| 18 | Install scripts | Only listed npm packages run install scripts, once the project has npm packages. |
+| 19 | Unit tests apart | A unit command with a time limit, and a label that sends slow tests to the nightly plan. |
+
+## Rules left out
+
+- 3, gate settings in `.no-mistakes.yaml`: that tool is not at work.
+- 15, a vision file: what is worth building comes from Jira and the team.
+- 16, backpass settings: it sends session transcripts to a model other than Copilot.
+- 20, the gate never commits fixes: a setting of the tool that is not at work.
+  The hook never changes a file.
+
+## Profile keys
+
+`.baseline/profile.json` holds facts about one project.
+Apply writes what the files show, and the skill asks for the rest.
+
+| Key | Meaning | Who writes it |
+| --- | --- | --- |
+| `languages`, `skill_dir`, `default_branch`, `branch_prefixes` | read from the files and the remote | apply |
+| `lint_steps` | step name to command, such as `{"ruff": "ruff check --quiet --output-format concise ."}`; a step prints `path:line` findings | apply, then the team |
+| `quick_check`, `test_picker`, `picker` | the quick-check command, `work_baseline tests` or `none: <reason>`, and the picker block (`test_files`, `shared`, `run`, `run_all`, `budget_seconds`) | apply |
+| `secret_store` | the team's secret store, in words | the skill, from the user |
+| `bamboo_plan` | the Bamboo plan that runs the checks on branches | the skill, from the user |
+| `nightly_suite` | the Bamboo plan that runs the full suite, or `none: <reason>` | the skill, from the user |
+| `unit_tests`, `unit_time_limit`, `nightly_label` | the unit command, seconds a unit test may take (60 at most), and the label for slow tests | the skill, from the user |
+| `generated_folders`, `markdown_one_sentence` | folders a tool writes, which size and lint skip; the Markdown search switch | the team |
+
+## What the hook checks
+
+Git runs the hook before a push leaves the computer, in this order.
+
+1. The branch name matches the prefix and Jira key pattern.
+   Tags and deleted branches are not checked.
+2. The pushed commit is the one checked out, because the checks read the working copy.
+3. Lint: every lint step, the baseline's searches, the size check and the secret scan.
+4. The tests the change reaches, inside the picker's time budget.
+
+Any failure refuses the push and prints each finding with its file and line.
+A secret is reported by file, line and pattern name, never by value.
+
+## Limits
+
+- The hook runs only where `core.hooksPath` is `.githooks`, which each clone sets once.
+  Bamboo is the check that cannot be skipped.
+- The Copilot agent hook works in Copilot Chat's agent mode, is in preview and depends on the editor's policy.
+  A person at a terminal is stopped by the pre-push hook and Bamboo, not by the guard.
+- The program needs Python 3.9 or newer, as `python3` or `python`.
