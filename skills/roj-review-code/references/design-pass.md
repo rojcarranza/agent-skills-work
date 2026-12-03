@@ -1,16 +1,21 @@
 # Design pass
 
-Loaded in full mode only. Candidates are noted during the per-file pass and
-printed after the verification pass, like any recommendation. It asks whether the change is built the right way, not whether it
-works. Everything here is **non-blocking**: a design point never changes the
+Loaded in full mode only.
+Candidates are noted during the per-file pass and
+printed after the verification pass, like any recommendation.
+It asks whether the change is built the right way, not whether it
+works.
+Everything here is **non-blocking**: a design point never changes the
 verdict and never prints as a defect, unless it comes with a failure scenario
-(concrete inputs or state, a concrete wrong outcome). With one, it is a defect
+(concrete inputs or state, a concrete wrong outcome).
+With one, it is a defect
 and goes through the defect gates in `review-method.md`; without one it stays
 in `### Design`.
 
 The ideas are adapted, in our own words, from Google's engineering practices
 (design first, small changes), the SOLID principles and Hyrum's law, and the
-refactoring catalogue's smells. A rule in the repository's `CLAUDE.md`,
+refactoring catalogue's smells.
+A rule in the repository's `CLAUDE.md`,
 `AGENTS.md`, `CONTRIBUTING.md` or lint config overrides this file, and so does
 a pattern the repository already uses in two or more places.
 
@@ -27,11 +32,14 @@ a pattern the repository already uses in two or more places.
 ## Output
 
 With `no suggestions` (`improve` off) this pass is skipped: print `Design:
-skipped (no suggestions)`. A design point that has a failure scenario is a
+skipped (no suggestions)`.
+A design point that has a failure scenario is a
 defect and is still reported.
 
-`### Design` sits after `### What can break` and before `### Findings`. At
-most 5 points, worst first. Each is one line, the same shape as a
+`### Design` sits after `### What can break` and before `### Findings`.
+At
+most 5 points, worst first.
+Each is one line, the same shape as a
 recommendation in the Design area:
 
 `path:line · <Major|Minor> · <check> · <Confidence> - <what the code does>. Cost of leaving it: <sentence>. Instead: <the move>. Same behaviour because: <sentence>.`
@@ -42,14 +50,18 @@ or the mixed behaviour change is their concrete shape, and they need no
 *Same behaviour because* line.
 
 A design point is a Design recommendation, printed here instead of under
-*Recommendations*, never in both. It follows every rule of
+*Recommendations*, never in both.
+It follows every rule of
 `improvement-pass.md`: the seven evidence rules, the count in `+ <a> Major,
 <b> Minor recommendations` and `suggestions: <n>`, and the Blocker hold (with
 a Blocker among the defects, chat prints only the count line and the report
-file holds `### Design` in full). On a PR target each point is also a
+file holds `### Design` in full).
+On a PR target each point is also a
 non-blocking `suggestion` block in `### Comments to paste`, with the same
-Major or Minor tag. A design decision the diff cannot explain is a question
-under *Needs your input*, not a point. Nothing to say: `Design: nothing to
+Major or Minor tag.
+A design decision the diff cannot explain is a question
+under *Needs your input*, not a point.
+Nothing to say: `Design: nothing to
 flag`.
 
 Quick mode keeps its one-line Design recommendation and never loads this
@@ -60,14 +72,20 @@ file.
 Answer these three from the walkthrough, one sentence each, and flag only a
 "no":
 
-- **Fit.** Does the approach suit the problem, or does a simpler path exist
+- **Fit.**
+  Does the approach suit the problem, or does a simpler path exist
   that the repository already uses (an existing helper, a plugin the build
-  already loads, a Bamboo feature)? Name the simpler path with its `path:line`.
-- **Place.** Is the code in the module, class, script or plan that owns the
-  concern? A rule that belongs in one place and is now in two is a point.
-- **Direction.** Do dependencies point the way the repository's layers point
+  already loads, a Bamboo feature)?
+  Name the simpler path with its `path:line`.
+- **Place.**
+  Is the code in the module, class, script or plan that owns the
+  concern?
+  A rule that belongs in one place and is now in two is a point.
+- **Direction.**
+  Do dependencies point the way the repository's layers point
   (entry point to logic to data access; a script calls a library, never the
-  reverse)? A lower layer importing a higher one, or a script sourcing
+  reverse)?
+  A lower layer importing a higher one, or a script sourcing
   another script's internals, is a point.
 
 ## 2. Named smells
@@ -84,12 +102,14 @@ Flag a smell only with its evidence, and label it `possible <smell>`.
 | Refused bequest | a subclass or an implementation that throws, no-ops or ignores most of what it inherits | composition, or a narrower interface |
 
 Hyrum's law is the one for scripts: an output a script prints is read by
-someone, whatever the documentation says. When it comes with a named parser
+someone, whatever the documentation says.
+When it comes with a named parser
 that breaks, it is a defect (Major) and belongs in *What can break*.
 
 ## 3. One SOLID question per principle
 
-Ask each only of code the diff adds or edits. Each answer is a point only when
+Ask each only of code the diff adds or edits.
+Each answer is a point only when
 its **not a finding** guard does not apply.
 
 | Principle | The question | Not a finding when |
@@ -100,32 +120,42 @@ its **not a finding** guard does not apply.
 | Interface segregation | Is a caller forced to depend on methods or arguments it never uses? | the interface is the framework's own |
 | Dependency inversion | Does the logic construct or import its collaborator (a client, a path, a clock) so a test cannot replace it? | it is a script or a single-use entry point with no test seam wanted |
 
-SOLID in a 30-line bash script is noise: the guard wins. One principle, one
+SOLID in a 30-line bash script is noise: the guard wins.
+One principle, one
 point at most, and never more than two from this section.
 
 ## 4. Size and refactors
 
-- **Size.** The diff stat counts more than about 400 changed lines of reviewed
+- **Size.**
+  The diff stat counts more than about 400 changed lines of reviewed
   code (generated files, lockfiles and renames excluded): suggest splitting
   it, and name the seam, such as "the rename and the new check are separate
-  changes". Never ask to rewrite history; suggest the split for the next
-  change. Review effort already says the change is large.
-- **Refactor.** A change described as a refactor (title, description or
-  commits) gets one check: does it **reduce complexity or only move it?** It
+  changes".
+  Never ask to rewrite history; suggest the split for the next
+  change.
+  Review effort already says the change is large.
+- **Refactor.**
+  A change described as a refactor (title, description or
+  commits) gets one check: does it **reduce complexity or only move it?**
+  It
   reduces it when callers or branches get fewer, a duplicated rule lives in one
-  place, or a concept gets one name. It only moves it when the same branches
+  place, or a concept gets one name.
+  It only moves it when the same branches
   now sit behind a new layer, a new parameter or a new file, and the callers
-  are as many as before. A refactor mixed with a behaviour change is a point:
+  are as many as before.
+  A refactor mixed with a behaviour change is a point:
   the reviewer cannot tell which line changed behaviour.
 
 ## 5. Pipeline design: Bamboo Specs reuse
 
-Only when the diff touches Bamboo Specs (`platform-bamboo.md` is loaded). The
+Only when the diff touches Bamboo Specs (`platform-bamboo.md` is loaded).
+The
 Specs are Java, so the code's own tools apply:
 
 - A new `Job`, `Stage` or `ScriptTask` that copies an existing one and
   changes a key, a name or one argument is a `possible duplicated code` point
-  with the existing builder method's `path:line` (such as `deployJob()`). Move: call or extend that method with the one varying parameter.
+  with the existing builder method's `path:line` (such as `deployJob()`).
+  Move: call or extend that method with the one varying parameter.
 - Two or more jobs that repeat the same requirement, artifact definition or
   task list: one private method returning the shared part.
 - A plan, key or variable name typed as a string in several places: one
