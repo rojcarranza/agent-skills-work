@@ -94,7 +94,7 @@ not skipped:
   per changed thing with consumers, `### Design` follows it (or `Design: skipped (no suggestions)`), `Tested by:` is there (`nothing stated`
   has its question: PR comments block, else *Needs your input*).
 - [ ] PR target: `### Comments to paste` is in the file and in chat, one block
-  per defect, recommendation and `Tested by:` question, each on a `path:line`
+  per defect, recommendation, Design point and `Tested by:` question, each on a `path:line`
   read on the PR head, each but the question with its fix.
 - [ ] Quick: at most five findings, Blocker and Major only, `Riskiest consumer:`, closing lines.
 - [ ] Nothing a configured linter enforces, nothing from the never-report

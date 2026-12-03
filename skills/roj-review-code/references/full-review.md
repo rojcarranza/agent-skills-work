@@ -145,8 +145,9 @@ registry or server, or the whole integration suite.
    defects are final: read `improvement-pass.md` and add the Major and Minor
    recommendations it admits. They never change a finding, a severity or the
    verdict.
-7. **Comments pass** - a PR target only, after the defects and recommendations are
-   final: for each, and for the `Tested by: nothing stated` question, read the anchored line with `git show <head>:<path>`, check
+7. **Comments pass** - a PR target only, after the defects, recommendations and
+   Design points are final: for each (a Design point is a non-blocking
+   `suggestion`, so the PR author sees it), and for the `Tested by: nothing stated` question, read the anchored line with `git show <head>:<path>`, check
    the quoted code is on it, and write the comment as `pr-comments.md` says.
    A finding whose line cannot be confirmed goes in the summary comment.
 

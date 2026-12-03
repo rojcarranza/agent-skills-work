@@ -43,7 +43,10 @@ point.
 
 The same point, once. A Design recommendation from `improvement-pass.md` and a
 `### Design` point are one list: print it here and do not repeat it under
-*Recommendations*. In chat, quick mode keeps its one-line Design
+*Recommendations*. On a PR target each point is also a non-blocking
+`suggestion` block in `### Comments to paste`, which is where
+`roj-review-pr-comment` reads it, and it is not in the verdict's
+recommendation count. In chat, quick mode keeps its one-line Design
 recommendation and never loads this file.
 
 ## 1. Fit, place and direction
