@@ -138,9 +138,9 @@ input*. Say what is missing, never "the author forgot".
 
 This method fetches nothing. The goal is the text the user pasted (PR title
 and description, story text, acceptance criteria), a PR description the
-calling skill already read in its own step, or else the commit messages. The
-section opens with `Source: <pasted PR text | story | PR description |
-brief.md | commit messages | none>`. Mark every requirement one of:
+calling skill already read in its own step. Commit messages are context, not a
+goal. The section opens with `Source: <pasted PR text | story | PR
+description | none>`. Mark every requirement one of:
 
 | Mark | Meaning |
 |---|---|

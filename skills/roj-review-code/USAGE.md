@@ -281,9 +281,10 @@ names of well-known code smells.
 | --- | --- | --- |
 | [The-PR-Agent/pr-agent](https://github.com/The-PR-Agent/pr-agent) | MIT | ordered change bullets, a short title per file, a file label, a flow diagram, an effort score from 1 to 5; checking the change against the ticket's requirements |
 | [google/eng-practices](https://github.com/google/eng-practices) | CC BY 3.0 | read the main part first and tests first when they state the intent; what plus why; design matters most; comments explain why; Nit, Optional and FYI labels |
-| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (code-review-and-quality) | MIT | readability and architecture axes, the structural remedies, propose the move, one structural problem outranks ten nits |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (code-review-and-quality) | MIT | readability and architecture axes, the structural remedies, propose the move, one structural problem outranks ten nits; check the author's test evidence |
 | [mattpocock/skills](https://github.com/mattpocock/skills) (code-review) | MIT | Fowler's smells as a design baseline, each labelled "possible X", repository rules overriding them |
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) (pr-review-toolkit) | Apache-2.0 | check each comment's claim against the code, comment rot, restating comments, make illegal states unrepresentable |
+| [baz-scm/awesome-reviewers](https://github.com/baz-scm/awesome-reviewers) | Apache-2.0 | asking which callers now see different behaviour |
 | [obra/superpowers](https://github.com/obra/superpowers) (requesting-code-review) | MIT | severity tiers kept apart from recommendations, strengths first; requirements missing, extra or misunderstood |
 | [garrytan/gstack](https://github.com/garrytan/gstack) | MIT | the idea of flagging changes the description does not declare |
 | [trailofbits/skills](https://github.com/trailofbits/skills) | CC BY-SA 4.0 | the idea of sizing a change by how many callers it has (ideas only, no text taken) |

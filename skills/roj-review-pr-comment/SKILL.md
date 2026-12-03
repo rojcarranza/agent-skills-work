@@ -226,6 +226,9 @@ Summary comment:
 
 Further suggestions:
 <suggestions that got no inline slot, one per line as `path:line` - summary>
+
+Question for the author:
+<the `Tested by` question of a reused review.md, only when it got no inline slot>
 ```
 
 Inline comments - defects (<n>):
@@ -240,6 +243,13 @@ Inline comments - suggestions (<n>):
 `app/cli.py:9`
 ```text
 <suggestion comment, shape of pr-comments.md>
+```
+
+Inline comment - question for the author (0 or 1):
+
+`app/uploader.py:30`
+```text
+<question comment, shape of pr-comments.md>
 ```
 ````
 
@@ -280,9 +290,10 @@ Build the payload as JSON shaped as `references/bitbucket-rest.md` shows
 (`head`, `summary`, `comments`); summary and comment texts are exactly what
 the draft shows. Without `improve` in the request or the yes, `comments`
 holds the defects only and the summary is posted in its `no suggestions`
-shape (no `· <s> suggestions` count, no `Further suggestions` block); the
-suggestions stay in the draft. With `improve`, the defects come first in
-`comments`, then the suggestions, and the summary is posted as drafted. Pipe it to the script on stdin with `--findings -`; no file
+shape (no `· <s> suggestions` count, no `Further suggestions` or `Question for
+the author` block); the suggestions and the question stay in the draft. With
+`improve`, the defects come first in `comments`, then the suggestions, then
+the question, and the summary is posted as drafted. Pipe it to the script on stdin with `--findings -`; no file
 is written and nothing is escaped by hand, the script builds the requests.
 Validate with `--dry-run`, then post with the same input:
 

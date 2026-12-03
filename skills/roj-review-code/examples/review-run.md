@@ -118,7 +118,7 @@ Changes requested — 1 Blocker, 1 Major, 1 Minor, 0 Nits
 
 ### Goal check
 
-Source: commit messages
+Source: none
 Goal: none given (commit messages only) - paste the PR text or story to check
 requirements
 Undeclared changes: the chart version 0.3.2 to 0.4.0
@@ -129,12 +129,12 @@ Undeclared changes: the chart version 0.3.2 to 0.4.0
 | Changed | Consumers | Blast radius | Status |
 |---|---|---|---|
 | `--wait-timeout` value | `bamboo-specs/deploy.yaml:34` (1) | low | checked - passes bare `300`, rejected (Major below) |
-| `probes.startupSeconds` | `charts/service/values.yaml` has no default (1) | low | checked - empty value in production (Blocker below) |
-| exit code 4 | `bamboo-specs/deploy.yaml:34` (1) + unknown outside the repo | low | not checked - other plans are not in this repository |
+| `probes.startupSeconds` | `charts/service/templates/deployment.yaml:22` (1) | low | checked - renders an empty value in production, `values.yaml` has no default (Blocker below) |
+| exit code 4 | `bamboo-specs/deploy.yaml:34` (1) + unknown outside the repo | low | checked here; other plans are not in this repository |
 
 | Scenario | Before | After | Intended |
 |---|---|---|---|
-| Upgrade whose wait fails | returns, release stays `pending-upgrade` | rolls back, exit 4 | yes |
+| Upgrade whose wait fails | returns, release stays `pending-upgrade` | rolls back, exit 4 | unclear |
 
 ### Findings
 
@@ -177,7 +177,7 @@ Fix: wrap with `%w`.
 
 ### Tests
 
-Tested by: `internal/helm/client_test.go` (new), no pipeline run stated.
+Tested by: `internal/helm/client_test.go` (extended), no pipeline run stated.
 
 `client_test.go` covers the timeout-to-exit-code mapping, including the
 failure path — good. Not covered: the `Atomic` rollback path, and flag

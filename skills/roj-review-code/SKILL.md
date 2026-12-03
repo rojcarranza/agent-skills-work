@@ -92,8 +92,8 @@ not skipped:
   check has its `Source:` (or `Goal: none given`), What can break has a row
   per changed thing with consumers, `Tested by:` is there.
 - [ ] PR target: `### Comments to paste` is in the file and in chat, one block
-  per defect, recommendation and `Tested by:` question, each headed by a `path:line` read on the PR
-  head and each with its fix.
+  per defect, recommendation and `Tested by:` question, each on a `path:line`
+  read on the PR head, each but the question with its fix.
 - [ ] Quick: at most five findings, Blocker and Major only, the closing line.
 - [ ] Nothing a configured linter enforces, nothing from the never-report
   list, and every claim about a tool or library was read or observed in this
@@ -225,8 +225,8 @@ spans several, load none.
    returns or raises is the finding's named Probable assumption, or the
    finding is dropped. A wrong finding costs more trust than a missed one.
 4. **Report** in chat, in the quick shape of the output contract above and
-   nothing more; the `Riskiest consumer:` line names the most-used changed
-   symbol or key (or `none found`), no Goal check or table. On the current checkout add `(+ uncommitted)` to the target
+   nothing more; `Riskiest consumer:` names the changed symbol or key the diff
+   makes riskiest and what one search finds (or `none found`); no Goal check. On the current checkout add `(+ uncommitted)` to the target
    in the header when uncommitted work was reviewed.
 
 Only Blocker and Major findings print; Minor and Nit are out of scope. An

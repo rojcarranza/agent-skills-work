@@ -94,6 +94,9 @@ Summary comment:
 
 Further suggestions:
 <suggestions with no inline slot, one per line as `path:line` - summary>
+
+Question for the author:
+<the `Tested by` question, only when it got no inline slot>
 ```
 
 Inline comments - defects (<n>):
@@ -108,6 +111,13 @@ Inline comments - suggestions (<n>):
 `app/cli.py:9`
 ```text
 <suggestion comment>
+```
+
+Inline comment - question for the author (0 or 1, only for `Tested by: nothing stated`):
+
+`app/uploader.py:30`
+```text
+<question comment>
 ```
 ````
 
