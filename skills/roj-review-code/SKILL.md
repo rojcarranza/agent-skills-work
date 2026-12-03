@@ -264,13 +264,13 @@ pass runs after the defects are final and adds `### Recommendations
 (non-blocking)` to the report.
 
 A PR target ends `review.md` and the chat answer with `### Comments to paste`
-(layout in `references/pr-comments.md`): one block per defect, per
-recommendation and for a `Tested by:` question, each headed by the exact
-`path:line` on the PR head, written to the PR author, with the concrete fix
-or improved code. For a branch or the current checkout the verdict ends `+ <a>
-Major, <b> Minor recommendations` and, with a Blocker, chat shows no
-recommendation, only `<n> recommendations in the report file - fix the Blocker
-first`.
+(layout in `references/pr-comments.md`): one block per defect, recommendation
+and `Tested by:` question, each headed by `path:line` on the PR head, opening
+with a label (issue, suggestion, question, nitpick, praise) and blocking or
+non-blocking; an unsure finding is a question; a fix is a `suggestion` block,
+numbered steps or a test stub. A branch or checkout's verdict ends `+ <a> Major, <b>
+Minor recommendations` and, with a Blocker, chat shows no recommendation,
+only `<n> recommendations in the report file - fix the Blocker first`.
 
 ## 6. Intent source (optional)
 

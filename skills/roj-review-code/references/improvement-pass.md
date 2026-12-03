@@ -166,9 +166,12 @@ a PR review. The text of a comment, the layout and the slot rules are in
 `roj-review-pr-comment`, and only when the request or the yes says `improve`; they are never Bitbucket tasks
 or "blocker" comments.
 
-- Defect comments keep their shape (`🟠 **Major** · Probable - ...`).
-- A recommendation comment is plain text, in the sense of Conventional
-  Comments, and starts `💡 **Suggestion (non-blocking)** · <Major|Minor> · <Area>`.
+- Defect comments open with a Conventional Comments label and say blocking or
+  non-blocking (`**issue (blocking)** · 🟠 Major · Confirmed - ...`; a Probable
+  finding is a `question`).
+- A recommendation comment is plain text and starts `**suggestion
+  (non-blocking)** · <Major|Minor> · <Area>`; when its *Instead* replaces the
+  anchored line it is a Bitbucket `suggestion` block (`pr-comments.md`).
 - Inline slots are the script's 15. Defects take slots first. Recommendations
   get at most 5 of what remains, Major first. The rest go to the summary under
   *Further suggestions*. A recommendation never displaces a defect.

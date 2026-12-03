@@ -186,9 +186,13 @@ Otherwise follow the loaded method, including its `Tested by:` line (the
 tests, checks or pasted evidence the author gives, or `nothing stated`, also
 when the PR description could not be read, but tests and checks in the diff
 still count): severity (🔴 Blocker, 🟠 Major, 🟡 Minor,
-🔵 Nit), confidence (Confirmed, Probable; Speculative never becomes a
+🔵 Nit; each comment is labelled as `pr-comments.md` says), confidence (Confirmed, Probable; Speculative never becomes a
 finding), and its gates and never-report list. With `improve` on, run the
 improvement pass after the defects are final, with the full-mode caps.
+
+Before writing each fix, read the anchored code and the names it uses with
+`git show <head>:<path>`: the suggestion block replaces exactly the anchored
+line and invents no name.
 
 For each finding record `path`, `line` (new file), `lineType` (`ADDED` for a
 `+` line, `CONTEXT` for an unchanged line in the hunk), severity,
@@ -237,6 +241,9 @@ Further suggestions:
 
 Question for the author:
 <the `Tested by` question when it got no inline slot, else `none`>
+
+Praise:
+<at most one `praise (non-blocking)` comment, only when earned, else `none`>
 ```
 
 Inline comments - defects (<n>):
@@ -269,13 +276,15 @@ The `Tested by:` line and both question places always appear, even with no
 findings; a class with nothing in it says `none`.
 The question heading's `<n>` is 1 when the question has an inline slot, else
 `none`; the question sits in one place only.
-A suggestion is plain text, never a Bitbucket task or a blocker comment. When the findings were reused, add `Findings reused from
+A suggestion is never a Bitbucket task or a blocker comment, and `blocking` in a label is wording only. When the findings were reused, add `Findings reused from
 review.md @ <head12>` under the `Repo map:` line.
 
 Each comment is its own fenced block headed by `path:line`, so it pastes
-into Bitbucket as written. When the fix replaces exactly the anchored line,
-show the replacement in a plain fenced code block under `Fix:`; Bitbucket
-comments have no suggestion block. No findings: the summary reads "No
+into Bitbucket as written (four backticks when it holds a `suggestion` block).
+Every comment opens with its label and says blocking or non-blocking, a
+Probable finding is a question, and the fix is a `suggestion` block, numbered
+steps or a test stub, as `references/pr-comments.md` says; the script posts
+the text as drafted, so a `suggestion` block posts as one. No findings: the summary reads "No
 findings." Add `<k> findings already on the PR, skipped` when step 6
 dropped any. The `Repo map:` line is the one `references/repo-map.md` defines
 (`Repo map: none` when the checkout has no map); it is for the reader and is
@@ -306,7 +315,7 @@ The question for the author is never a suggestion and always posts, last in
 `comments` when it has an inline slot, else in the summary's `Question for
 the author` block.
 Without `improve` in the request or the yes, `comments` holds the defects and
-the question, and the summary is posted in its `no suggestions` shape (no
+the question, and the summary (its `Praise:` line included) is posted in its `no suggestions` shape (no
 `· <s> suggestions` count, no `Further suggestions` block); the suggestions
 stay in the draft.
 With `improve`, the defects come first in `comments`, then the suggestions,

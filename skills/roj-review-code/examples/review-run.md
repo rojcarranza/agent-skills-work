@@ -254,7 +254,7 @@ question because the PR is not checked out. Another change, an Ansible PR that
 moves a free-space guard into a shell library, ends `review.md` and the chat
 answer with this section (the rest of the report is the shape above):
 
-````
+`````
 ### Comments to paste
 
 Summary comment:
@@ -270,53 +270,65 @@ none
 
 Question for the author:
 none
+
+Praise:
+none
 ```
 
 Inline comments - defects (2):
 
 `playbooks/db-backup/function_library.sh:24`
-```text
-🟠 **Major** · Confirmed - the new space check can never fail: `HDFS_MIN_FREE_GB` defaults to 0 and nothing sets it any more.
+````text
+**issue (blocking)** · 🟠 Major · Confirmed - the new space check can never fail: `HDFS_MIN_FREE_GB` defaults to 0 and nothing sets it any more.
 
 Fails when: the HDFS mount has 3G free and the dump needs 200G; `3 -lt 0` is false, `check_hdfs_space` returns 0 and the backup starts, then dies mid-dump.
 
-Fix: require the threshold and pass it from the playbook.
+Fix, in two places so the backup never fails on a missing value:
+1. `playbooks/db-backup/prepare-filesystems.yml:8` - export `HDFS_MIN_FREE_GB` there, where the guard used to read `hdfs_min_free_gb`.
+2. `playbooks/db-backup/function_library.sh:24` - require the threshold, now that the playbook sets it.
 
+```suggestion
     free_min="${HDFS_MIN_FREE_GB:?set HDFS_MIN_FREE_GB}"
 ```
+````
 
 `playbooks/db-backup/function_library.sh:16`
-```text
-🟠 **Major** · Confirmed - the version gate only rejects 17, so 12 to 16 pass although the header comment says the workflow supports 11 only.
+````text
+**issue (blocking)** · 🟠 Major · Confirmed - the version gate only rejects 17, so 12 to 16 pass although the header comment says the workflow supports 11 only.
 
 Fails when: `pg_version` is 15; both `if` tests are false and the function returns 0.
 
 Fix: reject everything but 11 again.
+Replace lines 16-18:
 
+```bash
     [[ "$pg_version" == "11" ]] || { log_error "Postgres $pg_version is not supported, expected 11"; return 1; }
 ```
+````
 
 Inline comments - suggestions (1):
 
 `playbooks/db-backup/function_library.sh:44`
-```text
-💡 **Suggestion (non-blocking)** · Major · Logic · Confirmed - the "target directory does not exist" check is copied into `cmd_backup`, `cmd_verify` and `cmd_restore`.
+````text
+**suggestion (non-blocking)** · Major · Logic · Confirmed - the "target directory does not exist" check is copied into `cmd_backup`, `cmd_verify` and `cmd_restore`.
 
 Cost of leaving it: the next command copies it a fourth time and can drop the `-z` test.
 
-Instead: one helper called at the three sites.
+Instead: one helper called at the three sites (an example, not a replacement of line 44).
 
-    require_dir() { [[ -n "$1" && -d "$1" ]] || { log_error "Target directory $1 does not exist"; return 1; }; }
+```bash
+require_dir() { [[ -n "$1" && -d "$1" ]] || { log_error "Target directory $1 does not exist"; return 1; }; }
 ```
+````
 
 Inline comment - question for the author (1):
 
 `playbooks/db-backup/function_library.sh:24`
 ```text
-Question (non-blocking): how did you verify this change - which test or
+**question (non-blocking)**: how did you verify this change - which test or
 pipeline run covers the new `check_hdfs_space` threshold?
 ```
-````
+`````
 
 Chat shows the same section under the header, the verdict and the `Repo map:`
 line, then `Report: .pr-review/pr-31/review.md`.
