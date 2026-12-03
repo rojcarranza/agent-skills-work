@@ -102,11 +102,14 @@ suggested and nothing like it is posted. The rules are in
 review with.
 
 Every comment opens with a label (issue, suggestion, question, nitpick,
-praise) and says blocking or non-blocking. A finding the review could not
+praise) and says blocking or non-blocking.
+A finding the review could not
 confirm is asked as a question, and there is at most one praise, only when
-earned. A fix to the anchored line is a Bitbucket `suggestion` block, a fix
+earned.
+A fix to the anchored line is a Bitbucket `suggestion` block, a fix
 across files is numbered steps and a fix that needs a regression test comes
-with a test stub. The suggestion block syntax is confirmed only against a
+with a test stub.
+The suggestion block syntax is confirmed only against a
 third-party tool, so check the first one you post.
 
 Works the same from bash and PowerShell: git commands are single lines, and
