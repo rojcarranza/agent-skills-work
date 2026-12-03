@@ -199,7 +199,8 @@ echo '.pr-review/' >> .git/info/exclude
 - **Chat, branch or current checkout.** The walkthrough (bullets, file table,
   reading order, effort and the diagram), the verdict (with `+ <a> Major, <b>
   Minor recommendations` when `improve` is on), the Goal check and What can
-  break sections as written to the file, one line per finding (`marker
+  break sections as written to the file, the `Tested by:` line (with its
+  question when nothing is stated), one line per finding (`marker
   path:line - defect. Fix: <change>`), the `Repo map:` line and the report
   path. With `improve` on and no Blocker, add one line per recommendation
   under `Recommendations (non-blocking)`. With a Blocker, print no
@@ -207,7 +208,7 @@ echo '.pr-review/' >> .git/info/exclude
   fix the Blocker first`. Not the whole report twice.
 - **Chat, PR target.** The PR shape of the output contract in `SKILL.md`: the
   header line, the walkthrough, the verdict, the Goal check and What can break
-  sections, the `Repo map:` line, `### Comments to paste` exactly as written
+  sections, the `Tested by:` line, the `Repo map:` line, `### Comments to paste` exactly as written
   to the file, the report path and the Next line. The comments carry the findings, so there is no separate
   one-line list; with no Blocker hold, the recommendations print.
 - **Pre-PR** adds a drafted PR description built from the walkthrough, and
