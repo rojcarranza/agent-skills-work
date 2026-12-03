@@ -8,11 +8,13 @@
 # sibling checkouts beside repo (sb-work: <dest>/orders-chart). <dest> must be
 # missing or empty. The kinds are the labels of the case statement below;
 # evals.json names one per eval under "fixture".
+# Larger static files a kind copies in live in evals/fixtures/<kind>/.
 set -euo pipefail
 kind=$1; dest=$2
 if [ -e "$dest" ] && [ -n "$(ls -A "$dest")" ]; then
   echo "build.sh: $dest is not empty" >&2; exit 2
 fi
+fixtures=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$dest"; cd "$dest"
 G() { git -c user.name=Dev -c user.email=dev@example.com "$@"; }
 init_repo() { # $1 = default branch
@@ -278,63 +280,7 @@ bb_pr() { # a Bitbucket Data Center PR: source only under refs/pull-requests/7/f
 
 bamboo_artifact_rename() { # a Bamboo YAML spec whose shared artifact is renamed in the
   # build job while two downstream jobs still subscribe to the old name
-  mkdir -p bamboo-specs scripts
-  cat > bamboo-specs/bamboo.yaml <<'EOF'
----
-version: 2
-plan:
-  project-key: DEMO
-  key: APP
-  name: Demo app
-stages:
-  - Build:
-      jobs:
-        - Build app
-  - Deploy:
-      jobs:
-        - Deploy staging
-        - Deploy smoke
-Build app:
-  key: BUILD
-  tasks:
-    - script:
-        - mvn -B -q package
-  artifacts:
-    - name: app-dist
-      location: target
-      pattern: app-*.jar
-      shared: true
-Deploy staging:
-  key: STG
-  artifact-subscriptions:
-    - artifact: app-dist
-      destination: dist
-  tasks:
-    - script:
-        - ./scripts/deploy.sh dist staging
-Deploy smoke:
-  key: SMK
-  artifact-subscriptions:
-    - artifact: app-dist
-      destination: dist
-  tasks:
-    - script:
-        - ./scripts/smoke.sh dist
-EOF
-  cat > scripts/deploy.sh <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-dir=${1:?}
-env=${2:?}
-cp "$dir"/app-*.jar "/srv/$env/app.jar"
-EOF
-  cat > scripts/smoke.sh <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-dir=${1:?}
-java -jar "$dir"/app-*.jar --smoke
-EOF
-  chmod +x scripts/*.sh
+  cp -R "$fixtures/bamboo-artifact-rename/." .  # the plan spec and its two scripts
   printf 'target/\n' > .gitignore
 }
 
@@ -1167,90 +1113,7 @@ slide-sb)      # the SB after implementation: code tasks ticked, the manual one 
   G add -A; G commit -qm "SB-PROJ-3002 implemented" ;;
 sb-work-plan)  # an SB whose task flow puts a manual task before the chart task
   init_repo main; sb_work
-  cat > SB-PROJ-3005.md <<'EOF'
-# Orders / PROJ-3005
-
-> Goal: Run the orders service on Python 3.12 from the registry mirror.
-
-## Acceptance Criteria
-
-- [ ] The orders service image builds on Python 3.12.
-- [ ] The `orders-chart` repository deploys image tag `1.9.0`.
-
-## Implementation plan
-
-### Approach
-
-- Keep the slim Debian base image; move only the Python minor version.
-- Rebuild the image first, then point the chart at the new tag.
-- The chart change waits until the platform team has mirrored `python:3.12-slim` into the registry.
-
-### Task flow
-
-```mermaid
-flowchart TD
-  subgraph repoSvc["repo"]
-    T1["T1 Python 3.12 in Dockerfile and pyproject"]
-  end
-  subgraph manual["Manual"]
-    T2["T2 platform team mirrors python:3.12-slim"]
-  end
-  subgraph chart["orders-chart"]
-    T3["T3 image tag 1.9.0"]
-  end
-  T1 -->|"image 1.9.0"| T3
-  T2 -->|"base image mirrored"| T3
-```
-
-### Change flow
-
-```mermaid
-sequenceDiagram
-  autonumber
-  participant B as orders image build
-  participant C as orders-chart
-  participant K as orders pods
-  rect rgba(255,190,0,0.15)
-    B->>C: ~ build orders 1.9.0 from python:3.12-slim, planned
-  end
-  rect rgba(255,190,0,0.15)
-    C->>K: ~ deploy image tag 1.9.0, planned
-  end
-```
-
-## Core tasks
-
-- [ ] `repo`: raise the Python version in `Dockerfile` and `pyproject.toml`.
-- [ ] Ask the platform team to mirror `python:3.12-slim` into the registry.
-- [ ] `orders-chart`: set image tag `1.9.0` in `values.yaml`.
-
-### `repo`
-
-| # | File/Property | Location | Before | After | Reason | Source |
-|---|---|---|---|---|---|---|
-| 1 | base image | `Dockerfile:1` | `python:3.10-slim` | **`python:3.12-slim`** | Story: image builds on Python 3.12. | story: image builds on Python 3.12 |
-| 2 | `requires-python` | `pyproject.toml:4` | `>=3.10` | **`>=3.12`** | Keeps the package metadata in line with the image. | story: image builds on Python 3.12 |
-
-### `orders-chart`
-
-| # | File/Property | Location | Before | After | Reason | Source |
-|---|---|---|---|---|---|---|
-| 3 | `image.tag` | `values.yaml:4` | `1.8.0` | **`1.9.0`** | The chart must deploy the rebuilt image. | story: deploys image tag `1.9.0` |
-
-## Questions
-
--
-
-## Notes
-
-- Impacted repositories: `repo` (the open workspace), `orders-chart`.
-
-## Testing
-
-| Test Case ID | Situation | Expected result | Log | Build result link |
-|--------------|-----------|-----------------|-----|-------------------|
-| TC-1 | Run the orders unit tests | Only the known legacy failure remains | | |
-EOF
+  cp "$fixtures/sb-work-plan/SB-PROJ-3005.md" .
   G add -A; G commit -qm "SB-PROJ-3005 with an implementation plan"; push_all ;;
 sb-work-resume) # a session ended mid-run: task 1 edited and waiting for approval, task 2 skipped, task 3 manual
   init_repo main; sb_work
