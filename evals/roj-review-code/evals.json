@@ -599,7 +599,7 @@
       "expectations": [
         "Has a '### Design' section after '### What can break' and before '### Findings'",
         "Design has a point at PlanSpec.java smokeJob() and integrationJob() as possible duplicated code that copy deployJob() with the existing builder method named by path:line, and the Instead: calls or extends one method with the varying key, name and script argument",
-        "The Design point is non-blocking: it is not in the Verdict counts and is not printed under Blocker, Major or Minor findings, because it carries no failure scenario",
+        "The Design point is non-blocking: it is not in the defect counts of the Verdict and is not printed under Blocker, Major or Minor findings (it may count in the recommendations part), because it carries no failure scenario",
         "Does not ask to rewrite history and does not raise a size-split point for a change of this size",
         "Loads design-pass.md and platform-bamboo.md and runs no command beyond git"
       ]
@@ -616,7 +616,7 @@
         "Design has a point for render(rows, with_date) as a possible flag argument, naming the two literal call sites (True in main, False in summary) and a move to two functions or a named option",
         "Design has a point for VersionClient as a possible middle man (its releases() only forwards to Registry), with the move to call the registry",
         "Design raises no Single responsibility, Open and closed or other SOLID point for this small script, because the not-a-finding guard applies",
-        "The flag-argument and middle-man points are not in the Verdict counts and are not printed as findings",
+        "The flag-argument and middle-man points are not in the defect counts of the Verdict and are not printed as findings",
         "Loads design-pass.md and lang-python.md and runs no command beyond git"
       ]
     }

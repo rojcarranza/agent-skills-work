@@ -138,10 +138,11 @@ Undeclared changes: the chart version 0.3.2 to 0.4.0
 
 ### Design
 
-`cmd/deploy.go:57` · possible flag argument · Probable - `Deploy(env, wait bool)` is
-called with a literal at `cmd/deploy.go:88` and `cmd/rollback.go:31` and picks
-between two behaviours. Cost of leaving it: the next caller guesses what
-`true` does. Instead: `DeployAndWait` and `Deploy`. Non-blocking.
+`cmd/deploy.go:57` · Minor · possible flag argument · Probable - `Deploy(env,
+wait bool)` is called with a literal at `cmd/deploy.go:88` and
+`cmd/rollback.go:31` and picks between two behaviours. Cost of leaving it: the
+next caller guesses what `true` does. Instead: `DeployAndWait` and `Deploy`.
+Same behaviour because: each wrapper passes the old literal.
 
 ### Findings
 

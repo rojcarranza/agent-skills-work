@@ -31,23 +31,24 @@ skipped (no suggestions)`. A design point that has a failure scenario is a
 defect and is still reported.
 
 `### Design` sits after `### What can break` and before `### Findings`. At
-most 5 points, worst first. Each is one line:
+most 5 points, worst first. Each is one line, the same shape as a
+recommendation in the Design area:
 
-`path:line · <check> · <Confidence> - <what the code does>. Cost of leaving it: <sentence>. Instead: <the move>.`
+`path:line · <Major|Minor> · <check> · <Confidence> - <what the code does>. Cost of leaving it: <sentence>. Instead: <the move>. Same behaviour because: <sentence>.`
 
-Evidence is the same as for a recommendation: it anchors to a line inside a
-diff hunk, and a smell names the `path:line`s that show it. A point that
-fails this is dropped. Nothing to say: `Design: nothing to flag`. A design
-decision the diff cannot explain is a question under *Needs your input*, not a
-point.
+A design point is a Design recommendation, printed here instead of under
+*Recommendations*, never in both. It follows every rule of
+`improvement-pass.md`: the seven evidence rules, the count in `+ <a> Major,
+<b> Minor recommendations` and `suggestions: <n>`, and the Blocker hold (with
+a Blocker among the defects, chat prints only the count line and the report
+file holds `### Design` in full). On a PR target each point is also a
+non-blocking `suggestion` block in `### Comments to paste`, with the same
+Major or Minor tag. A design decision the diff cannot explain is a question
+under *Needs your input*, not a point. Nothing to say: `Design: nothing to
+flag`.
 
-The same point, once. A Design recommendation from `improvement-pass.md` and a
-`### Design` point are one list: print it here and do not repeat it under
-*Recommendations*. On a PR target each point is also a non-blocking
-`suggestion` block in `### Comments to paste`, which is where
-`roj-review-pr-comment` reads it, and it is not in the verdict's
-recommendation count. In chat, quick mode keeps its one-line Design
-recommendation and never loads this file.
+Quick mode keeps its one-line Design recommendation and never loads this
+file.
 
 ## 1. Fit, place and direction
 

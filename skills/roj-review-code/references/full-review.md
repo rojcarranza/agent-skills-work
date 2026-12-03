@@ -129,11 +129,13 @@ registry or server, or the whole integration suite.
 2. **System pass** (mandatory) - see `review-method.md`: callers of changed
    symbols, configuration-to-code coupling, data crossing boundaries,
    idempotency and partial failure, rolling-deploy compatibility.
-3. **Design pass** - read `design-pass.md` and fill `### Design` for the
+3. **Design pass** - with `improve` on (else print `Design: skipped (no
+   suggestions)`), read `design-pass.md` and fill `### Design` for the
    code the diff adds or edits: fit, place and direction, the named smells,
    one SOLID question per principle, size and refactor, and Bamboo Specs
-   reuse. Non-blocking: it is not in the verdict, unless a point has a
-   failure scenario, which makes it a defect.
+   reuse. Non-blocking: its points count as recommendations, never in the
+   defect verdict, unless a point has a failure scenario, which makes it a
+   defect.
 4. **Goal pass** - with a pasted goal, mark each requirement and list the
    extra and undeclared changes as the method's *Goal check* says; without
    one, print the `Goal: none given` line and list the undeclared changes.
