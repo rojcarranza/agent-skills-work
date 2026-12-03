@@ -137,7 +137,7 @@ registry or server, or the whole integration suite.
    recommendations it admits. They never change a finding, a severity or the
    verdict.
 6. **Comments pass** - a PR target only, after the defects and recommendations are
-   final: for each, read the anchored line with `git show <head>:<path>`, check
+   final: for each, and for the `Tested by: nothing stated` question, read the anchored line with `git show <head>:<path>`, check
    the quoted code is on it, and write the comment as `pr-comments.md` says.
    A finding whose line cannot be confirmed goes in the summary comment.
 
@@ -214,7 +214,7 @@ echo '.pr-review/' >> .git/info/exclude
 - **Post-PR** ends the report, after *Good*, with `### Comments to paste`
   (`pr-comments.md`): the findings as pasteable review comments written to the
   PR author, one `path:line` block each, defects first, then the recommendations
-  marked non-blocking. It never suggests rewriting history. The report keeps
+  marked non-blocking, then the `Tested by` question when there is one. It never suggests rewriting history. The report keeps
   its other sections for the reader; the comments section is what is pasted.
 - **Next.** One line, with both prefixes, when the target is a Bitbucket PR:
   `/skill:roj-review-pr-comment PR <id>` (JetBrains) or

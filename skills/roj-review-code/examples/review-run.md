@@ -116,6 +116,26 @@ together.
 
 Changes requested — 1 Blocker, 1 Major, 1 Minor, 0 Nits
 
+### Goal check
+
+Source: commit messages
+Goal: none given (commit messages only) - paste the PR text or story to check
+requirements
+Undeclared changes: the chart version 0.3.2 to 0.4.0
+(`charts/service/Chart.yaml:3`) and the new exit code 4 (`cmd/deploy.go:120`).
+
+### What can break
+
+| Changed | Consumers | Blast radius | Status |
+|---|---|---|---|
+| `--wait-timeout` value | `bamboo-specs/deploy.yaml:34` (1) | low | checked - passes bare `300`, rejected (Major below) |
+| `probes.startupSeconds` | `charts/service/values.yaml` has no default (1) | low | checked - empty value in production (Blocker below) |
+| exit code 4 | `bamboo-specs/deploy.yaml:34` (1) + unknown outside the repo | low | not checked - other plans are not in this repository |
+
+| Scenario | Before | After | Intended |
+|---|---|---|---|
+| Upgrade whose wait fails | returns, release stays `pending-upgrade` | rolls back, exit 4 | yes |
+
 ### Findings
 
 #### 🔴 Blocker
@@ -156,6 +176,8 @@ Assumption named: `cmd/deploy.go:120` is the only consumer today.
 Fix: wrap with `%w`.
 
 ### Tests
+
+Tested by: `internal/helm/client_test.go` (new), no pipeline run stated.
 
 `client_test.go` covers the timeout-to-exit-code mapping, including the
 failure path — good. Not covered: the `Atomic` rollback path, and flag

@@ -6,6 +6,13 @@ use it and must agree: the `### Comments to paste` section that
 the draft `roj-review-pr-comment` prints and posts. Nothing here posts
 anything; `roj-review-pr-comment` posts, and only on request.
 
+## Contents
+
+- Voice
+- Anchor
+- Comment shapes: a defect, a recommendation, a `Tested by` question
+- Layout
+
 ## Voice
 
 The reader is the PR author, who has not seen the review. Write to them
@@ -54,13 +61,25 @@ Cost of leaving it: <sentence>.
 Instead: <existing helper path:line, or a plain fenced block of at most 6 lines>. Same behaviour because: <sentence>.
 ```
 
+A question for the author, only when the review's `Tested by:` line says
+`nothing stated`: one comment, anchored to the riskiest changed line of the
+*What can break* table, never blocking and never counted as a finding:
+
+```text
+Question (non-blocking): how did you verify this change - which test or
+pipeline run covers <the riskiest changed thing>?
+```
+
 ## Layout
 
 Defects first, worst first. Defects take the inline slots first, up to 15;
 the rest go in the summary. Recommendations follow, Major first: at most 5 inline, in the slots
 the defects left, never more than 15 inline in all; the rest, with every
 suggestion that has no line, go in the summary under `Further suggestions`.
-A suggestion never displaces a defect.
+A suggestion never displaces a defect. The `Tested by` question follows the
+suggestions in the last inline slot, or in the summary under `Question for the
+author` when no slot is left. On a branch or the current checkout there are no
+comments to paste: the question is a line under *Needs your input*.
 
 ````
 ### Comments to paste

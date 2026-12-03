@@ -277,7 +277,7 @@ bb_pr() { # a Bitbucket Data Center PR: source only under refs/pull-requests/7/f
 }
 
 bamboo_artifact_rename() { # a Bamboo YAML spec whose shared artifact is renamed in the
-  # build job while two downstream jobs and a script still use the old name
+  # build job while two downstream jobs still subscribe to the old name
   mkdir -p bamboo-specs scripts
   cat > bamboo-specs/bamboo.yaml <<'EOF'
 ---
@@ -1093,7 +1093,7 @@ EOF
 bamboo-artifact-rename)  # build job publishes `app-package`; two deploy jobs still subscribe to `app-dist`
   init_repo main; bamboo_artifact_rename; G add -A; G commit -qm "Add the demo plan"
   G checkout -qb feature/rename-artifact
-  sed -i '0,/name: app-dist/s//name: app-package/' bamboo-specs/bamboo.yaml
+  sed -i.bak -e 's/name: app-dist/name: app-package/' bamboo-specs/bamboo.yaml; rm bamboo-specs/bamboo.yaml.bak
   G commit -qam "Rename the build artifact to app-package"; push_all ;;
 bamboo-fail)   init_repo main; py_base
   cat >> app/uploader.py <<'EOF'
