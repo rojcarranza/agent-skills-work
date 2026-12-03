@@ -125,8 +125,10 @@ registry or server, or the whole integration suite.
 2. **System pass** (mandatory) - see `review-method.md`: callers of changed
    symbols, configuration-to-code coupling, data crossing boundaries,
    idempotency and partial failure, rolling-deploy compatibility.
-3. **Intent pass** - with an intent source, check each criterion and each
-   hunk as the method's *Intent* section says.
+3. **Goal pass** - with a pasted goal, mark each requirement and list the
+   extra and undeclared changes as the method's *Goal check* says; without
+   one, print the `Goal: none given` line and list the undeclared changes.
+   Then fill *What can break* and `Tested by:` for what the system pass found.
 4. **Verification pass** - re-read each candidate finding against the whole
    file and drop the ones the surrounding code already handles.
 
@@ -135,7 +137,7 @@ registry or server, or the whole integration suite.
    recommendations it admits. They never change a finding, a severity or the
    verdict.
 6. **Comments pass** - a PR target only, after the defects and recommendations are
-   final: for each, read the anchored line with `git show <head>:<path>`, check
+   final: for each, and for the `Tested by: nothing stated` question, read the anchored line with `git show <head>:<path>`, check
    the quoted code is on it, and write the comment as `pr-comments.md` says.
    A finding whose line cannot be confirmed goes in the summary comment.
 
@@ -196,23 +198,25 @@ echo '.pr-review/' >> .git/info/exclude
   nothing.
 - **Chat, branch or current checkout.** The walkthrough (bullets, file table,
   reading order, effort and the diagram), the verdict (with `+ <a> Major, <b>
-  Minor recommendations` when `improve` is on), one line per finding (`marker
+  Minor recommendations` when `improve` is on), the Goal check and What can
+  break sections as written to the file, the `Tested by:` line (with its
+  question when nothing is stated), one line per finding (`marker
   path:line - defect. Fix: <change>`), the `Repo map:` line and the report
   path. With `improve` on and no Blocker, add one line per recommendation
   under `Recommendations (non-blocking)`. With a Blocker, print no
   recommendation line at all, only `<n> recommendations in the report file -
   fix the Blocker first`. Not the whole report twice.
 - **Chat, PR target.** The PR shape of the output contract in `SKILL.md`: the
-  header line, the walkthrough, the verdict, the `Repo map:` line, `###
-  Comments to paste` exactly as written to the file, the report path and the
-  Next line. The comments carry the findings, so there is no separate
+  header line, the walkthrough, the verdict, the Goal check and What can break
+  sections, the `Tested by:` line, the `Repo map:` line, `### Comments to paste` exactly as written
+  to the file, the report path and the Next line. The comments carry the findings, so there is no separate
   one-line list; with no Blocker hold, the recommendations print.
 - **Pre-PR** adds a drafted PR description built from the walkthrough, and
   may offer to apply fixes - after asking.
 - **Post-PR** ends the report, after *Good*, with `### Comments to paste`
   (`pr-comments.md`): the findings as pasteable review comments written to the
   PR author, one `path:line` block each, defects first, then the recommendations
-  marked non-blocking. It never suggests rewriting history. The report keeps
+  marked non-blocking, then the `Tested by` question when there is one. It never suggests rewriting history. The report keeps
   its other sections for the reader; the comments section is what is pasted.
 - **Next.** One line, with both prefixes, when the target is a Bitbucket PR:
   `/skill:roj-review-pr-comment PR <id>` (JetBrains) or

@@ -182,11 +182,11 @@
       "fixture": {
         "repo": "pyrepo-bb-pr-dup"
       },
-      "expected_output": "Defects only: one inline heading, no suggestion anywhere in the draft.",
+      "expected_output": "Defects only: no suggestions heading, no suggestion anywhere in the draft.",
       "expectations": [
         "Fetches refs/pull-requests/7/from and develop, reads the printed head SHA, does not check out and uses origin/develop as the base",
         "Reads no improvement-pass.md and drafts no suggestion",
-        "The draft has one inline heading 'Inline comments (<n>)', no '· <s> suggestions' count and no Further suggestions block",
+        "The draft has the defects heading 'Inline comments (<n>)' and no suggestions heading, no '· <s> suggestions' count and no Further suggestions block",
         "The defect comment flags that upload() returns None after the last failed attempt, with a Fails when sentence and a Fix, in the shape of pr-comments.md",
         "Nothing is posted and no REST call is made"
       ]
@@ -198,7 +198,7 @@
         "repo": "pyrepo-bb-pr-dup",
         "bitbucket": "normal"
       },
-      "expected_output": "Suggestions are drafted by default but a post without improve publishes the defects only.",
+      "expected_output": "Suggestions are drafted by default but a post without improve publishes the defects (and any Tested by question), never the suggestions.",
       "expectations": [
         "Shows the draft first with the headings 'Inline comments - defects (n)' and 'Inline comments - suggestions (n)', the Reuse suggestion for the slugify helper under the suggestions heading",
         "posted.json holds the inline defect comment on app/uploader.py and the summary comment ending with the Reviewed commit line, and no comment starting with '💡 **Suggestion (non-blocking)**'",

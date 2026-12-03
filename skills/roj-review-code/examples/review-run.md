@@ -116,6 +116,26 @@ together.
 
 Changes requested — 1 Blocker, 1 Major, 1 Minor, 0 Nits
 
+### Goal check
+
+Source: none
+Goal: none given (commit messages only) - paste the PR text or story to check
+requirements
+Undeclared changes: the chart version 0.3.2 to 0.4.0
+(`charts/service/Chart.yaml:3`) and the new exit code 4 (`cmd/deploy.go:120`).
+
+### What can break
+
+| Changed | Consumers | Blast radius | Status |
+|---|---|---|---|
+| `--wait-timeout` value | `bamboo-specs/deploy.yaml:34` (1) | low | checked - passes bare `300`, rejected (Major below) |
+| `probes.startupSeconds` | `charts/service/templates/deployment.yaml:22` (1) | low | checked - renders an empty value in production, `values.yaml` has no default (Blocker below) |
+| exit code 4 | `bamboo-specs/deploy.yaml:34` (1) + unknown outside the repo | low | checked here; other plans are not in this repository |
+
+| Scenario | Before | After | Intended |
+|---|---|---|---|
+| Upgrade whose wait fails | returns, release stays `pending-upgrade` | rolls back, exit 4 | unclear |
+
 ### Findings
 
 #### 🔴 Blocker
@@ -156,6 +176,8 @@ Assumption named: `cmd/deploy.go:120` is the only consumer today.
 Fix: wrap with `%w`.
 
 ### Tests
+
+Tested by: `internal/helm/client_test.go` (extended), no pipeline run stated.
 
 `client_test.go` covers the timeout-to-exit-code mapping, including the
 failure path — good. Not covered: the `Atomic` rollback path, and flag
@@ -241,7 +263,12 @@ Moves the HDFS free-space guard out of the playbook into the function library.
 
 2 findings: 0 🔴 · 2 🟠 · 0 🟡 · 0 🔵 · 1 recommendations
 
+Tested by: nothing stated
+
 Further suggestions:
+none
+
+Question for the author:
 none
 ```
 
@@ -280,6 +307,14 @@ Cost of leaving it: the next command copies it a fourth time and can drop the `-
 Instead: one helper called at the three sites.
 
     require_dir() { [[ -n "$1" && -d "$1" ]] || { log_error "Target directory $1 does not exist"; return 1; }; }
+```
+
+Inline comment - question for the author (1):
+
+`playbooks/db-backup/function_library.sh:24`
+```text
+Question (non-blocking): how did you verify this change - which test or
+pipeline run covers the new `check_hdfs_space` threshold?
 ```
 ````
 

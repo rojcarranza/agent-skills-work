@@ -8,7 +8,7 @@ first, review effort) and ends its findings with non-blocking **Major or Minor
 recommendations** on logic, code comments and design. One skill, two depths:
 
 - **quick** - chat only, Blocker and Major findings only, diff-local, `git`
-  commands only, at most five findings.
+  commands plus one caller search, at most five findings.
 - **full** - walkthrough with one flow diagram, severity-and-confidence-tagged findings, the
   system pass (callers, config-to-code coupling, idempotency, rolling
   deploys), a Markdown report and an optional CodeTour.
@@ -106,9 +106,19 @@ the run ticks before it prints, so a skipped piece is noticed.
 
 Paste the PR description or Jira story text, or point at an SB / story file
 with acceptance criteria. The review then also reports **acceptance criterion
-not met** and **out-of-scope change** findings, and a short *Intent check*
-lists each criterion as met, not met or not verifiable here. Without one,
-commit messages are the only intent evidence and no intent findings are made.
+not met** and **out-of-scope change** findings, and a full review prints a
+*Goal check*: each requirement marked met, partly, missing or cannot tell,
+the extra changes, and the undeclared changes to defaults, exit codes,
+artifacts, variables and versions.
+The goal is only what you paste; nothing is
+fetched from Bitbucket or Jira.
+Without one, commit messages are the only
+intent evidence and no requirement is marked.
+A full review also prints *What
+can break* (each consumer of a changed thing with a blast radius by count,
+checked or not checked, and a before and after table for changed behaviour)
+and a `Tested by:` line; when the author states no testing and the diff names
+no test or check, a comment asks how the change was verified.
 A `brief.md` from `roj-explain-logic` for the same head is read as extra
 context (its claims check and open questions), never as acceptance criteria.
 
@@ -164,7 +174,7 @@ branch or PR target.
 
 ## Output
 
-Quick: chat only, in the six-line shape described in `SKILL.md`.
+Quick: chat only, in the six-line shape described in `SKILL.md`, plus one `Riskiest consumer:` line.
 
 Full, own branch: chat gets the verdict, one line per finding and the report
 path. Full, PR: chat gets the header, the verdict and the comments to paste,
@@ -183,8 +193,9 @@ then the report path. Files:
 - `.tours/review-<branch-slug>.tour`, persona `pr-reviewer`, only if you
   accept the offer. `.tours/` is in the global Git ignore, so tours stay local.
 
-Report sections: header, **what this branch does**, verdict, findings by
-severity, intent check, tests, runtime and deploy impact, improvements (only
+Report sections: header, **what this branch does**, verdict, goal
+check, what can break, findings by severity, tests (with `Tested by:`),
+runtime and deploy impact, improvements (only
 with `improve` on), questions that need your input, pre-existing issues, what
 was done well and, for a PR, **Comments to paste**.
 
@@ -271,10 +282,14 @@ names of well-known code smells.
 
 | Source | Licence | What this skill takes |
 | --- | --- | --- |
-| [The-PR-Agent/pr-agent](https://github.com/The-PR-Agent/pr-agent) | MIT | ordered change bullets, a short title per file, a file label, a flow diagram, an effort score from 1 to 5 |
+| [The-PR-Agent/pr-agent](https://github.com/The-PR-Agent/pr-agent) | MIT | ordered change bullets, a short title per file, a file label, a flow diagram, an effort score from 1 to 5; checking the change against the ticket's requirements |
 | [google/eng-practices](https://github.com/google/eng-practices) | CC BY 3.0 | read the main part first and tests first when they state the intent; what plus why; design matters most; comments explain why; Nit, Optional and FYI labels |
-| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (code-review-and-quality) | MIT | readability and architecture axes, the structural remedies, propose the move, one structural problem outranks ten nits |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (code-review-and-quality) | MIT | readability and architecture axes, the structural remedies, propose the move, one structural problem outranks ten nits; check the author's test evidence |
 | [mattpocock/skills](https://github.com/mattpocock/skills) (code-review) | MIT | Fowler's smells as a design baseline, each labelled "possible X", repository rules overriding them |
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) (pr-review-toolkit) | Apache-2.0 | check each comment's claim against the code, comment rot, restating comments, make illegal states unrepresentable |
-| [obra/superpowers](https://github.com/obra/superpowers) (requesting-code-review) | MIT | severity tiers kept apart from recommendations, strengths first |
+| [baz-scm/awesome-reviewers](https://github.com/baz-scm/awesome-reviewers) | Apache-2.0 | asking which callers now see different behaviour |
+| [obra/superpowers](https://github.com/obra/superpowers) (requesting-code-review) | MIT | severity tiers kept apart from recommendations, strengths first; requirements missing, extra or misunderstood |
+| [garrytan/gstack](https://github.com/garrytan/gstack) | MIT | the idea of flagging changes the description does not declare |
+| [trailofbits/skills](https://github.com/trailofbits/skills) | CC BY-SA 4.0 | the idea of sizing a change by how many callers it has (ideas only, no text taken) |
+| [alibaba/open-code-review](https://github.com/alibaba/open-code-review) | Apache-2.0 | the idea of a before and after view of changed behaviour (ideas only) |
 | [Conventional Comments](https://conventionalcomments.org/) | CC BY 3.0 | the non-blocking "suggestion" label used in pasted PR comments |

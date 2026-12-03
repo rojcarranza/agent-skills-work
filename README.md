@@ -93,8 +93,8 @@ tools, is in [docs/workflow.md](docs/workflow.md).
 
 | Skill | What it does |
 | --- | --- |
-| [`roj-review-code`](skills/roj-review-code/USAGE.md) | Reviews a branch, a teammate's branch or a Bitbucket Data Center PR, without a checkout: A PR gets a full review by default (change summary, severity/confidence-tagged findings, a report in `.pr-review/pr-<n>/review.md`) and a `Comments to paste` section of `path:line` comments for the author; say `quick` for a short one. Every review opens with a walkthrough of the change (what and why, files, read-first order, effort, and a flow diagram in full mode) and ends its findings with non-blocking Major or Minor recommendations on logic, code comments and design, on for every target; say `no suggestions` to drop them. For your own branch `auto` picks a quick chat-only pass or a full review from the size and risk of the diff (deploy, CI, Ansible, auth, migrations). Optional intent source (PR text, Jira story, SB acceptance criteria). Loads language/platform rules (Java, Python, Bash, Go, Bamboo, Docker, k8s, Helm) only for stacks the diff touches. Git-only. |
-| [`roj-review-pr-comment`](skills/roj-review-pr-comment/USAGE.md) | Reviews a Bitbucket Data Center PR with the same method, fetched by ref with no checkout, and drafts the findings as pasteable `path:line` comments. Posts them through the Bitbucket REST API only when asked and a `BITBUCKET_TOKEN` is set; a post holds the defects only unless you say `improve`. Reuses the findings of a full review of the same head from `.pr-review/pr-<n>/review.md` instead of reviewing twice; non-blocking suggestion comments are on by default (`no suggestions` for defects only), in the comment format `roj-review-code` shares. The only skill that writes to the PR host. |
+| [`roj-review-code`](skills/roj-review-code/USAGE.md) | Reviews a branch, a teammate's branch or a Bitbucket Data Center PR, without a checkout: A PR gets a full review by default (change summary, severity/confidence-tagged findings, a report in `.pr-review/pr-<n>/review.md`) and a `Comments to paste` section of `path:line` comments for the author; say `quick` for a short one. Every review opens with a walkthrough of the change (what and why, files, read-first order, effort, and a flow diagram in full mode) and ends its findings with non-blocking Major or Minor recommendations on logic, code comments and design, on for every target; say `no suggestions` to drop them. For your own branch `auto` picks a quick chat-only pass or a full review from the size and risk of the diff (deploy, CI, Ansible, auth, migrations). Optional intent source (PR text, Jira story, SB acceptance criteria): a full review marks each pasted requirement in a Goal check, lists what can break for each changed thing (consumers, blast radius, before and after) and names the author's test evidence under `Tested by:`. Loads language/platform rules (Java, Python, Bash, Go, Bamboo, Docker, k8s, Helm) only for stacks the diff touches. Git-only. |
+| [`roj-review-pr-comment`](skills/roj-review-pr-comment/USAGE.md) | Reviews a Bitbucket Data Center PR with the same method, fetched by ref with no checkout, and drafts the findings as pasteable `path:line` comments. Posts them through the Bitbucket REST API only when asked and a `BITBUCKET_TOKEN` is set; a post holds the defects and the `Tested by` question to the author, and the suggestions only when you say `improve`. Reuses the findings of a full review of the same head from `.pr-review/pr-<n>/review.md` instead of reviewing twice; non-blocking suggestion comments are on by default (`no suggestions` for defects only), in the comment format `roj-review-code` shares. The only skill that writes to the PR host. |
 | [`roj-explain-logic`](skills/roj-explain-logic/USAGE.md) | Guided walkthrough of a PR, branch, file or function: big picture → execution flow → why → gotchas, with language lenses. A PR or branch is written as a brief in `.pr-review/pr-<n>/` (`brief.md` plus a one-page `brief.html`) with a flow diagram of what the change touches. Optional explain-and-review mode. |
 | [`roj-explain-my-branch`](skills/roj-explain-my-branch/USAGE.md) | Explains your own branch against `develop`/`main` with traced before/after behaviour, then writes PR-ready text and per-change comments. |
 | [`roj-onboard-repo`](skills/roj-onboard-repo/USAGE.md) | Onboarding into an unfamiliar repo: a Markdown guide in `.onboarding/` plus a one-page `index.html` (open it in Lavish or a browser) with Mermaid diagrams of the architecture and a core flow, a code walkthrough anchored to `path:line`, a reading order, and a page on reviewing a colleague's PR. Stops on a failed read instead of guessing. CodeTour only on request. |
@@ -222,7 +222,8 @@ Stay on the target branch. Every step takes the PR URL or id.
    were covered, so the PR is not reviewed twice.
 4. Post only when you ask for it and `BITBUCKET_URL` and `BITBUCKET_TOKEN`
    are set; otherwise paste the draft into Bitbucket yourself. A post holds
-   the defect comments only; add `improve` to post the suggestions too.
+   the defect comments and the question to the author; add `improve` to
+   post the suggestions too.
 
 ### Workflow 3: review your own branch before the PR
 
@@ -301,9 +302,11 @@ npx skills add . --list               # what skills.sh will discover
 The no-mistakes gate checks every push (GitHub Actions is off, see
 [docs/workflow.md](docs/workflow.md)): `baseline lint .` runs the shared-files
 check, ruff and shellcheck, `baseline tests` runs only the tests the change
-reaches, and the size check and skills listing run as their own gates. The
+reaches, and the size check and skills listing run as their own gates.
+The
 full suite runs nightly; `.baseline/profile.json` holds the exact commands,
-and the gate needs the baseline program on the computer. A code file over 1,000 lines fails
+and the gate needs the baseline program on the computer.
+A code file over 1,000 lines fails
 unless `.baseline-long-files` lists it, and a listed file may shrink but never
 grow: lower its count when it shrinks, and remove its line once it is under
 the limit.
