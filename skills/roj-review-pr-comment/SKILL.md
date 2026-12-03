@@ -167,7 +167,8 @@ be checked.
 full review of this PR, the 12 characters after `head` in its header equal the
 first 12 of `<head>`, and either `no suggestions` was asked or its header says
 `improve: on`. Then the draft says `Findings reused from review.md @ <head12>` (step 7); take
-its defects (and, with `improve` on, its suggestions) as the candidates, its
+its defects (and, with `improve` on, its suggestions, including the points of its
+`### Design` section) as the candidates, its
 *Goal check* requirements marked `missing` or `partly` that no reused defect
 covers as summary lines `path - <requirement>: <mark>` under the findings
 with no line (no inline slot, not counted in the tally) and its `Tested by` question as the comments layout
@@ -178,7 +179,8 @@ the `-U3` diff of step 3: the code it quotes must still be at `<head>`; a
 candidate whose code is gone is dropped, one whose line is not in a
 commentable range has no inline comment and goes in the summary. Report no
 finding that is not in the file. No file, a different head, a quick review or
-a missing suggestions section: say in one line why it is not reused
+a missing suggestions section (a `### Design` section or `Recommendations:
+see Design` counts as present): say in one line why it is not reused
 (`review.md is for <other head12>`, `review.md has no suggestions`) and review
 as below.
 

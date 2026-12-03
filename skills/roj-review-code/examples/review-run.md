@@ -228,7 +228,8 @@ and the pass runs after the defects are final. The header reads `improve: on ·
 suggestions: 2` and the verdict reads `Changes requested — 1 Blocker, 1
 Major, 1 Minor, 0 Nits (+ 1 Major, 1 Minor recommendations)`. Both
 recommendations are Design points, so full mode prints them in `### Design`
-in place of the skipped line and `### Recommendations` stays empty; nothing
+in place of the skipped line, and `### Recommendations` prints
+`Recommendations: see Design`; nothing
 else above changes:
 
 ```
@@ -273,7 +274,7 @@ Summary comment:
 ```text
 Moves the HDFS free-space guard out of the playbook into the function library.
 
-2 findings: 0 🔴 · 2 🟠 · 0 🟡 · 0 🔵 · 2 recommendations
+2 findings: 0 🔴 · 2 🟠 · 0 🟡 · 0 🔵 · 1 recommendations
 
 Tested by: nothing stated
 
