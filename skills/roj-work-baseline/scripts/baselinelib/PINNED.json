@@ -1,0 +1,13 @@
+{
+  "upstream": "https://github.com/rojcarranza/baseline",
+  "commit": "036a050387a54fb2bff6bcd5f8de97d7f717b548",
+  "files": {
+    "baselinelib/__init__.py": "e64f500f0acd98d74ece1da1f9c3e35ab39953333dbca69a6fcee20cd23f07fe",
+    "baselinelib/lint.py": "33b26a263ebabf7c090cb0fbb280e3a1355c0b04c134b1a4965f0b4cb837f6cc",
+    "baselinelib/picker.py": "8cb0a32ca177274a7ac7fb31638ef6f1268f97d71774f3a479d725f28bc1f4ea",
+    "baselinelib/project.py": "317bb97bf3ec28eaa9679e7b73ae296b205753653d1286678e5f3fa62954810e",
+    "baselinelib/scan.py": "a98a436e269b4167225907c5ac9f88294b93a2c979a83bee8c197b95e4859e95",
+    "baselinelib/size.py": "011e0ff6abd073809ea92e58e7ef4b53ef01971ad18b5da95fded7050a84d17b",
+    "rules/test-rules.md": "3709a8c0730dbc40073110871658e50ac06d51a433ca21f85a1346e754a98261"
+  }
+}
