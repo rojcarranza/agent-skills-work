@@ -118,7 +118,7 @@ Inline comments - suggestions (<n>):
 <suggestion comment>
 ```
 
-Inline comment - question for the author (1 when `Tested by: nothing stated`, else `none`):
+Inline comment - question for the author (<n>):
 
 `app/uploader.py:30`
 ```text
@@ -127,7 +127,9 @@ Inline comment - question for the author (1 when `Tested by: nothing stated`, el
 ````
 
 Every heading and the `Tested by:` line always appear, so a skipped step
-shows; a class with nothing in it says `none`.
+shows; a class with nothing in it says `none`. The question heading's `<n>` is
+1 when the question has an inline slot, else `none`; the question then sits in
+one place only.
 No findings at all: the
 summary reads "No findings." and the inline headings say `none`; the
 `Tested by:` line and the question still appear.

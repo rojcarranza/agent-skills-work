@@ -320,6 +320,8 @@ leaving it, Instead, Same behaviour because>
 
 ### Needs your input
 - <speculative question>
+- <with `Tested by: nothing stated` and no comments to paste: how was this
+  verified - which test or run covers <the riskiest changed thing>?>
 
 ### Pre-existing, not introduced here
 - <max 3, no severity>

@@ -250,7 +250,7 @@ Inline comments - suggestions (<n>):
 <suggestion comment, shape of pr-comments.md>
 ```
 
-Inline comment - question for the author (1 when `Tested by: nothing stated`, else `none`):
+Inline comment - question for the author (<n>):
 
 `app/uploader.py:30`
 ```text
@@ -262,7 +262,8 @@ With `no suggestions` the draft has no suggestions heading, no `· <s> suggestio
 count and no *Further suggestions* block, and its defects heading stays `Inline
 comments (<n>)`, beside the question heading. Otherwise the two headings always appear. The `Tested by:`
 line and both question places always appear, even with no findings; a class
-with nothing in it says `none`. A suggestion is plain text, never a Bitbucket task
+with nothing in it says `none`. The question heading's `<n>` is 1 when the
+question has an inline slot, else `none`; the question sits in one place only. A suggestion is plain text, never a Bitbucket task
 or a blocker comment. When the findings were reused, add `Findings reused from
 review.md @ <head12>` under the `Repo map:` line.
 

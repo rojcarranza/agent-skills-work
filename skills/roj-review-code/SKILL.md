@@ -90,7 +90,9 @@ not skipped:
 - [ ] Full: `review.md` is written, with `head <sha12>` in its header, the
   ignore line printed and not run, and the `Repo map:` line present; Goal
   check has its `Source:` (or `Goal: none given`), What can break has a row
-  per changed thing with consumers, `Tested by:` is there.
+  per changed thing with consumers, `Tested by:` is there. A goal pasted in
+  any user message is the `Source:`. `Tested by: nothing stated` has its
+  question: a comments block on a PR, else a *Needs your input* line.
 - [ ] PR target: `### Comments to paste` is in the file and in chat, one block
   per defect, recommendation and `Tested by:` question, each on a `path:line`
   read on the PR head, each but the question with its fix.
@@ -272,7 +274,8 @@ first`.
 ## 6. Intent source (optional)
 
 The user may point at one: a pasted PR description, Jira story text, or an
-SB / story file with acceptance criteria. Read it once, list its criteria, and
+SB / story file with acceptance criteria, anywhere in the user's messages,
+not only in this skill's arguments. Read it once, list its criteria, and
 apply the method's *Intent* rules. No intent source: skip, and make no intent
 findings. Never fetch one from a host.
 
