@@ -182,7 +182,9 @@ a missing suggestions section: say in one line why it is not reused
 as below.
 
 Otherwise follow the loaded method, including its `Tested by:` line (the
-tests, checks or pasted evidence the author gives, or `nothing stated`): severity (🔴 Blocker, 🟠 Major, 🟡 Minor,
+tests, checks or pasted evidence the author gives, or `nothing stated`, which
+also covers a PR description this run could not read, so the question is
+still drafted): severity (🔴 Blocker, 🟠 Major, 🟡 Minor,
 🔵 Nit), confidence (Confirmed, Probable; Speculative never becomes a
 finding), and its gates and never-report list. With `improve` on, run the
 improvement pass after the defects are final, with the full-mode caps.
