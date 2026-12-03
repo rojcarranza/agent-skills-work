@@ -36,6 +36,11 @@ recommendation in the Design area:
 
 `path:line · <Major|Minor> · <check> · <Confidence> - <what the code does>. Cost of leaving it: <sentence>. Instead: <the move>. Same behaviour because: <sentence>.`
 
+The size and refactor checks (section 4) are the exception to evidence rules
+1, 2 and 4: they anchor to the first changed file of the diff, the named seam
+or the mixed behaviour change is their concrete shape, and they need no
+*Same behaviour because* line.
+
 A design point is a Design recommendation, printed here instead of under
 *Recommendations*, never in both. It follows every rule of
 `improvement-pass.md`: the seven evidence rules, the count in `+ <a> Major,
