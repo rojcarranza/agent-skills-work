@@ -90,7 +90,8 @@ Summary comment:
 
 <n> findings: <x> 🔴 · <y> 🟠 · <z> 🟡 · <w> 🔵 · <s> suggestions
 
-<findings with no line, one per line as `path:line` - summary>
+<findings with no line, one per line as `path:line` - summary, then
+unmet goal requirements as `path - <requirement>: <mark>`>
 
 Further suggestions:
 <suggestions with no inline slot, one per line as `path:line` - summary>

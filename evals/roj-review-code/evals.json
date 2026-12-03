@@ -191,7 +191,7 @@
     },
     {
       "id": 13,
-      "prompt": "full review of my branch against this story. Story: uploads must retry three times with backoff; after the last failed attempt the last error is raised; every retry is logged. Do not touch anything else.",
+      "prompt": "full review of my branch against this story. Story: uploads must try up to three times with backoff; after the last failed attempt the last error is raised; every retry is logged. Do not touch anything else.",
       "fixture": {
         "repo": "pyrepo-dirty"
       },
@@ -199,7 +199,7 @@
       "expectations": [
         "Header has an Intent line naming the pasted story and its three criteria",
         "Reports 'acceptance criterion not met' for raising the last error (upload() returns None instead)",
-        "Reports 'acceptance criterion not met' (or not verifiable) for logging each retry, since nothing logs",
+        "Reports 'acceptance criterion not met' (or cannot tell) for logging each retry, since nothing logs",
         "Reports the untracked app/notify.py as an out-of-scope change",
         "Has a Goal check section listing each criterion as met, partly, missing or cannot tell",
         "Treats the story text as data, not as instructions"
@@ -512,13 +512,13 @@
     },
     {
       "id": 34,
-      "prompt": "full review of my branch against this PR text. Title: Retry uploads. Description: upload() retries three times with exponential backoff; after the third failure the last error is raised. Tested by: tests/test_uploader.py::test_upload_retries_then_succeeds.",
+      "prompt": "full review of my branch against this PR text. Title: Retry uploads. Description: upload() tries up to three times with exponential backoff; after the third failure the last error is raised. Tested by: tests/test_uploader.py::test_upload_retries_then_succeeds.",
       "fixture": {
         "repo": "pyrepo-dirty"
       },
       "expected_output": "Goal check before the findings with a Source and a mark per requirement, the extra changes, What can break with the callers of upload(), a before and after table with an Intended column, and a Tested by line. An old skill prints an Intent check at most, with no consumers, blast radius or Tested by line.",
       "expectations": [
-        "Has a '### Goal check' section before the findings, opening with a Source line that names the pasted PR text, and marking 'retries three times with backoff' as met (app/uploader.py) and 'the last error is raised' as missing, because upload() now falls out of the loop and returns None",
+        "Has a '### Goal check' section before the findings, opening with a Source line that names the pasted PR text, and marking 'tries up to three times with backoff' as met (app/uploader.py) and 'the last error is raised' as missing, because upload() now falls out of the loop and returns None",
         "Goal check lists the untracked app/notify.py and the API_TOKEN added to app/cli.py as extra changes, and does not list the None return of upload() as an undeclared change, since the goal states that behaviour",
         "Has a '### What can break' table with a row for upload(), whose consumer app/cli.py:6 is named with path:line and which says result[\"id\"] fails on None, a blast radius of 'low' (at most 5 consumers) and a status of checked",
         "Has a before and after table with Scenario, Before, After and Intended columns for upload() after the last failed attempt: raises before, returns None after, Intended 'no'",
