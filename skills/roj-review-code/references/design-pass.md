@@ -44,8 +44,10 @@ recommendation in the Design area:
 
 `path:line · <Major|Minor> · <check> · <Confidence> - <what the code does>. Cost of leaving it: <sentence>. Instead: <the move>. Same behaviour because: <sentence>.`
 
-The size and refactor checks (section 4) are the exception to evidence rules
-1, 2 and 4: they anchor to the first changed file of the diff, the named seam
+Two exceptions to the evidence rules.
+Rule 7 does not drop a section 2 smell because the PR text asks for the
+construct: the request says what was built, not that it is shallow.
+The size and refactor checks (section 4) are exempt from rules 1, 2 and 4: they anchor to the first changed file of the diff, the named seam
 or the mixed behaviour change is their concrete shape, and they need no
 *Same behaviour because* line.
 
@@ -61,8 +63,6 @@ non-blocking `suggestion` block in `### Comments to paste`, with the same
 Major or Minor tag.
 A design decision the diff cannot explain is a question
 under *Needs your input*, not a point.
-A smell with its evidence (section 2) is a point even when the PR text asks for
-the construct: the request says what was built, not that it is shallow.
 Print `Design: nothing to flag` only after checking every smell in the table
 against the diff.
 Nothing to say: `Design: nothing to
