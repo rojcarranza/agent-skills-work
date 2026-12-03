@@ -181,7 +181,8 @@ a missing suggestions section: say in one line why it is not reused
 (`review.md is for <other head12>`, `review.md has no suggestions`) and review
 as below.
 
-Otherwise follow the loaded method: severity (🔴 Blocker, 🟠 Major, 🟡 Minor,
+Otherwise follow the loaded method, including its `Tested by:` line (the
+evidence the PR text or the user gives, or `nothing stated`): severity (🔴 Blocker, 🟠 Major, 🟡 Minor,
 🔵 Nit), confidence (Confirmed, Probable; Speculative never becomes a
 finding), and its gates and never-report list. With `improve` on, run the
 improvement pass after the defects are final, with the full-mode caps.
@@ -223,6 +224,8 @@ Summary comment:
 
 <n> findings: <x> 🔴 · <y> 🟠 · <z> 🟡 · <w> 🔵 · <s> suggestions
 
+Tested by: <the author's test evidence, or `nothing stated`>
+
 <findings with no line, one per line as `path:line` - summary, then
 unmet goal requirements as `path - <requirement>: <mark>`>
 
@@ -230,7 +233,7 @@ Further suggestions:
 <suggestions that got no inline slot, one per line as `path:line` - summary>
 
 Question for the author:
-<the `Tested by` question, only when it got no inline slot>
+<the `Tested by` question when it got no inline slot, else `none`>
 ```
 
 Inline comments - defects (<n>):
@@ -247,7 +250,7 @@ Inline comments - suggestions (<n>):
 <suggestion comment, shape of pr-comments.md>
 ```
 
-Inline comment - question for the author (0 or 1):
+Inline comment - question for the author (1 when `Tested by: nothing stated`, else `none`):
 
 `app/uploader.py:30`
 ```text
@@ -257,8 +260,9 @@ Inline comment - question for the author (0 or 1):
 
 With `no suggestions` the draft has no suggestions heading, no `· <s> suggestions`
 count and no *Further suggestions* block, and its one heading stays `Inline
-comments (<n>)`. Otherwise the two headings always appear; a class with
-nothing in it says `none`. A suggestion is plain text, never a Bitbucket task
+comments (<n>)`. Otherwise the two headings always appear. The `Tested by:`
+line and both question places always appear, even with no findings; a class
+with nothing in it says `none`. A suggestion is plain text, never a Bitbucket task
 or a blocker comment. When the findings were reused, add `Findings reused from
 review.md @ <head12>` under the `Repo map:` line.
 

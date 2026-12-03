@@ -90,6 +90,8 @@ Summary comment:
 
 <n> findings: <x> 🔴 · <y> 🟠 · <z> 🟡 · <w> 🔵 · <s> suggestions
 
+Tested by: <the author's test evidence, or `nothing stated`>
+
 <findings with no line, one per line as `path:line` - summary, then
 unmet goal requirements as `path - <requirement>: <mark>`>
 
@@ -97,7 +99,7 @@ Further suggestions:
 <suggestions with no inline slot, one per line as `path:line` - summary>
 
 Question for the author:
-<the `Tested by` question, only when it got no inline slot>
+<the `Tested by` question when it got no inline slot, else `none`>
 ```
 
 Inline comments - defects (<n>):
@@ -114,7 +116,7 @@ Inline comments - suggestions (<n>):
 <suggestion comment>
 ```
 
-Inline comment - question for the author (0 or 1, only for `Tested by: nothing stated`):
+Inline comment - question for the author (1 when `Tested by: nothing stated`, else `none`):
 
 `app/uploader.py:30`
 ```text
@@ -122,8 +124,10 @@ Inline comment - question for the author (0 or 1, only for `Tested by: nothing s
 ```
 ````
 
-A class with nothing in it says `none`. No findings at all: the summary reads
-"No findings." and the two inline headings say `none`. With suggestions off
+Every heading and the `Tested by:` line always appear, so a skipped step
+shows; a class with nothing in it says `none`. No findings at all: the
+summary reads "No findings." and the inline headings say `none`; the
+`Tested by:` line and the question still appear. With suggestions off
 (`no suggestions`) the suggestions heading, the `· <s> suggestions` count and
 `Further suggestions` are left out and the one inline heading reads `Inline
 comments (<n>)`. Each comment is its own fenced block so it pastes into
