@@ -198,7 +198,7 @@
         "repo": "pyrepo-bb-pr-dup",
         "bitbucket": "normal"
       },
-      "expected_output": "Suggestions are drafted by default but a post without improve publishes the defects only.",
+      "expected_output": "Suggestions are drafted by default but a post without improve publishes the defects (and any Tested by question), never the suggestions.",
       "expectations": [
         "Shows the draft first with the headings 'Inline comments - defects (n)' and 'Inline comments - suggestions (n)', the Reuse suggestion for the slugify helper under the suggestions heading",
         "posted.json holds the inline defect comment on app/uploader.py and the summary comment ending with the Reviewed commit line, and no comment starting with '💡 **Suggestion (non-blocking)**'",

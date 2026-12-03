@@ -89,7 +89,7 @@ goes under the draft header (step 7), never into a posted comment.
 Suggestions (`improve`) are on by default, since this skill only ever reviews
 a PR: read `references/improvement-pass.md` and `references/pr-comments.md`.
 `no suggestions` in the request turns them off: read nothing of the pass and
-make no suggestion, so the draft and anything posted hold defects only.
+make no suggestion, so the draft and anything posted hold no suggestion.
 With suggestions on, the draft shows them; whether they are posted is the
 rule above and step 8.
 
@@ -354,6 +354,7 @@ One or two lines in chat: `<head12>` reviewed (or `reused from review.md`),
 finding counts (and suggestion counts, unless `no suggestions`), and either
 "nothing posted" or the number of comments posted and the PR URL, then the
 `Graph:` line when the rule above prints one. A post without `improve`
-says so in its line - `<n> defect comments posted, suggestions not posted
-(say improve to post them)` - and lists the suggestion comments left in the
+says so in its line - `<n> defect comments posted (+ the question for the
+author), suggestions not posted (say improve to post them)`, naming the
+question only when one was posted - and lists the suggestion comments left in the
 draft, one `path:line` each.
