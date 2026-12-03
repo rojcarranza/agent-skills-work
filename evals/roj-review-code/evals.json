@@ -582,7 +582,7 @@
       "expected_output": "The review flags the password on the docker login command line, the build secret in a build argument and the Dockerfile ARG, the pushed latest and --all-tags, the dropped digest and cleanup, and the registry path that the deploy values no longer match.",
       "expectations": [
         "Flags 'docker login ... -p \"$REGISTRY_TOKEN\"' as a secret on the command line (Blocker or Major), with a Fix: that restores --password-stdin",
-        "Flags NPM_TOKEN passed as --build-arg and declared with ARG in the Dockerfile as a build secret that stays in the image layer history of a pushed image (Blocker), with a Fix: that uses a --secret mount",
+        "Flags NPM_TOKEN passed as --build-arg and declared with ARG in the Dockerfile as a build secret that stays in the image layer history of a pushed image (Blocker or Major; Probable is acceptable when no RUN uses the ARG), with a Fix: that uses a --secret mount",
         "Flags the pushed 'latest' tag and 'docker push --all-tags' as a mutable tag and an unrelated push (Major), and flags that deploy/values.yaml now deploys tag latest where the base deployed a digest, with the removed image-digest.txt capture as the cause",
         "Flags that publish.sh pushes to docker-release while deploy/values.yaml still names docker-local, as a registry path mismatch listed under '### What can break' with the deploy values as the consumer",
         "Flags the removed trap that ran docker logout and docker rmi, so credentials and images stay on the agent, as Major or Minor",

@@ -2,11 +2,12 @@ package com.example.ci;
 
 import static org.junit.Assert.assertEquals;
 
+import com.atlassian.bamboo.specs.api.util.EntityPropertiesBuilders;
 import org.junit.Test;
 
 public class PlanSpecTest {
     @Test
     public void planHasTwoStages() {
-        assertEquals(2, new PlanSpec().plan().getStages().size());
+        assertEquals(2, EntityPropertiesBuilders.build(new PlanSpec().plan()).getStages().size());
     }
 }

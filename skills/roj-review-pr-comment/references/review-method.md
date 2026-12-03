@@ -46,6 +46,8 @@ Lenses that travel together, counted as one:
 - Bamboo specs or a script that runs a Maven release or a Docker push →
   `platform-bamboo.md` with `platform-maven-release.md` or
   `platform-docker-publish.md`, counted as one.
+- A Dockerfile and a script that pushes its image → `platform-docker.md`
+  with `platform-docker-publish.md`, counted as one.
 
 Cap at three lenses, ranked by lines changed; name the skipped ones in the
 report. Repository markers (`pom.xml` merely existing) disambiguate only —
