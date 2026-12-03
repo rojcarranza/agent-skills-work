@@ -10,7 +10,7 @@ from .common import (
     STATUS_NOT_YET,
     STATUS_PASS,
     STATUS_WARNING,
-    program_command,
+    bamboo_task,
 )
 
 USAGE = """roj-work-baseline - the baseline's rules for a Bitbucket, Bamboo and Copilot work project
@@ -123,10 +123,9 @@ def main(argv, out=print):
             out(f"size: {len(long)} files over {project.rules['size_warn_line']} lines, {len(problems)} problems")
             return 1 if problems else 0
         if command == "bamboo":
-            program = program_command(project)
             out("Add one Script task to each plan that builds a branch, before the build and test tasks:")
-            out(f"  {program} lint")
-            out("  {} tests --base=origin/{}".format(program, project.profile().get("default_branch", "develop")))
+            for line in bamboo_task(project):
+                out("  " + line)
             out("The checkout needs the default branch fetched, so the picker can diff against it.")
             out("A plan on the default branch runs the full suite: the profile's nightly_suite, as its own plan.")
             return 0

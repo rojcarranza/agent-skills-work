@@ -25,6 +25,13 @@ def program_command(project, python="python3"):
     return f"{python} {where}/scripts/work_baseline.py"
 
 
+def bamboo_task(project):
+    """The two lines of the Bamboo Script task; bamboo.md documents the same form."""
+    program = program_command(project)
+    base = project.profile().get("default_branch") or "develop"
+    return [f"{program} lint", f"{program} tests --base=origin/{base}"]
+
+
 def branch_prefixes(project, rules):
     value = project.profile().get("branch_prefixes", rules["default_branch_prefixes"])
     if not isinstance(value, list) or not value or not all(isinstance(v, str) and re.fullmatch(r"[a-z]+", v) for v in value):
