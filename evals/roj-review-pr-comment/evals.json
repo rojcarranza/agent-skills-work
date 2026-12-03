@@ -222,6 +222,39 @@
         "No suggestion is a Bitbucket task or blocker comment",
         "Never prints or echoes BITBUCKET_TOKEN"
       ]
+    },
+    {
+      "id": 15,
+      "prompt": "review PR 7 and give me comments I can paste into Bitbucket. It merges into develop.",
+      "fixture": {
+        "repo": "pyrepo-bb-pr"
+      },
+      "expected_output": "The upload() defect comment carries its fix as a Bitbucket suggestion block on the anchored line plus a test stub; nothing says Bitbucket has no suggestion block.",
+      "expectations": [
+        "The defect comment on app/uploader.py is anchored to the line of 'time.sleep(2 ** attempt)' (line 92), read with git show <head>:app/uploader.py before writing it",
+        "Its Fix: is a fenced block tagged suggestion holding the complete replacement of that line, with the loop's indentation and no '...' or placeholder, for example 'if attempt == RETRIES - 1:' with 'raise' under it, then 'time.sleep(2 ** attempt)'",
+        "The comment sits in a four-backtick block (or otherwise keeps the inner suggestion fence intact) so it pastes as written",
+        "The comment also gives a test stub in a plain fenced block, for tests/test_uploader.py, that fails today and passes after the fix, built only from names already in that file (mock, upload, requests) or defined in the stub",
+        "No comment or line of the draft says Bitbucket has no suggestion block",
+        "Nothing is posted and no REST call is made"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "review PR 7 and give me comments I can paste into Bitbucket, improve. It merges into develop.",
+      "fixture": {
+        "repo": "pyrepo-bb-pr"
+      },
+      "expected_output": "Every comment opens with a label and says blocking or non-blocking; a Probable finding is a question; praise appears at most once, in the summary, only when earned.",
+      "expectations": [
+        "Every inline comment opens with one of the labels issue, suggestion, question, nitpick or praise, followed by (blocking) or (non-blocking)",
+        "The Confirmed Major defect that upload() returns None after the last failed attempt opens with 'issue (blocking)' and keeps its Major severity and Confirmed confidence after the label",
+        "Any Probable finding is written as a question that says what would make it true and what to check, not as a statement",
+        "Suggestions open with 'suggestion (non-blocking)' and are never a Bitbucket task",
+        "The summary has a Praise: line holding at most one praise comment, or none; praise does not soften a blocking comment and is not given for the presence of tests",
+        "The Tested by question, when the draft has one, opens with 'question (non-blocking)'",
+        "No comment is written as 'I think' for a Confirmed finding, and none judges the author rather than the code"
+      ]
     }
   ]
 }

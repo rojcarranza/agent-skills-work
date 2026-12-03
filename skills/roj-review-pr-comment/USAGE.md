@@ -91,15 +91,22 @@ defects only. The draft has two headings, `Inline
 comments - defects (n)` and `Inline comments - suggestions (n)`. Defects fill
 the inline slots first; suggestions take at most 5 of the slots left, and the
 rest go to the summary under *Further suggestions*. A suggestion comment starts
-`💡 **Suggestion (non-blocking)**`, names its lens (Reuse, Simplify, Clarity,
+`**suggestion (non-blocking)**`, names its lens (Reuse, Simplify, Clarity,
 Convention) and gives the cost of leaving it and the concrete change. They are
-plain comments, never Bitbucket tasks. A post publishes the defects (and the question for
+comments, never Bitbucket tasks. A post publishes the defects (and the question for
 the author) only and leaves the suggestions in the draft, listed in the closing line, unless the
 request or your yes says `improve`. With `no suggestions` nothing is
 suggested and nothing like it is posted. The rules are in
 `references/improvement-pass.md`; the text of every comment is
 `references/pr-comments.md`, the format `roj-review-code` also ends a PR
 review with.
+
+Every comment opens with a label (issue, suggestion, question, nitpick,
+praise) and says blocking or non-blocking. A finding the review could not
+confirm is asked as a question, and there is at most one praise, only when
+earned. A fix to the anchored line is a Bitbucket `suggestion` block, a fix
+across files is numbered steps and a fix that needs a regression test comes
+with a test stub.
 
 Works the same from bash and PowerShell: git commands are single lines, and
 the findings JSON is piped to the one script that talks to Bitbucket, which

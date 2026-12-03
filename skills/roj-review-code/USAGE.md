@@ -205,7 +205,14 @@ The last section of `review.md` and of the chat answer for a PR: a summary
 comment and one block per defect and per suggestion, each headed by its exact
 `path:line` on the PR head, written to the PR author (what is wrong, when it
 fails, the concrete fix or improved code), defects first, suggestions marked
-non-blocking. Copy a block into the Bitbucket comment box at that line. The
+non-blocking. Each opens with a label (issue, suggestion, question, nitpick,
+praise) and says blocking or non-blocking; a finding the review could not
+confirm is asked as a question, and there is at most one praise, only when
+earned. A fix to the anchored line is a Bitbucket `suggestion` block (server
+6.6 or later; several lines from 9.3), a fix across files is numbered steps and
+a fix that needs a regression test comes with a test stub. Copy a block into
+the Bitbucket comment box at that line. The suggestion block syntax is
+confirmed only against a third-party tool, so check the first one you post. The
 format is `references/pr-comments.md`, the same one `roj-review-pr-comment`
 drafts and posts, which it does only when you ask.
 

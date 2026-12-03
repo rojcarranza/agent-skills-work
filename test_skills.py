@@ -701,7 +701,7 @@ class TestImprovementPass(unittest.TestCase):
         for skill in (self.REVIEW, self.COMMENT):
             flat = self.flat(skill / "references" / "pr-comments.md")
             with self.subTest(skill=skill.name):
-                self.assertIn("\U0001f4a1 **Suggestion (non-blocking)** "
+                self.assertIn("**suggestion (non-blocking)** "
                               "\u00b7 Major \u00b7 Design", flat)
 
     def test_never_report_keeps_only_a_pattern_with_no_named_smell(self):
