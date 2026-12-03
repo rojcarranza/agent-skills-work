@@ -183,9 +183,8 @@ a missing suggestions section: say in one line why it is not reused
 as below.
 
 Otherwise follow the loaded method, including its `Tested by:` line (the
-tests, checks or pasted evidence the author gives, or `nothing stated`, which
-also covers a PR description this run could not read, so the question is
-still drafted): severity (🔴 Blocker, 🟠 Major, 🟡 Minor,
+tests, checks or pasted evidence the author gives, or `nothing stated`, also
+when the PR description could not be read, unless the diff itself names a test): severity (🔴 Blocker, 🟠 Major, 🟡 Minor,
 🔵 Nit), confidence (Confirmed, Probable; Speculative never becomes a
 finding), and its gates and never-report list. With `improve` on, run the
 improvement pass after the defects are final, with the full-mode caps.
@@ -200,7 +199,7 @@ the failure scenario and the fix.
 
 ## 6. Skip what is already said
 
-With the existing comments from step 4, drop every finding and suggestion
+With the existing comments from step 4, drop every finding, suggestion and `Tested by` question
 that restates a comment already on the PR for the same file, even when it
 sits on another line (lines move between heads). Judge by the point made, not
 the wording. Count the dropped ones for the draft. Without REST nothing can

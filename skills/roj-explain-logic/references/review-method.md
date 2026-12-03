@@ -243,8 +243,8 @@ Not coverage percentage. Ask:
   One line in the report: the tests, checks or pasted
   evidence the author gives for this change (`Tested by: tests/test_x.py
   (new), pipeline run link in the PR text`), or `Tested by: nothing stated`.
-  Evidence this run could not read (no PR text pasted, a PR description
-  it cannot fetch) counts as nothing stated.
+  Only evidence the author would give in PR text this run did not read counts
+  as not stated; tests and checks in the diff still count.
   With nothing stated, ask the author how the change was verified, naming
   the riskiest changed thing: a `question` block in the comments to paste
   (`pr-comments.md`), and for a branch or the current checkout, which has no
