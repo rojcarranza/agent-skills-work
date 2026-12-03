@@ -66,6 +66,10 @@ a comment that restates the line is a Minor; one that will mislead the next
 edit is a Major. Prefer deleting a what-comment or renaming the thing over
 adding more text.
 
+In a skill that ships `design-pass.md`, a full review prints the Design area's
+recommendations in its `### Design` section, never also under *Recommendations*;
+they keep their Major or Minor tag, their counts and the Blocker hold.
+
 **Design list.** Label each as `possible <smell>` and propose the move. A rule
 in the repository's `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or lint config
 overrides this list, and so does a sibling pattern the repository already uses

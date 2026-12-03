@@ -226,36 +226,33 @@ ignored. It did not run it.
 Recommendations are on for every target, so `improvement-pass.md` is loaded
 and the pass runs after the defects are final. The header reads `improve: on ·
 suggestions: 2` and the verdict reads `Changes requested — 1 Blocker, 1
-Major, 1 Minor, 0 Nits (+ 1 Major, 1 Minor recommendations)`; the `### Design` section
-prints this point in place of the skipped line, and nothing else above changes:
+Major, 1 Minor, 0 Nits (+ 1 Major, 1 Minor recommendations)`. Both
+recommendations are Design points, so full mode prints them in `### Design`
+in place of the skipped line and `### Recommendations` stays empty; nothing
+else above changes:
 
 ```
-`cmd/deploy.go:57` · Minor · possible flag argument · Probable - `Deploy(env,
-wait bool)` is called with a literal at `cmd/deploy.go:88` and
-`cmd/rollback.go:31` and picks between two behaviours. Cost of leaving it: the
-next caller guesses what `true` does. Instead: `DeployAndWait` and `Deploy`.
+### Design
+
+`cmd/deploy.go:121` · Major · possible duplicated code · Confirmed - the diff
+adds a second switch that maps errors to exit codes, but `exitCodeFor` already
+does that for every other error (`cmd/errors.go:12`). Cost of leaving it: the
+next new error type needs a case in two places, and the two tables can drift.
+Instead: add `case errors.Is(err, helm.ErrWaitTimeout): return 4` to
+`exitCodeFor` (`cmd/errors.go:12-24`) and call `os.Exit(exitCodeFor(err))`
+here. Same behaviour because: the new switch maps `ErrWaitTimeout` to 4 and
+every other error to 1, and `exitCodeFor` already returns 1 for the rest.
+
+`cmd/deploy.go:96` · Minor · possible flag argument · Probable - `deploy(env,
+wait bool)` is called with a literal at `cmd/deploy.go:96` and
+`cmd/deploy.go:131` and picks between two behaviours. Cost of leaving it: the
+next caller guesses what `true` does. Instead: `deployAndWait` and `deploy`.
 Same behaviour because: each wrapper passes the old literal.
 ```
 
-This This
-branch has a Blocker, so chat carries only the count (`2 recommendations, in
-the report file - fix the Blocker first`) and the file gains this section, between
-*Runtime / deploy impact* and *Needs your input*:
-
-```
-### Recommendations (non-blocking)
-
-**`cmd/deploy.go:121`** · Major · Design · Confirmed
-Possible duplicated code: the diff adds a second switch that maps errors to exit codes, but
-`exitCodeFor` already does that for every other error (`cmd/errors.go:12`).
-Cost of leaving it: the next new error type needs a case in two places, and
-the two tables can drift.
-Instead: add `case errors.Is(err, helm.ErrWaitTimeout): return 4` to
-`exitCodeFor` (`cmd/errors.go:12-24`) and call `os.Exit(exitCodeFor(err))`
-here.
-Same behaviour because the new switch maps `ErrWaitTimeout` to 4 and every
-other error to 1, and `exitCodeFor` already returns 1 for the rest.
-```
+This branch has a Blocker, so chat carries only the count (`2 recommendations,
+in the report file - fix the Blocker first`) and the file holds the section
+above, between *What can break* and *Findings*.
 
 Not recommended: renaming `ErrWaitTimeout` (a preference), swapping the `for`
 loop in `client.go` for `slices.ContainsFunc` (an idiom swap), and a
