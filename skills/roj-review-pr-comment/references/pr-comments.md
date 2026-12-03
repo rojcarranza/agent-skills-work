@@ -76,9 +76,11 @@ Defects first, worst first. Defects take the inline slots first, up to 15;
 the rest go in the summary. Recommendations follow, Major first: at most 5 inline, in the slots
 the defects left, never more than 15 inline in all; the rest, with every
 suggestion that has no line, go in the summary under `Further suggestions`.
-A suggestion never displaces a defect. The `Tested by` question follows the
+A suggestion never displaces a defect.
+The `Tested by` question follows the
 suggestions in the last inline slot, or in the summary under `Question for the
-author` when no slot is left. On a branch or the current checkout there are no
+author` when no slot is left.
+On a branch or the current checkout there are no
 comments to paste: the question is a line under *Needs your input*.
 
 ````
@@ -125,9 +127,11 @@ Inline comment - question for the author (1 when `Tested by: nothing stated`, el
 ````
 
 Every heading and the `Tested by:` line always appear, so a skipped step
-shows; a class with nothing in it says `none`. No findings at all: the
+shows; a class with nothing in it says `none`.
+No findings at all: the
 summary reads "No findings." and the inline headings say `none`; the
-`Tested by:` line and the question still appear. With suggestions off
+`Tested by:` line and the question still appear.
+With suggestions off
 (`no suggestions`) the suggestions heading, the `· <s> suggestions` count and
 `Further suggestions` are left out and the one inline heading reads `Inline
 comments (<n>)`. Each comment is its own fenced block so it pastes into

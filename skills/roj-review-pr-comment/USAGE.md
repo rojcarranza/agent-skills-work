@@ -70,7 +70,8 @@ never guessed from `origin/HEAD`.
    review.
 5. Prints the draft: a summary comment and up to 15 inline comments, each in
    its own block. Findings without a commentable line, and any past 15, go in
-   the summary, with a reused review's unmet Goal check requirements. The
+   the summary, with a reused review's unmet Goal check requirements.
+   The
    summary always has a `Tested by:` line; when the PR states no testing, a
    question asks the author how the change was verified.
 6. On an explicit request, or a yes: posts the inline defect comments (and

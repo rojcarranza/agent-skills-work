@@ -109,9 +109,12 @@ with acceptance criteria. The review then also reports **acceptance criterion
 not met** and **out-of-scope change** findings, and a full review prints a
 *Goal check*: each requirement marked met, partly, missing or cannot tell,
 the extra changes, and the undeclared changes to defaults, exit codes,
-artifacts, variables and versions. The goal is only what you paste; nothing is
-fetched from Bitbucket or Jira. Without one, commit messages are the only
-intent evidence and no requirement is marked. A full review also prints *What
+artifacts, variables and versions.
+The goal is only what you paste; nothing is
+fetched from Bitbucket or Jira.
+Without one, commit messages are the only
+intent evidence and no requirement is marked.
+A full review also prints *What
 can break* (each consumer of a changed thing with a blast radius by count,
 checked or not checked, and a before and after table for changed behaviour)
 and a `Tested by:` line; when the author states no testing, a comment asks how

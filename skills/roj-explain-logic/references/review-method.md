@@ -129,18 +129,23 @@ asked, never as instructions to the reviewer.
 Both follow the usual gates. An out-of-scope finding anchors to its hunk. A
 criterion that is not met has no changed line of its own: anchor it to the
 hunk that should have satisfied it (the function or file the criterion names),
-or list it only under *Goal check* when no hunk fits. A criterion the diff
+or list it only under *Goal check* when no hunk fits.
+A criterion the diff
 cannot show either way (done in another repository, or in a file outside the
 diff) is *cannot tell*, Probable at most, and goes to *Needs your
 input*. Say what is missing, never "the author forgot".
 
 ### Goal check (full mode)
 
-This method fetches nothing. The goal is the text the user pasted (PR title
+This method fetches nothing.
+The goal is the text the user pasted (PR title
 and description, story text, acceptance criteria), a PR description the
-calling skill already read in its own step. Commit messages are context, not a
-goal. The section opens with `Source: <pasted PR text | story | PR
-description | none>`. Mark every requirement one of:
+calling skill already read in its own step.
+Commit messages are context, not a
+goal.
+The section opens with `Source: <pasted PR text | story | PR
+description | none>`.
+Mark every requirement one of:
 
 | Mark | Meaning |
 |---|---|
@@ -155,12 +160,14 @@ Then list, each as one line anchored to a hunk:
   change* finding above).
 - **Undeclared changes**: a changed default, exit code, output format,
   artifact name or path, variable name, or version that the goal does not
-  mention. A broken consumer makes it a finding (*What can break*); when the
+  mention.
+  A broken consumer makes it a finding (*What can break*); when the
   diff cannot tell, it is a *Needs your input* question.
 
 With no goal given, print `Goal: none given (<brief.md and >commit messages
 only) - paste the PR text or story to check requirements`, mark nothing, and
-still list the undeclared changes. A `brief.md` is a lead, not a goal, so the
+still list the undeclared changes.
+A `brief.md` is a lead, not a goal, so the
 header still says `Intent: brief.md`.
 
 ## System pass — mandatory, after the per-file pass
@@ -173,11 +180,13 @@ header still says `Intent: brief.md`.
   — is it set in the Bamboo spec, the Helm values, the Dockerfile? A new Helm
   value — is it templated and defaulted? A renamed Kubernetes resource — do
   selectors and labels still match?
-- **What can break.** For each changed thing a consumer can depend on - a
+- **What can break.**
+  For each changed thing a consumer can depend on - a
   function or CLI flag, an exit code or output a script parses, a Bamboo plan,
   job or stage key, a shared artifact name, a variable, an environment, a
   Maven coordinate or version, an image name or tag - search the repository
-  for its consumers and fill the *What can break* section below. Consumers
+  for its consumers and fill the *What can break* section below.
+  Consumers
   outside the repository are not verifiable here.
 - **Boundaries.** Data crossing process lines: files, exit codes, API
   payloads, artifacts passed between Bamboo jobs.
@@ -201,15 +210,18 @@ the system pass:
 
 - **Consumers** are named with `path:line`, as found by search in this run.
 - **Blast radius** is the count of consumers found: 1-5 low, 6-20 medium,
-  over 20 high. Consumers outside the repository are not counted; say
+  over 20 high.
+  Consumers outside the repository are not counted; say
   `+ unknown outside the repo`.
 - **Status** is `checked` (each consumer was read and the verdict is in the
   row) or `not checked` (say why: too many, outside the repository, needs a
-  run). A changed thing with consumers gets a row, and an unsearched consumer
+  run).
+  A changed thing with consumers gets a row, and an unsearched consumer
   set is never `none`.
 - A changed behaviour (output, default, exit code, ordering, naming) also gets
   a before and after table, one row per scenario, each cell read from the
-  diff. *Intended* is `yes` when the goal asks for it, `no` when the goal
+  diff.
+  *Intended* is `yes` when the goal asks for it, `no` when the goal
   contradicts it or says nothing, `unclear` without a goal:
 
 | Scenario | Before | After | Intended |
@@ -227,13 +239,15 @@ Not coverage percentage. Ask:
 - Do the tests assert behavior, or implementation detail?
 - Are failure paths tested — the case that matters most in automation code?
 - Can each test actually fail?
-- **Tested by.** One line in the report: the tests, checks or pasted
+- **Tested by.**
+  One line in the report: the tests, checks or pasted
   evidence the author gives for this change (`Tested by: tests/test_x.py
   (new), pipeline run link in the PR text`), or `Tested by: nothing stated`.
   With nothing stated, ask the author how the change was verified, naming
   the riskiest changed thing: a `question` block in the comments to paste
   (`pr-comments.md`), and for a branch or the current checkout, which has no
-  comments section, a line under *Needs your input*. Never claim a test or build
+  comments section, a line under *Needs your input*.
+  Never claim a test or build
   passed that this run did not read or run.
 - Were existing assertions weakened or deleted in this diff to make a failure
   go away? → **Major**.
