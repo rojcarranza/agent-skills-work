@@ -31,7 +31,7 @@ Read them before reviewing; run the self-check below before printing.
 3. **Verdict line** - `Verdict: <approve | approve with nits | changes requested | blocked> - <n> Blocker, <n> Major (+ <a> Major, <b> Minor recommendations)`; full mode adds Minor and Nit counts. It counts defects only.
 4. **Findings**, worst first, each with all four parts: marker (🔴 Blocker, 🟠 Major, 🟡 Minor, 🔵 Nit - never "High", "Medium" or "Low"), `path:line`, the defect with its confidence, `Fails when:` and `Fix:` (the concrete change, in code when it is a few lines).
 5. **Recommendations** when `improve` is on, after the defects, Major first: `💡 path:line · <Major|Minor> · <Logic|Comments|Design> · <Confidence> - <what>. Cost of leaving it: ... Instead: ... Same behaviour because: ...`; nothing to recommend: `Recommendations: none worth making`.
-6. **Full mode:** `.pr-review/.../review.md` written first, then chat. After the verdict and before the findings: `### Goal check` (its `Source:`, each requirement) and `### What can break` (consumers, blast radius, before and after); `### Tests` opens with `Tested by:`. A PR target also ends both with `### Comments to paste`.
+6. **Full mode:** `.pr-review/.../review.md` written first, then chat. After the verdict and before the findings: `### Goal check` (`Source:`, each requirement and the extra changes, or `Goal: none given`) and `### What can break` (consumers, blast radius, a before and after table); `### Tests` opens with `Tested by:`. A PR target also ends both with `### Comments to paste`.
 
 Quick, in chat, nothing written:
 
@@ -95,7 +95,7 @@ not skipped:
 - [ ] PR target: `### Comments to paste` is in the file and in chat, one block
   per defect, recommendation and `Tested by:` question, each on a `path:line`
   read on the PR head, each but the question with its fix.
-- [ ] Quick: at most five findings, Blocker and Major only, the closing line.
+- [ ] Quick: at most five findings, Blocker and Major only, `Riskiest consumer:` and closing lines.
 - [ ] Nothing a configured linter enforces, nothing from the never-report
   list, and every claim about a tool or library was read or observed in this
   run, else Probable with the assumption named, or dropped.
