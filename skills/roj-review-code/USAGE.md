@@ -117,8 +117,8 @@ intent evidence and no requirement is marked.
 A full review also prints *What
 can break* (each consumer of a changed thing with a blast radius by count,
 checked or not checked, and a before and after table for changed behaviour)
-and a `Tested by:` line; when the author states no testing, a comment asks how
-the change was verified.
+and a `Tested by:` line; when the author states no testing, or the PR text
+could not be read, a comment asks how the change was verified.
 A `brief.md` from `roj-explain-logic` for the same head is read as extra
 context (its claims check and open questions), never as acceptance criteria.
 
