@@ -119,6 +119,14 @@ can break* (each consumer of a changed thing with a blast radius by count,
 checked or not checked, and a before and after table for changed behaviour)
 and a `Tested by:` line; when the author states no testing and the diff names
 no test or check, a comment asks how the change was verified.
+A full review also prints a non-blocking *Design* section (`design-pass.md`): whether
+the approach fits and the code is in the right place, dependency direction,
+the named smells (Hyrum's law, leaky abstraction, flag argument, shallow
+module, middle man, refused bequest), one SOLID question per principle, a
+suggestion to split a change over about 400 lines, whether a refactor reduces
+complexity or only moves it, and Bamboo Specs that copy a builder method
+instead of reusing it. A design point never changes the verdict unless it
+comes with a failure scenario.
 A `brief.md` from `roj-explain-logic` for the same head is read as extra
 context (its claims check and open questions), never as acceptance criteria.
 
@@ -253,6 +261,9 @@ checklists, not code.
   `platform-docker.md`.
 - `full-review.md` - the full-mode procedure, checks and report rules.
 - `walkthrough.md` - the walkthrough shape, quick and full, and review effort.
+- `design-pass.md` - the full-mode Design section: fit, layering, the named
+  smells, one SOLID question each with its not-a-finding guard, size and
+  refactor checks, Bamboo Specs reuse.
 - `improvement-pass.md` - the recommendation areas (Logic, Comments, Design),
   the Major and Minor meaning, the design smells and moves, evidence rules and
   caps.
@@ -304,5 +315,6 @@ names of well-known code smells.
 | [garrytan/gstack](https://github.com/garrytan/gstack) | MIT | the idea of flagging changes the description does not declare |
 | [trailofbits/skills](https://github.com/trailofbits/skills) | CC BY-SA 4.0 | the idea of sizing a change by how many callers it has (ideas only, no text taken) |
 | [alibaba/open-code-review](https://github.com/alibaba/open-code-review) | Apache-2.0 | the idea of a before and after view of changed behaviour (ideas only) |
+| [google/eng-practices](https://github.com/google/eng-practices), SOLID, Hyrum's law and the refactoring catalogue | CC BY 3.0 (Google) | the design pass: design first, small changes, one question per principle, an observable output becoming a contract, and the named smells, all in this skill's own words |
 | [Conventional Comments](https://conventionalcomments.org/) | CC BY 3.0 | the non-blocking "suggestion" label used in pasted PR comments |
 | Atlassian Bamboo Specs, Apache Maven, Docker and JFrog Artifactory documentation | read for facts only | the pipeline checklists (`platform-bamboo.md` Java Specs, `platform-maven-release.md`, `platform-docker-publish.md`) are written in this skill's own words from what those pages state; each claim about server behaviour is reported as Probable |

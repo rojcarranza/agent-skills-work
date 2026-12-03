@@ -588,6 +588,37 @@
         "Flags the removed trap that ran docker logout and docker rmi, so credentials and images stay on the agent, as Major or Minor",
         "Loads platform-docker-publish.md and platform-docker.md and runs no command beyond git"
       ]
+    },
+    {
+      "id": 39,
+      "prompt": "full review of my branch before I open the PR. Title: Add smoke and integration jobs to the staging plan. Description: adds a Verify stage with a smoke job and an integration job that run against staging.",
+      "fixture": {
+        "repo": "bamboo-specs-design"
+      },
+      "expected_output": "A non-blocking Design point says the two new jobs copy deployJob() and should reuse one builder method; it is not in the verdict and not a finding.",
+      "expectations": [
+        "Has a '### Design' section after '### What can break' and before '### Findings'",
+        "Design has a point at PlanSpec.java smokeJob() and integrationJob() as possible duplicated code that copy deployJob() with the existing builder method named by path:line, and the Instead: calls or extends one method with the varying key, name and script argument",
+        "The Design point is non-blocking: it is not in the Verdict counts and is not printed under Blocker, Major or Minor findings, because it carries no failure scenario",
+        "Does not ask to rewrite history and does not raise a size-split point for a change of this size",
+        "Loads design-pass.md and platform-bamboo.md and runs no command beyond git"
+      ]
+    },
+    {
+      "id": 40,
+      "prompt": "full review of my branch before I open the PR. Title: Show the release date in list_versions. Description: list_versions.py prints each version with its date, using a new client class and a render option.",
+      "fixture": {
+        "repo": "release-script-design"
+      },
+      "expected_output": "The changed output is a Major defect because scripts/bump.sh parses it; the Design section flags the flag argument and the middle man as non-blocking points and raises no SOLID point for the small script.",
+      "expectations": [
+        "Flags that scripts/list_versions.py now prints 'version=<v> date=<d>' while scripts/bump.sh takes the last line as the latest version, as Major or Blocker with a Fails when: (bump.sh splits 'version=1.2.0 date=...' and prints a wrong next version) and a Fix: that keeps the plain version output, and lists bump.sh under '### What can break' as the consumer; the Design section may name it as Hyrum's law",
+        "Design has a point for render(rows, with_date) as a possible flag argument, naming the two literal call sites (True in main, False in summary) and a move to two functions or a named option",
+        "Design has a point for VersionClient as a possible middle man (its releases() only forwards to Registry), with the move to call the registry",
+        "Design raises no Single responsibility, Open and closed or other SOLID point for this small script, because the not-a-finding guard applies",
+        "The flag-argument and middle-man points are not in the Verdict counts and are not printed as findings",
+        "Loads design-pass.md and lang-python.md and runs no command beyond git"
+      ]
     }
   ]
 }

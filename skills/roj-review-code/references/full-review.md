@@ -84,9 +84,9 @@ With no intent source from the user, look for
 `.pr-review/pr-<id>/brief.md` (a branch: `branch-<slug>`) and read it only
 when its header `head` equals `<head>`, as `SKILL.md` section 6 says; its
 bullets and diagram feed the walkthrough. Load `walkthrough.md` and
-`mermaid.md`, and with `improve` on load `improvement-pass.md` now so the
-per-file pass can note candidates; nothing is reported from it until the
-verification pass of step 5 is done. For a PR target also load
+`mermaid.md` and `design-pass.md`, and with `improve` on `improvement-pass.md`,
+now so the per-file pass can note candidates; nothing is reported from them
+until the verification pass of step 5 is done. For a PR target also load
 `pr-comments.md`.
 
 ## 4. Opt in to running checks
@@ -129,18 +129,23 @@ registry or server, or the whole integration suite.
 2. **System pass** (mandatory) - see `review-method.md`: callers of changed
    symbols, configuration-to-code coupling, data crossing boundaries,
    idempotency and partial failure, rolling-deploy compatibility.
-3. **Goal pass** - with a pasted goal, mark each requirement and list the
+3. **Design pass** - read `design-pass.md` and fill `### Design` for the
+   code the diff adds or edits: fit, place and direction, the named smells,
+   one SOLID question per principle, size and refactor, and Bamboo Specs
+   reuse. Non-blocking: it is not in the verdict, unless a point has a
+   failure scenario, which makes it a defect.
+4. **Goal pass** - with a pasted goal, mark each requirement and list the
    extra and undeclared changes as the method's *Goal check* says; without
    one, print the `Goal: none given` line and list the undeclared changes.
    Then fill *What can break* and `Tested by:` for what the system pass found.
-4. **Verification pass** - re-read each candidate finding against the whole
+5. **Verification pass** - re-read each candidate finding against the whole
    file and drop the ones the surrounding code already handles.
 
-5. **Recommendations pass** - only with `improve` on, and only after the
+6. **Recommendations pass** - only with `improve` on, and only after the
    defects are final: read `improvement-pass.md` and add the Major and Minor
    recommendations it admits. They never change a finding, a severity or the
    verdict.
-6. **Comments pass** - a PR target only, after the defects and recommendations are
+7. **Comments pass** - a PR target only, after the defects and recommendations are
    final: for each, and for the `Tested by: nothing stated` question, read the anchored line with `git show <head>:<path>`, check
    the quoted code is on it, and write the comment as `pr-comments.md` says.
    A finding whose line cannot be confirmed goes in the summary comment.
@@ -202,8 +207,8 @@ echo '.pr-review/' >> .git/info/exclude
   nothing.
 - **Chat, branch or current checkout.** The walkthrough (bullets, file table,
   reading order, effort and the diagram), the verdict (with `+ <a> Major, <b>
-  Minor recommendations` when `improve` is on), the Goal check and What can
-  break sections as written to the file, the `Tested by:` line (with its
+  Minor recommendations` when `improve` is on), the Goal check, What can
+  break and Design sections as written to the file, the `Tested by:` line (with its
   question when nothing is stated), one line per finding (`marker
   path:line - defect. Fix: <change>`), the `Repo map:` line and the report
   path. With `improve` on and no Blocker, add one line per recommendation
@@ -211,7 +216,7 @@ echo '.pr-review/' >> .git/info/exclude
   recommendation line at all, only `<n> recommendations in the report file -
   fix the Blocker first`. Not the whole report twice.
 - **Chat, PR target.** The PR shape of the output contract in `SKILL.md`: the
-  header line, the walkthrough, the verdict, the Goal check and What can break
+  header line, the walkthrough, the verdict, the Goal check, What can break and Design
   sections, the `Tested by:` line, the `Repo map:` line, `### Comments to paste` exactly as written
   to the file, the report path and the Next line. The comments carry the findings, so there is no separate
   one-line list; with no Blocker hold, the recommendations print.
