@@ -26,6 +26,10 @@ a pattern the repository already uses in two or more places.
 
 ## Output
 
+With `no suggestions` (`improve` off) this pass is skipped: print `Design:
+skipped (no suggestions)`. A design point that has a failure scenario is a
+defect and is still reported.
+
 `### Design` sits after `### What can break` and before `### Findings`. At
 most 5 points, worst first. Each is one line:
 
@@ -118,8 +122,8 @@ Specs are Java, so the code's own tools apply:
   task list: one private method returning the shared part.
 - A plan, key or variable name typed as a string in several places: one
   constant.
-- Not a finding: a second job whose body differs in more than one setting, or
-  a repository that already keeps one spec method per plan.
+- Not a finding: a second job that differs in more than its key, its name and
+  one other setting (the script or a requirement), or a repository that already keeps one spec method per plan.
 
 A copy that also drifts (one copy has a requirement the other lost) is a
 defect with its `Fails when:`, not a design point.

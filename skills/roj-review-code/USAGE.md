@@ -126,7 +126,7 @@ module, middle man, refused bequest), one SOLID question per principle, a
 suggestion to split a change over about 400 lines, whether a refactor reduces
 complexity or only moves it, and Bamboo Specs that copy a builder method
 instead of reusing it. A design point never changes the verdict unless it
-comes with a failure scenario.
+comes with a failure scenario. `no suggestions` skips it.
 A `brief.md` from `roj-explain-logic` for the same head is read as extra
 context (its claims check and open questions), never as acceptance criteria.
 

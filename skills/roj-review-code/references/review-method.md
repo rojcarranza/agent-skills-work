@@ -305,6 +305,10 @@ each; with no goal: `Goal: none given ...`>
 a before and after table (scenario, before, after, intended) for each changed
 behaviour; `none found` only after the search, naming what was searched>
 
+### Design
+<full mode, non-blocking, `design-pass.md`: up to 5 points, or `Design:
+nothing to flag`; `Design: skipped (no suggestions)` with `improve` off>
+
 ### Findings
 #### 🔴 Blocker
 **`path/to/file.go:42`** · Confirmed

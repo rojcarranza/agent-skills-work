@@ -63,7 +63,7 @@ Full, PR target, chat (the same sections are in `review.md`):
 <header line>
 <walkthrough: bullets, file table, reading order, diagram, effort>
 Verdict: changes requested - 1 Blocker, 2 Major, 0 Minor, 0 Nit (+ 1 Major, 2 Minor recommendations)
-<### Goal check, ### What can break and the `Tested by:` line, exactly as in review.md>
+<### Goal check, ### What can break, ### Design and the `Tested by:` line, exactly as in review.md>
 Repo map: <one line per repo-map.md>
 
 ### Comments to paste
@@ -91,7 +91,7 @@ not skipped:
 - [ ] Full: `review.md` is written, with `head <sha12>` in its header, the
   ignore line printed and not run, and the `Repo map:` line present; Goal
   check has its `Source:` (or `Goal: none given`), What can break has a row
-  per changed thing with consumers, `Tested by:` is there (`nothing stated`
+  per changed thing with consumers, `### Design` follows it (or `Design: skipped (no suggestions)`), `Tested by:` is there (`nothing stated`
   has its question: PR comments block, else *Needs your input*).
 - [ ] PR target: `### Comments to paste` is in the file and in chat, one block
   per defect, recommendation and `Tested by:` question, each on a `path:line`
