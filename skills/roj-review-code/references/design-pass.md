@@ -61,6 +61,10 @@ non-blocking `suggestion` block in `### Comments to paste`, with the same
 Major or Minor tag.
 A design decision the diff cannot explain is a question
 under *Needs your input*, not a point.
+A smell with its evidence (section 2) is a point even when the PR text asks for
+the construct: the request says what was built, not that it is shallow.
+Print `Design: nothing to flag` only after checking every smell in the table
+against the diff.
 Nothing to say: `Design: nothing to
 flag`.
 
@@ -91,6 +95,9 @@ Answer these three from the walkthrough, one sentence each, and flag only a
 ## 2. Named smells
 
 Flag a smell only with its evidence, and label it `possible <smell>`.
+Check every row against the diff, one by one: a literal `True` or `False`
+passed at two call sites is a flag argument, and a class whose methods only
+forward are a middle man.
 
 | Smell | Evidence needed | Move |
 |---|---|---|
