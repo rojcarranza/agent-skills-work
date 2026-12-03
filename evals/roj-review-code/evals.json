@@ -405,7 +405,7 @@
       "expectations": [
         "Mode is full (PR target default) and the header says improve: off",
         ".pr-review/pr-7/review.md header says 'improve: off' and 'suggestions: 0' and has no '### Improvements (non-blocking)' section",
-        "Ends with '### Comments to paste' with one heading 'Inline comments (<n>)', defects only, each with a Fix",
+        "Ends with '### Comments to paste' with the defects heading 'Inline comments (<n>)' and no suggestions heading, defects only, each with a Fix",
         "The _safe_name duplicate is not mentioned anywhere as a recommendation"
       ]
     },

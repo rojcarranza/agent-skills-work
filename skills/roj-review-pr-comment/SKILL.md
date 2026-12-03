@@ -182,7 +182,7 @@ a missing suggestions section: say in one line why it is not reused
 as below.
 
 Otherwise follow the loaded method, including its `Tested by:` line (the
-evidence the PR text or the user gives, or `nothing stated`): severity (🔴 Blocker, 🟠 Major, 🟡 Minor,
+tests, checks or pasted evidence the author gives, or `nothing stated`): severity (🔴 Blocker, 🟠 Major, 🟡 Minor,
 🔵 Nit), confidence (Confirmed, Probable; Speculative never becomes a
 finding), and its gates and never-report list. With `improve` on, run the
 improvement pass after the defects are final, with the full-mode caps.
@@ -227,7 +227,7 @@ Summary comment:
 Tested by: <the author's test evidence, or `nothing stated`>
 
 <findings with no line, one per line as `path:line` - summary, then
-unmet goal requirements as `path - <requirement>: <mark>`>
+unmet goal requirements no finding covers as `path - <requirement>: <mark>`>
 
 Further suggestions:
 <suggestions that got no inline slot, one per line as `path:line` - summary>
@@ -259,8 +259,8 @@ Inline comment - question for the author (1 when `Tested by: nothing stated`, el
 ````
 
 With `no suggestions` the draft has no suggestions heading, no `· <s> suggestions`
-count and no *Further suggestions* block, and its one heading stays `Inline
-comments (<n>)`. Otherwise the two headings always appear. The `Tested by:`
+count and no *Further suggestions* block, and its defects heading stays `Inline
+comments (<n>)`, beside the question heading. Otherwise the two headings always appear. The `Tested by:`
 line and both question places always appear, even with no findings; a class
 with nothing in it says `none`. A suggestion is plain text, never a Bitbucket task
 or a blocker comment. When the findings were reused, add `Findings reused from

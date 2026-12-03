@@ -95,7 +95,7 @@ Summary comment:
 Tested by: <the author's test evidence, or `nothing stated`>
 
 <findings with no line, one per line as `path:line` - summary, then
-unmet goal requirements as `path - <requirement>: <mark>`>
+unmet goal requirements no finding covers as `path - <requirement>: <mark>`>
 
 Further suggestions:
 <suggestions with no inline slot, one per line as `path:line` - summary>
@@ -133,6 +133,6 @@ summary reads "No findings." and the inline headings say `none`; the
 `Tested by:` line and the question still appear.
 With suggestions off
 (`no suggestions`) the suggestions heading, the `· <s> suggestions` count and
-`Further suggestions` are left out and the one inline heading reads `Inline
-comments (<n>)`. Each comment is its own fenced block so it pastes into
+`Further suggestions` are left out and the defects heading reads `Inline
+comments (<n>)`, beside the question heading. Each comment is its own fenced block so it pastes into
 Bitbucket as written.

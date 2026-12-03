@@ -263,7 +263,12 @@ Moves the HDFS free-space guard out of the playbook into the function library.
 
 2 findings: 0 🔴 · 2 🟠 · 0 🟡 · 0 🔵 · 1 recommendations
 
+Tested by: nothing stated
+
 Further suggestions:
+none
+
+Question for the author:
 none
 ```
 
@@ -302,6 +307,14 @@ Cost of leaving it: the next command copies it a fourth time and can drop the `-
 Instead: one helper called at the three sites.
 
     require_dir() { [[ -n "$1" && -d "$1" ]] || { log_error "Target directory $1 does not exist"; return 1; }; }
+```
+
+Inline comment - question for the author (1):
+
+`playbooks/db-backup/function_library.sh:24`
+```text
+Question (non-blocking): how did you verify this change - which test or
+pipeline run covers the new `check_hdfs_space` threshold?
 ```
 ````
 
