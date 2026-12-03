@@ -63,7 +63,7 @@ Full, PR target, chat (the same sections are in `review.md`):
 <header line>
 <walkthrough: bullets, file table, reading order, diagram, effort>
 Verdict: changes requested - 1 Blocker, 2 Major, 0 Minor, 0 Nit (+ 1 Major, 2 Minor recommendations)
-<### Goal check and ### What can break, exactly as in review.md>
+<### Goal check, ### What can break and the `Tested by:` line, exactly as in review.md>
 Repo map: <one line per repo-map.md>
 
 ### Comments to paste
