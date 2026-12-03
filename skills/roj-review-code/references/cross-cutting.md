@@ -16,6 +16,8 @@ language lens.
 - Concurrency and shared state
 - Portability
 - Dependencies
+- CI gate integrity
+- Injection
 - Not a finding here
 
 ## Secrets and credentials
@@ -107,6 +109,52 @@ time and after a crash halfway through.
 - A dependency added to the runtime scope when it is only needed for tests.
 - A transitive upgrade that changes behavior, with nothing in the diff
   acknowledging it.
+
+## CI gate integrity
+
+A gate that cannot fail is worse than no gate: the build is green and nobody
+looks. Check every changed pipeline, build file and test configuration for a
+change that makes the gate weaker. Each needs a stated reason in the diff or
+the PR text; without one it is at least **Major**.
+
+- A test, test class or test step removed, `@Disabled`, `@Ignore`,
+  `skip`/`xfail` or a `-k` filter added, or a test pattern narrowed.
+- A silenced exit code: `|| true`, `set +e`, `ignoreFailures`,
+  `testFailureIgnore`, `continue-on-error`, a pipe whose last command hides
+  the failure, an `exit 0` at the end of a script.
+- A threshold lowered or removed: coverage, quality gate, vulnerability or
+  lint severity, a timeout raised until nothing trips it.
+- Retries raised, or flaky-test reruns added (`rerunFailingTestsCount`,
+  `retry`), so a real failure passes on the second try.
+- A test step that ran nothing: a test filter or pattern that matches no
+  file, a runner told not to fail when it finds none (`-DfailIfNoTests=false`,
+  `--passWithNoTests`, `pytest` exit code 5 ignored), a wrong directory, a
+  stage that now only runs on a branch the PR does not use.
+- A required check, scanner or approval gate moved after the deploy, made
+  manual, or run only on a schedule.
+
+## Injection
+
+A value that a person outside the team can set must never become code. Trace
+each changed command, query and path back to where its value comes from.
+
+- Branch names, tag names, PR titles and descriptions, commit messages, file
+  names, issue text and plan variables overridden at run time are data
+  chosen by whoever opens the PR. Treat them as untrusted.
+- A shell command built by joining strings: `eval`, `sh -c "…$VAR…"`,
+  `bash -c`, `subprocess` with `shell=True`, `Runtime.exec(String)`,
+  `ProcessBuilder("sh", "-c", …)`, a Bamboo `${bamboo.*}` value pasted into
+  a script. → **Blocker** when the value is attacker-reachable and the job
+  holds credentials; otherwise **Major**.
+- A value passed as an argument that can begin with `-` and be read as an
+  option (`git`, `curl`, `rm`, `tar`): ask for `--` or a validated value.
+- A path built from a value with `..` or an absolute path left in it, writing
+  or deleting outside the intended directory.
+- A query, template or log line that interpolates the value instead of
+  binding it.
+- The fix is the same each time: pass the value through an environment
+  variable or an argument list, quote it, and validate it against an allow
+  list when it names something.
 
 ## Not a finding here
 

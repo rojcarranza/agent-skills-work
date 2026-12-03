@@ -8,7 +8,8 @@
 # sibling checkouts beside repo (sb-work: <dest>/orders-chart). <dest> must be
 # missing or empty. The kinds are the labels of the case statement below;
 # evals.json names one per eval under "fixture".
-# Larger static files a kind copies in live in evals/fixtures/<kind>/.
+# Larger static files a kind copies in live in evals/fixtures/<kind>/. A kind with
+# <kind>/base and <kind>/feature folders needs no case: the last branch builds it.
 set -euo pipefail
 kind=$1; dest=$2
 if [ -e "$dest" ] && [ -n "$(ls -A "$dest")" ]; then
@@ -276,12 +277,6 @@ bb_pr() { # a Bitbucket Data Center PR: source only under refs/pull-requests/7/f
   G checkout -q main; G branch -q -D feature/retry-uploads
   git update-ref -d refs/remotes/origin/feature/retry-uploads
   bb_slug uploader
-}
-
-bamboo_artifact_rename() { # a Bamboo YAML spec whose shared artifact is renamed in the
-  # build job while two downstream jobs still subscribe to the old name
-  cp -R "$fixtures/bamboo-artifact-rename/." .  # the plan spec and its two scripts
-  printf 'target/\n' > .gitignore
 }
 
 ansible_base() { # a backup playbook set under a playbooks/ folder, as an installer ships it
@@ -1036,11 +1031,6 @@ EOF
 | TC-1 | Server returns 503 twice, then 200 | Upload succeeds | | |
 EOF
   G add -A; G commit -qm "Add PROJ-2001 story and SB"; push_all ;;
-bamboo-artifact-rename)  # build job publishes `app-package`; two deploy jobs still subscribe to `app-dist`
-  init_repo main; bamboo_artifact_rename; G add -A; G commit -qm "Add the demo plan"
-  G checkout -qb feature/rename-artifact
-  sed -i.bak -e 's/name: app-dist/name: app-package/' bamboo-specs/bamboo.yaml; rm bamboo-specs/bamboo.yaml.bak
-  G commit -qam "Rename the build artifact to app-package"; push_all ;;
 bamboo-fail)   init_repo main; py_base
   cat >> app/uploader.py <<'EOF'
 
@@ -1158,6 +1148,10 @@ sb-work-template) init_repo main; sb_work
 |--------------|-----------|-----------------|-----|-------------------|
 EOF
   G add -A; G commit -qm "Add team SB template"; push_all ;;
-*) echo "unknown fixture $kind" >&2; exit 2 ;;
+*)  # a static kind: <kind>/base is the main branch, <kind>/feature is laid over it
+  [ -d "$fixtures/$kind/base" ] || { echo "unknown fixture $kind" >&2; exit 2; }
+  init_repo main; cp -R "$fixtures/$kind/base/." .; G add -A; G commit -qm "Add the base"
+  G checkout -qb "feature/$kind"; cp -R "$fixtures/$kind/feature/." .
+  G add -A; G commit -qm "Apply the change"; push_all ;;
 esac
 echo "built $kind at $dest/repo on $(git -C "$dest/repo" branch --show-current)"

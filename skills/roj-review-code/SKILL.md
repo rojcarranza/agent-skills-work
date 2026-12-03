@@ -96,7 +96,7 @@ not skipped:
 - [ ] PR target: `### Comments to paste` is in the file and in chat, one block
   per defect, recommendation and `Tested by:` question, each on a `path:line`
   read on the PR head, each but the question with its fix.
-- [ ] Quick: at most five findings, Blocker and Major only, `Riskiest consumer:` and closing lines.
+- [ ] Quick: at most five findings, Blocker and Major only, `Riskiest consumer:`, closing lines.
 - [ ] Nothing a configured linter enforces, nothing from the never-report
   list, and every claim about a tool or library was read or observed in this
   run, else Probable with the assumption named, or dropped.
@@ -127,13 +127,13 @@ These hold for the whole run:
   large repository (hundreds of source files) has none. Quick mode uses no
   graph and prints no `Graph:` line.
 
-Always load `references/review-method.md`, `references/cross-cutting.md` and
-`references/walkthrough.md` from this skill's own directory before reviewing,
-and the technology lenses (`lang-*.md`, `platform-*.md`) the method's *Lens
-selection* picks. Full mode also reads the repo map as `references/repo-map.md`
-says (advisory, never evidence; quick mode never reads it). Load
-`references/improvement-pass.md` when `improve` is on (section 3, the default),
-`references/mermaid.md` in full mode for the diagram, and
+Always load `references/review-method.md`, `references/cross-cutting.md` (CI
+gate integrity, Injection) and `references/walkthrough.md`, and the lenses the
+method's *Lens selection* picks: `lang-*.md`, `platform-bamboo.md`,
+`platform-maven-release.md`, `platform-docker-publish.md` and the other
+`platform-*.md`. Full mode also reads `references/repo-map.md` (advisory,
+never evidence; quick mode never reads it). Load `references/improvement-pass.md`
+when `improve` is on (the default), `references/mermaid.md` in full mode and
 `references/pr-comments.md` for a PR target in full mode.
 
 The skill needs a terminal to run `git`. Without one, say so and ask the user

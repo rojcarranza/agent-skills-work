@@ -1,0 +1,40 @@
+---
+version: 2
+plan:
+  project-key: DEMO
+  key: APP
+  name: Demo app
+stages:
+  - Build:
+      jobs:
+        - Build app
+  - Deploy:
+      jobs:
+        - Deploy staging
+        - Deploy smoke
+Build app:
+  key: BUILD
+  tasks:
+    - script:
+        - mvn -B -q package
+  artifacts:
+    - name: app-package
+      location: target
+      pattern: app-*.jar
+      shared: true
+Deploy staging:
+  key: STG
+  artifact-subscriptions:
+    - artifact: app-dist
+      destination: dist
+  tasks:
+    - script:
+        - ./scripts/deploy.sh dist staging
+Deploy smoke:
+  key: SMK
+  artifact-subscriptions:
+    - artifact: app-dist
+      destination: dist
+  tasks:
+    - script:
+        - ./scripts/smoke.sh dist

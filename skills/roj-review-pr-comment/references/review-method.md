@@ -31,6 +31,8 @@ Lens files sit next to this one.
 | YAML with both `apiVersion:` and `kind:` | `platform-k8s.md` |
 | `Chart.yaml`, `values*.y*ml`, `templates/**` in a chart dir | `platform-helm.md` |
 | `Dockerfile*`, `*.dockerfile`, `docker-compose*.y*ml` | `platform-docker.md` |
+| a pom, script or Bamboo task that sets a Maven version or runs `mvn deploy`, `release:` or `versions:set`, or `jf mvn`; `distributionManagement`, `settings.xml` | `platform-maven-release.md` |
+| a script, Bamboo task or pipeline that runs `docker login`, `docker tag`, `docker push`, `docker buildx build --push` or `jf docker` | `platform-docker-publish.md` |
 
 Ambiguous YAML: sniff the content (Kubernetes manifest vs Helm template vs
 Bamboo spec vs unrelated config) before assigning a lens.
@@ -41,6 +43,9 @@ Lenses that travel together, counted as one:
   `platform-k8s.md`.
 - Bamboo specs with inline script tasks → `platform-bamboo.md` and
   `lang-bash.md`.
+- Bamboo specs or a script that runs a Maven release or a Docker push →
+  `platform-bamboo.md` with `platform-maven-release.md` or
+  `platform-docker-publish.md`, counted as one.
 
 Cap at three lenses, ranked by lines changed; name the skipped ones in the
 report. Repository markers (`pom.xml` merely existing) disambiguate only —
