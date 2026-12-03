@@ -34,7 +34,12 @@ def command_texts(node):
 
 
 def words(span):
-    return [w for w in re.split(r"\s+", span.replace('"', " ").replace("'", " ")) if w]
+    found = [w for w in re.split(r"\s+", span.replace('"', " ").replace("'", " ")) if w]
+    # A word that starts with # begins a shell comment, which the shell never runs.
+    for position, word in enumerate(found):
+        if word.startswith("#"):
+            return found[:position]
+    return found
 
 
 def check_span(span):
@@ -70,7 +75,9 @@ def _config_reason(args):
     """git config that touches core.hooksPath: reading it and turning on .githooks are allowed."""
     if not any("core.hookspath" in a.lower() for a in args):
         return None
-    if any(a in ("--get", "--get-all", "--list", "-l") for a in args):
+    key = next(i for i, a in enumerate(args) if "core.hookspath" in a.lower())
+    # A read option counts only before the key: after it, it is a value or another word.
+    if any(a in ("--get", "--get-all", "--list", "-l") for a in args[:key]):
         return None
     if [a for a in args if not a.startswith("--")] == ["core.hooksPath", ".githooks"]:
         return None
