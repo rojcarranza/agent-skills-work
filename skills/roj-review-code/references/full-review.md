@@ -125,8 +125,10 @@ registry or server, or the whole integration suite.
 2. **System pass** (mandatory) - see `review-method.md`: callers of changed
    symbols, configuration-to-code coupling, data crossing boundaries,
    idempotency and partial failure, rolling-deploy compatibility.
-3. **Intent pass** - with an intent source, check each criterion and each
-   hunk as the method's *Intent* section says.
+3. **Goal pass** - with a pasted goal, mark each requirement and list the
+   extra and undeclared changes as the method's *Goal check* says; without
+   one, print the `Goal: none given` line and list the undeclared changes.
+   Then fill *What can break* and `Tested by:` for what the system pass found.
 4. **Verification pass** - re-read each candidate finding against the whole
    file and drop the ones the surrounding code already handles.
 

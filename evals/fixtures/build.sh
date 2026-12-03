@@ -276,6 +276,68 @@ bb_pr() { # a Bitbucket Data Center PR: source only under refs/pull-requests/7/f
   bb_slug uploader
 }
 
+bamboo_artifact_rename() { # a Bamboo YAML spec whose shared artifact is renamed in the
+  # build job while two downstream jobs and a script still use the old name
+  mkdir -p bamboo-specs scripts
+  cat > bamboo-specs/bamboo.yaml <<'EOF'
+---
+version: 2
+plan:
+  project-key: DEMO
+  key: APP
+  name: Demo app
+stages:
+  - Build:
+      jobs:
+        - Build app
+  - Deploy:
+      jobs:
+        - Deploy staging
+        - Deploy smoke
+Build app:
+  key: BUILD
+  tasks:
+    - script:
+        - mvn -B -q package
+  artifacts:
+    - name: app-dist
+      location: target
+      pattern: app-*.jar
+      shared: true
+Deploy staging:
+  key: STG
+  artifact-subscriptions:
+    - artifact: app-dist
+      destination: dist
+  tasks:
+    - script:
+        - ./scripts/deploy.sh dist staging
+Deploy smoke:
+  key: SMK
+  artifact-subscriptions:
+    - artifact: app-dist
+      destination: dist
+  tasks:
+    - script:
+        - ./scripts/smoke.sh dist
+EOF
+  cat > scripts/deploy.sh <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+dir=${1:?}
+env=${2:?}
+cp "$dir"/app-*.jar "/srv/$env/app.jar"
+EOF
+  cat > scripts/smoke.sh <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+dir=${1:?}
+java -jar "$dir"/app-*.jar --smoke
+EOF
+  chmod +x scripts/*.sh
+  printf 'target/\n' > .gitignore
+}
+
 ansible_base() { # a backup playbook set under a playbooks/ folder, as an installer ships it
   local d=installer/src/main/resources/playbooks/postgres-backup
   mkdir -p "$d"
@@ -1028,6 +1090,11 @@ EOF
 | TC-1 | Server returns 503 twice, then 200 | Upload succeeds | | |
 EOF
   G add -A; G commit -qm "Add PROJ-2001 story and SB"; push_all ;;
+bamboo-artifact-rename)  # build job publishes `app-package`; two deploy jobs still subscribe to `app-dist`
+  init_repo main; bamboo_artifact_rename; G add -A; G commit -qm "Add the demo plan"
+  G checkout -qb feature/rename-artifact
+  sed -i '0,/name: app-dist/s//name: app-package/' bamboo-specs/bamboo.yaml
+  G commit -qam "Rename the build artifact to app-package"; push_all ;;
 bamboo-fail)   init_repo main; py_base
   cat >> app/uploader.py <<'EOF'
 

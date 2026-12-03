@@ -106,9 +106,16 @@ the run ticks before it prints, so a skipped piece is noticed.
 
 Paste the PR description or Jira story text, or point at an SB / story file
 with acceptance criteria. The review then also reports **acceptance criterion
-not met** and **out-of-scope change** findings, and a short *Intent check*
-lists each criterion as met, not met or not verifiable here. Without one,
-commit messages are the only intent evidence and no intent findings are made.
+not met** and **out-of-scope change** findings, and a full review prints a
+*Goal check*: each requirement marked met, partly, missing or cannot tell,
+the extra changes, and the undeclared changes to defaults, exit codes,
+artifacts, variables and versions. The goal is only what you paste; nothing is
+fetched from Bitbucket or Jira. Without one, commit messages are the only
+intent evidence and no requirement is marked. A full review also prints *What
+can break* (each consumer of a changed thing with a blast radius by count,
+checked or not checked, and a before and after table for changed behaviour)
+and a `Tested by:` line; when the author states no testing, a comment asks how
+the change was verified.
 A `brief.md` from `roj-explain-logic` for the same head is read as extra
 context (its claims check and open questions), never as acceptance criteria.
 
