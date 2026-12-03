@@ -174,7 +174,7 @@ branch or PR target.
 
 ## Output
 
-Quick: chat only, in the six-line shape described in `SKILL.md`, plus one `Riskiest consumer:` line.
+Quick: chat only, in the six-line shape described in `SKILL.md`.
 
 Full, own branch: chat gets the verdict, one line per finding and the report
 path. Full, PR: chat gets the header, the verdict and the comments to paste,

@@ -28,7 +28,7 @@ Rules for the whole run:
   "post it"), or after the user answers yes to the offer in step 7. "Review
   PR 7" alone never posts. A yes to one PR is not a yes to another.
 - **Suggestions stay in the draft unless asked.** A post publishes the
-  defect comments only. Suggestion comments are posted too only when the
+  defect comments and the `Tested by` question only. Suggestion comments are posted too only when the
   request, or the yes, says `improve` or asks to post the suggestions.
 - **The token stays out of sight.** Posting and every REST read use
   `BITBUCKET_TOKEN` and `BITBUCKET_URL`, read by the script from the
@@ -278,12 +278,12 @@ never part of a posted comment.
 Close the draft with exactly one line:
 
 - Explicit post request and REST available: skip the line and go to step 8.
-- REST available otherwise: "Post the <n> defect comments to PR <id>? Say
-  yes; say yes, improve to post the <s> suggestions and the question for the author
-  too (when the draft has one)." When the request
-  already says `improve`: "Post the <n> defect and <s> suggestion comments (and the question for the
-  author, when the draft has one) to PR <id>? Say yes." No suggestions in the draft: "Post these to PR
-  <id>? Say yes."
+- REST available otherwise: "Post the <n> defect comments (and the question
+  for the author, when the draft has one) to PR <id>? Say yes; say yes,
+  improve to post the <s> suggestions too." When the request already says
+  `improve`: "Post the <n> defect and <s> suggestion comments (and the
+  question for the author, when the draft has one) to PR <id>? Say yes." No
+  suggestions in the draft: "Post these to PR <id>? Say yes."
 - No token: "Nothing posted. To post, set `BITBUCKET_TOKEN` and
   `BITBUCKET_URL` (see `references/bitbucket-rest.md`) and say post;
   otherwise paste the comments above."
@@ -295,10 +295,12 @@ only. Never ask for the token in chat.
 
 Build the payload as JSON shaped as `references/bitbucket-rest.md` shows
 (`head`, `summary`, `comments`); summary and comment texts are exactly what
-the draft shows. Without `improve` in the request or the yes, `comments`
-holds the defects only and the summary is posted in its `no suggestions`
-shape (no `· <s> suggestions` count, no `Further suggestions` or `Question for
-the author` block); the suggestions and the question stay in the draft. With
+the draft shows. The question for the author is never a suggestion and
+always posts, last in `comments` when it has an inline slot, else in the
+summary's `Question for the author` block. Without `improve` in the request
+or the yes, `comments` holds the defects and the question, and the summary is
+posted in its `no suggestions` shape (no `· <s> suggestions` count, no
+`Further suggestions` block); the suggestions stay in the draft. With
 `improve`, the defects come first in `comments`, then the suggestions, then
 the question, and the summary is posted as drafted. Pipe it to the script on stdin with `--findings -`; no file
 is written and nothing is escaped by hand, the script builds the requests.

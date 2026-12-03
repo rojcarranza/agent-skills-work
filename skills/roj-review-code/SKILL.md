@@ -51,8 +51,7 @@ Verdict: changes requested - 0 Blocker, 2 Major (+ 1 Major, 0 Minor recommendati
 Recommendations (non-blocking, not in the verdict):
 💡 `path:line` · Major · Design · Confirmed - possible <smell>: <what>. Cost of leaving it: <sentence>. Instead: <change>. Same behaviour because: <sentence>.
 
-Riskiest consumer: `<changed thing>` <- `path:line` (<n> found by one search)
-Diff-local pass only - other callers, config coupling and tests were not checked.
+Diff-local pass only - callers, config coupling and tests were not checked.
 Say `full` for the full review.
 ```
 
@@ -95,7 +94,7 @@ not skipped:
 - [ ] PR target: `### Comments to paste` is in the file and in chat, one block
   per defect, recommendation and `Tested by:` question, each on a `path:line`
   read on the PR head, each but the question with its fix.
-- [ ] Quick: at most five findings, Blocker and Major only, `Riskiest consumer:` and closing lines.
+- [ ] Quick: at most five findings, Blocker and Major only, the closing line.
 - [ ] Nothing a configured linter enforces, nothing from the never-report
   list, and every claim about a tool or library was read or observed in this
   run, else Probable with the assumption named, or dropped.
@@ -217,16 +216,14 @@ spans several, load none.
    skill's own `*-review.md` output and agent output folders (`.onboarding/`,
    `.pr-review/`, `.mermaidiff/`, `.tours/`), which are neither read nor
    counted. On the base branch itself, the working tree alone is the review.
-2. **Review** the changed hunks only: no system pass, and one caller search,
-   for the *Riskiest consumer* line. With an intent source, also check the
-   hunks against its criteria.
+2. **Review** the changed hunks only: no caller search, no system pass. With
+   an intent source, also check the hunks against its criteria.
 3. **Verify** each candidate before printing: re-read its lines and check the
    claim itself, not only its consequence. A claim about what a library call
    returns or raises is the finding's named Probable assumption, or the
    finding is dropped. A wrong finding costs more trust than a missed one.
 4. **Report** in chat, in the quick shape of the output contract above and
-   nothing more; `Riskiest consumer:` names the changed symbol or key the diff
-   makes riskiest and what one search finds (or `none found`); no Goal check. On the current checkout add `(+ uncommitted)` to the target
+   nothing more; no Goal check. On the current checkout add `(+ uncommitted)` to the target
    in the header when uncommitted work was reviewed.
 
 Only Blocker and Major findings print; Minor and Nit are out of scope. An

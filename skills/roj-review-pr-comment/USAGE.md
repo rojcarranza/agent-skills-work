@@ -74,8 +74,9 @@ never guessed from `origin/HEAD`.
    The
    summary always has a `Tested by:` line; when the PR states no testing, a
    question asks the author how the change was verified.
-6. On an explicit request, or a yes: posts the inline defect comments (and
-   the suggestion comments only when you said `improve`) and then one
+6. On an explicit request, or a yes: posts the inline defect comments and
+   the question for the author (and the suggestion comments only when you
+   said `improve`) and then one
    PR-level summary comment ending in ``Reviewed commit `<sha>` ``. That line
    stops a second run from reviewing the same commit; a newer commit is
    reviewed again and skips what was already said.
@@ -91,8 +92,8 @@ the inline slots first; suggestions take at most 5 of the slots left, and the
 rest go to the summary under *Further suggestions*. A suggestion comment starts
 `💡 **Suggestion (non-blocking)**`, names its lens (Reuse, Simplify, Clarity,
 Convention) and gives the cost of leaving it and the concrete change. They are
-plain comments, never Bitbucket tasks. A post publishes the defects only and
-leaves the suggestions in the draft, listed in the closing line, unless the
+plain comments, never Bitbucket tasks. A post publishes the defects (and the question for
+the author) only and leaves the suggestions in the draft, listed in the closing line, unless the
 request or your yes says `improve`. With `no suggestions` nothing is
 suggested and nothing like it is posted. The rules are in
 `references/improvement-pass.md`; the text of every comment is
