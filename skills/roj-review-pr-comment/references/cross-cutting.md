@@ -113,8 +113,10 @@ time and after a crash halfway through.
 ## CI gate integrity
 
 A gate that cannot fail is worse than no gate: the build is green and nobody
-looks. Check every changed pipeline, build file and test configuration for a
-change that makes the gate weaker. Each needs a stated reason in the diff or
+looks.
+Check every changed pipeline, build file and test configuration for a
+change that makes the gate weaker.
+Each needs a stated reason in the diff or
 the PR text; without one it is at least **Major**.
 
 - A test, test class or test step removed, `@Disabled`, `@Ignore`,
@@ -135,12 +137,14 @@ the PR text; without one it is at least **Major**.
 
 ## Injection
 
-A value that a person outside the team can set must never become code. Trace
+A value that a person outside the team can set must never become code.
+Trace
 each changed command, query and path back to where its value comes from.
 
 - Branch names, tag names, PR titles and descriptions, commit messages, file
   names, issue text and plan variables overridden at run time are data
-  chosen by whoever opens the PR. Treat them as untrusted.
+  chosen by whoever opens the PR.
+  Treat them as untrusted.
 - A shell command built by joining strings: `eval`, `sh -c "…$VAR…"`,
   `bash -c`, `subprocess` with `shell=True`, `Runtime.exec(String)`,
   `ProcessBuilder("sh", "-c", …)`, a Bamboo `${bamboo.*}` value pasted into

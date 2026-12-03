@@ -4,8 +4,10 @@ Loaded when the diff changes how a Maven artifact is versioned, released or
 deployed: `distributionManagement`, `maven-release-plugin`,
 `maven-deploy-plugin`, `maven-enforcer-plugin`, `flatten-maven-plugin`, a
 `settings.xml`, or a script or Bamboo task that runs `mvn` with `deploy`,
-`release:` or `versions:set`, or `jf mvn` / `jfrog rt` (build-info). Plain
-dependency edits stay with `lang-java.md`. There is no registry access in this
+`release:` or `versions:set`, or `jf mvn` / `jfrog rt` (build-info).
+Plain
+dependency edits stay with `lang-java.md`.
+There is no registry access in this
 review: what Artifactory or Maven does on a push comes from its documentation,
 so report it as **Probable** and name the assumption.
 
@@ -24,8 +26,10 @@ so report it as **Probable** and name the assumption.
 ## Released version contents
 
 - A `-SNAPSHOT` dependency, parent, plugin or BOM in a project that is built
-  as a release. The release is not reproducible, and the plugin may refuse
-  it or ship it. → **Major**. A removed `requireReleaseDeps` or
+  as a release.
+  The release is not reproducible, and the plugin may refuse
+  it or ship it. → **Major**.
+  A removed `requireReleaseDeps` or
   `requireReleaseVersion` enforcer rule is the same finding.
 - A version range, `LATEST` or `RELEASE` in a released pom (see
   `lang-java.md`), so two builds of one version differ.
@@ -35,8 +39,10 @@ so report it as **Probable** and name the assumption.
 ## Deploying a version
 
 - A job that deploys a version that may already exist: a re-run, a fixed
-  version string, a build that does not bump the version. A released version
-  must never be overwritten, because consumers cache it. Artifactory refuses
+  version string, a build that does not bump the version.
+  A released version
+  must never be overwritten, because consumers cache it.
+  Artifactory refuses
   an overwrite only when the repository's permissions say so, so report the
   missing guard as **Probable**. → **Major**.
 - A deploy that runs on every branch build, not only on the release branch or
@@ -50,22 +56,27 @@ so report it as **Probable** and name the assumption.
 - The `<id>` of a `distributionManagement` repository, or of a `-D
   altDeploymentRepository=<id>::<url>` value, must equal a `<server><id>` in
   the settings file the agent uses, or the deploy is anonymous and fails with
-  401 or 403. A renamed id on one side only is a defect. → **Major**.
+  401 or 403.
+  A renamed id on one side only is a defect. → **Major**.
 - A mirror (`mirrorOf *`) that catches the deploy repository, or a profile
   that is not active on the agent.
 - A password, token or API key in the `pom.xml`, in a `settings.xml` in the
   repository, or on the command line (`-Dpassword=…`, `-Dserver.password`,
-  `jf … --password`). → **Blocker**. Use a masked variable through the
+  `jf … --password`). → **Blocker**.
+  Use a masked variable through the
   environment, or an encrypted password in a settings file the agent owns.
 - `-X` or `--debug` on a deploy that sends credentials, so they land in the
   build log.
 
 ## Multi-module deploys
 
-- `deployAtEnd` is not an atomic release. It defers uploads until every
+- `deployAtEnd` is not an atomic release.
+  It defers uploads until every
   module built, but the uploads still happen one after the other, so a failure
-  at module 4 leaves modules 1 to 3 published. A plan that retries the whole
-  job then hits the overwrite problem above. Ask for a recovery path
+  at module 4 leaves modules 1 to 3 published.
+  A plan that retries the whole
+  job then hits the overwrite problem above.
+  Ask for a recovery path
   (publish by a staging repository, or a promotion step), not for
   `deployAtEnd` removal.
 - A module added to the reactor with `<skip>true</skip>` on its deploy
@@ -92,7 +103,8 @@ so report it as **Probable** and name the assumption.
 
 - `-DskipTests`, `-Dmaven.test.skip=true`, `-DskipITs`, `-Denforcer.skip`,
   `-Dgpg.skip`, `-Dmaven.javadoc.skip`, `-Dcheckstyle.skip` or
-  `-Darguments=-DskipTests` added to a release or deploy command. The release
+  `-Darguments=-DskipTests` added to a release or deploy command.
+  The release
   artifact ships without the gate that the branch build runs. → **Major**;
   `-Dgpg.skip` where the repository requires signatures is **Blocker**.
   `-Darguments=…` is how flags reach the forked build of `release:perform`;

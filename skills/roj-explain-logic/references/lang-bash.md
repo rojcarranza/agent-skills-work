@@ -76,15 +76,18 @@ unnoticed failure is worse than a wrong result.
 ## Injection and gate integrity
 
 - `eval`, `bash -c "…$VAR…"` or `sh -c` over a value that comes from a branch
-  name, a PR field or a Bamboo variable. Pass the value as an argument or
-  an environment variable and quote it. See *Injection* in
+  name, a PR field or a Bamboo variable.
+  Pass the value as an argument or
+  an environment variable and quote it.
+  See *Injection* in
   `cross-cutting.md`.
 - A user-controlled value passed to `git`, `curl`, `rm` or `tar` with no `--`
   before it, so a value starting with `-` becomes an option.
 - `curl -u user:password` or `docker login -p`: use `--password-stdin` or a
   netrc/config file (see `platform-docker-publish.md`).
 - A test or scan command followed by `|| true`, or a script ending in
-  `exit 0` after a failed step. See *CI gate integrity* in `cross-cutting.md`.
+  `exit 0` after a failed step.
+  See *CI gate integrity* in `cross-cutting.md`.
 
 ## Not a finding here
 

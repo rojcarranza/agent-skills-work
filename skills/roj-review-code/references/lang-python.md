@@ -98,7 +98,8 @@ This is the highest-value area for these repositories.
 
 - `subprocess` with a list, but a user-controlled value that can start with
   `-` and be read as an option (no `--`); a value built from a branch name
-  or PR field. See *Injection* in `cross-cutting.md`.
+  or PR field.
+  See *Injection* in `cross-cutting.md`.
 - `yaml.load` without `SafeLoader`, `pickle.loads` or `eval` on data from a
   PR, a file in the checkout or a response.
 - A path from a branch name or a file name joined with no check that the

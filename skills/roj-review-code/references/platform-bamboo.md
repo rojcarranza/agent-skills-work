@@ -94,29 +94,37 @@ Bamboo-specific additions:
 ## Java Specs
 
 Loaded with the rest of this file when the diff touches `*Spec.java`, a
-`PlanSpec` class or a `bamboo-specs/pom.xml`. The Java Specs are code that
-publishes the plan, so they get the Java review too. Claims about what the
+`PlanSpec` class or a `bamboo-specs/pom.xml`.
+The Java Specs are code that
+publishes the plan, so they get the Java review too.
+Claims about what the
 Bamboo server does on publish come from Atlassian's documentation, not from
 this run: report them as **Probable** and name the assumption.
 
 - A `Plan` or `Project` key, or a `Job` key, changed or newly built from a
-  variable. Bamboo identifies a plan by its keys, so the publish creates a
+  variable.
+  Bamboo identifies a plan by its keys, so the publish creates a
   new plan with empty build history and leaves the old one behind; artifact
   downloads, plan dependencies, deployment projects and bookmarked URLs that
   name the old key stop working. → **Major**, **Blocker** when a deployment
-  project releases from the old plan. Ask for the rename to be done on the
+  project releases from the old plan.
+  Ask for the rename to be done on the
   server first, or for the consumers to move in the same change.
 - A setting the Specs now own that people edit in the UI (variables,
-  triggers, notifications, branch handling, requirements). The next publish
-  overwrites the UI value. Ask whether the UI value was meant to be kept.
+  triggers, notifications, branch handling, requirements).
+  The next publish
+  overwrites the UI value.
+  Ask whether the UI value was meant to be kept.
 - A `dependencies(...)`, `triggers(...)`, `notifications(...)` or
   `planBranchManagement(...)` call removed or left out of a rewritten plan.
   Omitting a section can delete what the server held, so a plan that was
   triggered by a parent stops being triggered, silently.
 - `PlanPermissions`, `DeploymentPermissions` or `EnvironmentPermissions` are
-  published as separate objects. A permission object added, changed or
+  published as separate objects.
+  A permission object added, changed or
   dropped here changes who may view, edit or run the plan, and a plan
-  publish alone does not touch it. Report any widening, or a plan whose
+  publish alone does not touch it.
+  Report any widening, or a plan whose
   permissions are no longer published at all, as at least **Major**.
 - A shared artifact (`.shared(true)`) renamed, re-pathed or no longer
   produced: list the consumers (`ArtifactSubscription`,
@@ -126,12 +134,14 @@ this run: report them as **Probable** and name the assumption.
 - Injection: a `${bamboo.*}` variable, `${bamboo.repository.branch.name}`,
   a pull request title or a plan variable a user can override at run time
   pasted into a script body, a `ScriptTask.inlineBody(...)` string or an
-  argument of a command. A Git branch name may hold `$`, `(`, `)`, `;`, `&`
+  argument of a command.
+  A Git branch name may hold `$`, `(`, `)`, `;`, `&`
   and backticks, so the value reaches the shell as code. → **Blocker** when a
   deploy or release task is reachable by a branch an outsider can create.
   Pass the value as an environment variable and quote it in the script.
 - A secret held in a variable whose name does not contain `password` or
-  `secret`, so Bamboo does not mask it in the log. Look for `token`, `key`,
+  `secret`, so Bamboo does not mask it in the log.
+  Look for `token`, `key`,
   `apikey`, `credential` and `auth` in variable names, and for values that
   look like a secret. → **Blocker** when the value is in the diff, otherwise
   **Major**.
@@ -146,7 +156,8 @@ this run: report them as **Probable** and name the assumption.
 
 When the user approves running checks (`references/full-review.md`), the
 Specs module's own tests belong in the proposed list, for example
-`mvn -f bamboo-specs/pom.xml test`, run from the PR head. Report what was
+`mvn -f bamboo-specs/pom.xml test`, run from the PR head.
+Report what was
 run and its result, or `not run`, never a guess.
 
 ## Not a finding here

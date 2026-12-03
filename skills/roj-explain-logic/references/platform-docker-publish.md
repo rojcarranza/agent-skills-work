@@ -3,8 +3,10 @@
 Loaded when the diff changes how an image is tagged, logged in to, pushed or
 deployed: a script, Bamboo task or pipeline that runs `docker login`,
 `docker tag`, `docker push`, `docker buildx build --push`, `jf docker` or
-`docker rmi`, or an image tag or digest in a deploy file. The Dockerfile itself
-is `platform-docker.md`. There is no registry access in this review: what
+`docker rmi`, or an image tag or digest in a deploy file.
+The Dockerfile itself
+is `platform-docker.md`.
+There is no registry access in this review: what
 Artifactory or another registry does with a push comes from its
 documentation, so report it as **Probable** and name the assumption.
 
@@ -22,11 +24,13 @@ documentation, so report it as **Probable** and name the assumption.
 ## Tags
 
 - A mutable tag (`latest`, a branch name, `main`, a bare major version)
-  pushed as the thing that gets deployed. A pull of that tag gives a different
+  pushed as the thing that gets deployed.
+  A pull of that tag gives a different
   image tomorrow, and an earlier one cannot be recovered. → **Major** when a
   deploy reads it.
 - A release tag that a re-run can push again to a new image (a version string
-  with no build number or digest). Artifactory allows the overwrite unless
+  with no build number or digest).
+  Artifactory allows the overwrite unless
   the repository's permissions or an immutable-tag setting forbid it, so
   report it as **Probable**.
 - A tag built from a value that can be empty or can differ between steps
@@ -38,25 +42,32 @@ documentation, so report it as **Probable** and name the assumption.
 
 - The image path (host, repository key, image name) changed or built from a
   variable: check it against the repository the permissions and the deploy
-  files use. A push to a path that does not exist, or to a virtual
+  files use.
+  A push to a path that does not exist, or to a virtual
   repository with no default deployment target, fails or lands somewhere
   nobody pulls from. → **Major**.
 - The Artifactory access method (repository path, subdomain or port) changed
-  in one place only. Every `docker pull`, Kubernetes `image:` and Helm value
-  that names the old host breaks. List them as *What can break* rows.
+  in one place only.
+  Every `docker pull`, Kubernetes `image:` and Helm value
+  that names the old host breaks.
+  List them as *What can break* rows.
 - A registry host baked into a Dockerfile `FROM` or a manifest while the push
   target moved.
 
 ## Login and secrets
 
-- `docker login -p <password>` or `--password "$TOKEN"`. The value shows in
-  `ps` and may reach the build log. Use `--password-stdin` with the secret
+- `docker login -p <password>` or `--password "$TOKEN"`.
+  The value shows in
+  `ps` and may reach the build log.
+  Use `--password-stdin` with the secret
   read from an environment variable, and never `echo $TOKEN | …` with `set
   -x` on. → **Blocker** when the value is in the diff.
 - A login that writes `~/.docker/config.json` on a shared agent and is never
   followed by `docker logout`, or a `--config` directory that is not removed.
-- A build secret passed as `--build-arg` or `ENV`. It stays in the layer
-  history of an image that is then pushed. Use `--secret` and
+- A build secret passed as `--build-arg` or `ENV`.
+  It stays in the layer
+  history of an image that is then pushed.
+  Use `--secret` and
   `RUN --mount=type=secret`. → **Blocker**.
 - A credential used for the push that has widened scope (delete, admin).
 
@@ -76,7 +87,8 @@ documentation, so report it as **Probable** and name the assumption.
 ## Deploy reference
 
 - A deploy that names the image by tag where the release process could hand it
-  the digest. Take the digest from the push (`--digest-file`, `--metadata-file`
+  the digest.
+  Take the digest from the push (`--digest-file`, `--metadata-file`
   or `docker inspect` of the pushed image), and deploy `image@sha256:…`, so
   what was tested is what runs.
 - A digest read before the push, from a local image id, which is not the
@@ -86,7 +98,8 @@ documentation, so report it as **Probable** and name the assumption.
 ## Re-runs
 
 - A re-run of the job: does it push the same tag again, and what does the
-  repository do with it? Check that a re-run neither overwrites a release tag
+  repository do with it?
+  Check that a re-run neither overwrites a release tag
   nor fails because it exists, when the intent was to continue.
 - A job split across two plans or stages where the second assumes the image
   is on the same agent, which a re-run on another agent does not guarantee.

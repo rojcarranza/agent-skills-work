@@ -127,14 +127,14 @@ These hold for the whole run:
   large repository (hundreds of source files) has none. Quick mode uses no
   graph and prints no `Graph:` line.
 
-Always load `references/review-method.md`, `references/cross-cutting.md` (CI
-gate integrity, Injection) and `references/walkthrough.md`, and the lenses the
-method's *Lens selection* picks: `lang-*.md`, `platform-bamboo.md`,
-`platform-maven-release.md`, `platform-docker-publish.md` and the other
-`platform-*.md`. Full mode also reads `references/repo-map.md` (advisory,
-never evidence; quick mode never reads it). Load `references/improvement-pass.md`
-when `improve` is on (the default), `references/mermaid.md` in full mode and
-`references/pr-comments.md` for a PR target in full mode.
+Always load `references/review-method.md`, `references/cross-cutting.md` and
+`references/walkthrough.md`, then the lenses its *Lens selection* picks:
+`lang-*.md`, `platform-bamboo.md`, `platform-maven-release.md`,
+`platform-docker-publish.md` and the other `platform-*.md`.
+Full mode also reads `references/repo-map.md` (advisory; quick mode never does).
+Load `references/improvement-pass.md` when `improve` is on (the default),
+`references/mermaid.md` in full mode and `references/pr-comments.md` for a PR
+target in full mode.
 
 The skill needs a terminal to run `git`. Without one, say so and ask the user
 to paste `git diff <base>...HEAD`, `git status --porcelain
