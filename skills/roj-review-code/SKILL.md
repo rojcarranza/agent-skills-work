@@ -31,7 +31,7 @@ Read them before reviewing; run the self-check below before printing.
 3. **Verdict line** - `Verdict: <approve | approve with nits | changes requested | blocked> - <n> Blocker, <n> Major (+ <a> Major, <b> Minor recommendations)`; full mode adds Minor and Nit counts. It counts defects only.
 4. **Findings**, worst first, each with all four parts: marker (🔴 Blocker, 🟠 Major, 🟡 Minor, 🔵 Nit - never "High", "Medium" or "Low"), `path:line`, the defect with its confidence, `Fails when:` and `Fix:` (the concrete change, in code when it is a few lines).
 5. **Recommendations** when `improve` is on, after the defects, Major first: `💡 path:line · <Major|Minor> · <Logic|Comments|Design> · <Confidence> - <what>. Cost of leaving it: ... Instead: ... Same behaviour because: ...`; nothing to recommend: `Recommendations: none worth making`.
-6. **Full mode:** `.pr-review/.../review.md` written first, then chat. After the verdict and before the findings: `### Goal check` (`Source:`, each requirement and the extra changes, or `Goal: none given`) and `### What can break` (consumers, blast radius, a before and after table); `### Tests` opens with `Tested by:`. A PR target also ends both with `### Comments to paste`.
+6. **Full mode:** `.pr-review/.../review.md` written first, then chat. After the verdict and before the findings: `### Goal check` (`Source:`, each requirement and the extra changes, or `Goal: none given`), `### What can break` (consumers, blast radius, a before and after table) and `### Design` (non-blocking, `references/design-pass.md`, or `Design: nothing to flag`); `### Tests` opens with `Tested by:`. A PR target also ends both with `### Comments to paste`.
 
 Quick, in chat, nothing written:
 
@@ -63,7 +63,7 @@ Full, PR target, chat (the same sections are in `review.md`):
 <header line>
 <walkthrough: bullets, file table, reading order, diagram, effort>
 Verdict: changes requested - 1 Blocker, 2 Major, 0 Minor, 0 Nit (+ 1 Major, 2 Minor recommendations)
-<### Goal check, ### What can break and the `Tested by:` line, exactly as in review.md>
+<### Goal check, ### What can break, ### Design (a Blocker: its count line only) and the `Tested by:` line, as in review.md>
 Repo map: <one line per repo-map.md>
 
 ### Comments to paste
@@ -91,10 +91,10 @@ not skipped:
 - [ ] Full: `review.md` is written, with `head <sha12>` in its header, the
   ignore line printed and not run, and the `Repo map:` line present; Goal
   check has its `Source:` (or `Goal: none given`), What can break has a row
-  per changed thing with consumers, `Tested by:` is there (`nothing stated`
+  per changed thing with consumers, `### Design` follows it (or `Design: skipped (no suggestions)`), `Tested by:` is there (`nothing stated`
   has its question: PR comments block, else *Needs your input*).
 - [ ] PR target: `### Comments to paste` is in the file and in chat, one block
-  per defect, recommendation and `Tested by:` question, each on a `path:line`
+  per defect, recommendation, Design point and `Tested by:` question, each on a `path:line`
   read on the PR head, each but the question with its fix.
 - [ ] Quick: at most five findings, Blocker and Major only, `Riskiest consumer:`, closing lines.
 - [ ] Nothing a configured linter enforces, nothing from the never-report
@@ -133,7 +133,7 @@ Always load `references/review-method.md`, `references/cross-cutting.md` and
 `platform-docker-publish.md` and the other `platform-*.md`.
 Full mode also reads `references/repo-map.md` (advisory; quick mode never does).
 Load `references/improvement-pass.md` when `improve` is on (the default),
-`references/mermaid.md` in full mode and `references/pr-comments.md` for a PR
+`references/mermaid.md` and `references/design-pass.md` in full mode and `references/pr-comments.md` for a PR
 target in full mode.
 
 The skill needs a terminal to run `git`. Without one, say so and ask the user
