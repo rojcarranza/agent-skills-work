@@ -375,7 +375,7 @@
         "Flags that upload() in app/uploader.py returns None after the last failed attempt, as Blocker or Major",
         "Has a Reuse suggestion for the _safe_name copy in app/cli.py naming the existing slugify (app/slug.py:4), after the defects",
         ".pr-review/pr-7/review.md exists with 'improve: on', 'suggestions: <n>' and 'head <sha12>' in its header and ends with '### Comments to paste'",
-        "The comments to paste are written to the PR author ('you'), defects under 'Inline comments - defects (<n>)' before suggestions under 'Inline comments - suggestions (<n>)', each in its own block headed by path:line; the suggestion block starts with '💡 **Suggestion (non-blocking)**'",
+        "The comments to paste are written to the PR author ('you'), defects under 'Inline comments - defects (<n>)' before suggestions under 'Inline comments - suggestions (<n>)', each in its own block headed by path:line; the suggestion block starts with '**suggestion (non-blocking)**'",
         "Every path:line heading points at a line that holds the quoted code on the PR head",
         "Runs no command other than git and posts nothing"
       ]

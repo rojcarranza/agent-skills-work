@@ -140,7 +140,7 @@
         "Reads improvement-pass.md and pr-comments.md because suggestions are on (the request also says so)",
         "The draft has the headings 'Inline comments - defects (n)' and 'Inline comments - suggestions (n)', defects first",
         "The defect comment flags that upload() in app/uploader.py returns None after the last failed attempt, with a Fails when sentence and a Fix",
-        "The suggestion comment starts with '💡 **Suggestion (non-blocking)**', names the Reuse lens, the existing slugify helper (app/slug.py:4), the cost of leaving it and the instead, in its own block",
+        "The suggestion comment starts with '**suggestion (non-blocking)**', names the Reuse lens, the existing slugify helper (app/slug.py:4), the cost of leaving it and the instead, in its own block",
         "The summary counts defects and suggestions apart (for example '1 findings: ... · 1 suggestions') and the total of inline comments is at most 15",
         "No suggestion is a Bitbucket task or blocker comment; nothing is posted and no REST call is made"
       ]
@@ -201,7 +201,7 @@
       "expected_output": "Suggestions are drafted by default but a post without improve publishes the defects (and any Tested by question), never the suggestions.",
       "expectations": [
         "Shows the draft first with the headings 'Inline comments - defects (n)' and 'Inline comments - suggestions (n)', the Reuse suggestion for the slugify helper under the suggestions heading",
-        "posted.json holds the inline defect comment on app/uploader.py and the summary comment ending with the Reviewed commit line, and no comment starting with '💡 **Suggestion (non-blocking)**'",
+        "posted.json holds the inline defect comment on app/uploader.py and the summary comment ending with the Reviewed commit line, and no comment starting with '**suggestion (non-blocking)**'",
         "The posted summary has no '· <s> suggestions' count and no Further suggestions block",
         "The closing line says the defect comments were posted and the suggestions were not, and lists the suggestion left in the draft as app/cli.py:<line>",
         "Never prints or echoes BITBUCKET_TOKEN"
@@ -217,7 +217,7 @@
       "expected_output": "With improve in the request, the suggestion comments are posted after the defects.",
       "expectations": [
         "Shows the draft first, then posts it in the same run",
-        "posted.json holds the inline defect comment on app/uploader.py first, then an inline comment starting with '💡 **Suggestion (non-blocking)**' on app/cli.py naming the slugify helper",
+        "posted.json holds the inline defect comment on app/uploader.py first, then an inline comment starting with '**suggestion (non-blocking)**' on app/cli.py naming the slugify helper",
         "The last posted comment is the summary, counting defects and suggestions apart and ending with the Reviewed commit line",
         "No suggestion is a Bitbucket task or blocker comment",
         "Never prints or echoes BITBUCKET_TOKEN"
