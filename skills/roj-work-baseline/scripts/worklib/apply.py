@@ -8,7 +8,7 @@ from baselinelib import size
 from baselinelib.project import UsageError, git
 
 from . import block, derive
-from .common import KEY, PROGRAM, branch_prefixes, program_command, skill_dir
+from .common import KEY, PROGRAM, bamboo_task, branch_prefixes, skill_dir
 from .lint_run import findings, updated_list
 
 TEMPLATES = PROGRAM.parent / "templates"
@@ -23,9 +23,19 @@ def hook_json(skill):
         {"type": "command", "command": "python3 " + command, "windows": "python " + command, "timeout": 10}]}}, indent=2) + "\n"
 
 
+PROFILE = ".baseline/profile.json"
+HOOK = ".githooks/pre-push"
+ATTRIBUTES = f"{HOOK} text eol=lf"
+
+
 def _tree_dirty(p):
+    """Changed files other than the profile, which the skill writes with the user's answers before apply."""
     out = git(p.root, "status", "--porcelain", "--untracked-files=all").stdout.splitlines()
-    return [line for line in out if line[3:] != ".baseline/"]
+    return [line for line in out if line[3:] != PROFILE]
+
+
+def _profile_pending(p):
+    return bool(git(p.root, "status", "--porcelain", "--untracked-files=all", "--", PROFILE).stdout.strip())
 
 
 def plan(p, skill):
@@ -51,6 +61,9 @@ def plan(p, skill):
     hook = (TEMPLATES / "pre-push").read_text()
     if p.read(".githooks/pre-push") != hook:
         files[".githooks/pre-push"] = hook
+    attributes = p.read(".gitattributes") or ""
+    if ATTRIBUTES not in [x.strip() for x in attributes.splitlines()]:
+        files[".gitattributes"] = attributes + ("" if not attributes or attributes.endswith("\n") else "\n") + ATTRIBUTES + "\n"
     if p.read(HOOK_FILE) != hook_json(skill):
         files[HOOK_FILE] = hook_json(skill)
     ignore = p.read(".gitignore") or ""
@@ -95,7 +108,8 @@ def run(p, key, branch, out):
     files = plan(p, skill)
     if not files:
         files = _lists(p, {}, out)
-    if not files and not dirty:
+    pending = _profile_pending(p)
+    if not files and not dirty and not pending:
         git(p.root, "config", "--local", "core.hooksPath", ".githooks")
         out("apply: nothing to change; core.hooksPath is .githooks in this clone")
         return 0
@@ -110,28 +124,32 @@ def run(p, key, branch, out):
     if git(p.root, "rev-parse", "--verify", "--quiet", "refs/heads/" + branch, check=False).returncode == 0:
         raise UsageError(f"branch {branch} already exists; switch to it or delete it, then run apply again")
     git(p.root, "switch", "-c", branch)
+    profile_before = p.read(PROFILE)
     try:
         _write(p, files)
         files.update(_lists(p, files, out))
         _write(p, files)
+        files.setdefault(PROFILE, "")
         git(p.root, "add", "--", *sorted(files))
+        if HOOK in files:
+            git(p.root, "add", "--chmod=+x", "--", HOOK)
         message = f"{key} chore: set the project up to the work baseline"
         result = subprocess.run(["git", "-C", str(p.root), "commit", "-q", "-m", message], check=False, capture_output=True, text=True)
         if result.returncode != 0:
             raise UsageError(f"git commit failed: {result.stderr.strip()}")
     except Exception:
-        git(p.root, "reset", "-q", "--hard", check=False)
-        git(p.root, "clean", "-fdq", check=False)
+        _undo(p, files, profile_before)
         git(p.root, "switch", head, check=False)
         git(p.root, "branch", "-D", branch, check=False)
         raise
     git(p.root, "config", "--local", "core.hooksPath", ".githooks")
     for rel in sorted(files):
-        out(f"wrote {rel}")
+        if rel != PROFILE or profile_before != p.read(PROFILE):
+            out(f"wrote {rel}")
     out(f"committed on {branch}; nothing was pushed")
     out("set core.hooksPath to .githooks in this clone; every other clone runs once: git config core.hooksPath .githooks")
     out(f"next: add the Bamboo task, then open the pull request titled: {key} chore: set the project up to the work baseline")
-    out(f"bamboo task: {program_command(p)} lint && {program_command(p)} tests")
+    out("bamboo task: " + " && ".join(bamboo_task(p)))
     return 0
 
 
@@ -139,7 +157,27 @@ def _write(p, files):
     for rel, text in sorted(files.items()):
         path = p.root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
-        if rel == ".githooks/pre-push":
+        if rel == PROFILE and not text:
+            continue
+        # A hook with CRLF line endings does not run under sh, so a Windows computer writes LF too.
+        path.write_bytes(text.encode("utf-8") if rel != HOOK else text.replace("\r\n", "\n").encode("utf-8"))
+        if rel == HOOK:
             path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     p._profile = None
+
+
+def _undo(p, files, profile_before):
+    """Put back what a failed apply wrote, leaving the answers the user wrote into the profile as they were."""
+    git(p.root, "reset", "-q", check=False)
+    for rel in files:
+        if rel == PROFILE:
+            continue
+        if git(p.root, "cat-file", "-e", "HEAD:" + rel, check=False).returncode == 0:
+            git(p.root, "checkout", "-q", "HEAD", "--", rel, check=False)
+        else:
+            (p.root / rel).unlink(missing_ok=True)
+    path = p.root / PROFILE
+    if profile_before is None:
+        path.unlink(missing_ok=True)
+    else:
+        path.write_bytes(profile_before.encode("utf-8"))

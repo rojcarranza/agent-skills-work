@@ -45,7 +45,7 @@ def picker_block(project, langs):
     """A picker block for the project's main test runner, or None when the files do not show one."""
     if project.exists("pom.xml"):
         return {"test_files": ["*Test.java", "*Tests.java", "*IT.java"], "shared": [],
-                "run": "mvn -B -q test -Dtest={classes}", "run_all": "mvn -B -q verify", "budget_seconds": 900}
+                "run": "mvn -B -q test -Dtest={classes} -Dsurefire.failIfNoSpecifiedTests=false", "run_all": "mvn -B -q verify", "budget_seconds": 900}
     if "python" in langs:
         text = (project.read("pyproject.toml") or "") + (project.read("requirements.txt") or "")
         runner = "python3 -m pytest {files}" if "pytest" in text else "python3 -m unittest {modules}"

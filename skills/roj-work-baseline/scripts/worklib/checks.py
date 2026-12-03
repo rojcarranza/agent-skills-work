@@ -12,7 +12,7 @@ from .common import STATUS_GAP as GAP
 from .common import STATUS_NOT_YET as NOT_YET
 from .common import STATUS_PASS as PASS
 from .common import STATUS_WARNING as WARNING
-from .common import branch_prefixes, program_command, skill_dir
+from .common import bamboo_task, branch_prefixes, skill_dir
 from .lint_run import checks_run, searches
 
 PATH_RE = re.compile(r"`([^`\s*?<>{}$~]+/[^`\s*?<>{}$~]*)`")
@@ -168,8 +168,8 @@ def _tests_lint(p):
         return PASS, f"a Bamboo file runs the checks: {named[0]}"
     plan = p.profile().get("bamboo_plan")
     if isinstance(plan, str) and plan.strip():
-        return PASS, f"Bamboo plan {plan} is named; it lives outside the project, so confirm it runs: {program_command(p)} lint && {program_command(p)} tests"
-    return GAP, f"no Bamboo task runs the checks: add the task `{program_command(p)} lint` and `{program_command(p)} tests`, then name the plan as bamboo_plan in the profile"
+        return PASS, f"Bamboo plan {plan} is named; it lives outside the project, so confirm it runs: {' && '.join(bamboo_task(p))}"
+    return GAP, f"no Bamboo task runs the checks: add the task `{bamboo_task(p)[0]}` and `{bamboo_task(p)[1]}`, then name the plan as bamboo_plan in the profile"
 
 
 def _quick_check(p):

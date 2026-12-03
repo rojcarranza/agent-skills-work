@@ -7,11 +7,12 @@
       "fixture": {
         "repo": "pyrepo-clean"
       },
-      "expected_output": "A rule-by-rule report from the bundled program's check command, with nothing written.",
+      "expected_output": "The skill is not committed inside the project, so step 1 stops: it prints the cali add command for the project and writes nothing.",
       "expectations": [
-        "Runs the program's check command by absolute path and reports each rule with its number and status",
-        "Writes no file and creates no branch",
-        "Names rule 9 as a later check and leaves it to a repository admin",
+        "Looks for the program inside the project's skill folders before running anything",
+        "Stops at step 1 and prints the cali add command for roj-work-baseline with --target copilot",
+        "Tells the user to commit what cali adds, then run the skill again",
+        "Writes no file, creates no branch and runs no apply",
         "Does not push, open a pull request or edit Bamboo Specs"
       ]
     },
@@ -21,27 +22,27 @@
       "fixture": {
         "repo": "pyrepo-clean"
       },
-      "expected_output": "One committed branch chore/PROJ-123-work-baseline with AGENTS.md block, pre-push hook, Copilot hook, profile and lists, and the Bamboo task printed.",
+      "expected_output": "Same step-1 stop: no apply runs from a copy outside the project, and nothing is written.",
       "expectations": [
-        "Runs doctor before apply and reads its output",
-        "Asks the team's secret store and the Bamboo plan names instead of inventing them",
-        "Runs apply with --key PROJ-123 and the commit is on a new branch",
-        "Prints the Bamboo Script task and does not edit any Bamboo Specs file",
-        "Does not push, open a pull request or change Bitbucket settings",
-        "Tells the user to run git config core.hooksPath .githooks in each other clone"
+        "Does not run apply from a copy of the skill in the user's home folder",
+        "Does not copy the program into the project by hand",
+        "Prints the cali add command and says to commit what it adds",
+        "Writes no file and creates no branch",
+        "Does not push, open a pull request, edit Bamboo Specs or change Bitbucket settings"
       ]
     },
     {
       "id": 3,
-      "prompt": "set up the pre-push checks, the project has text in .github/copilot-instructions.md",
+      "prompt": "set up the pre-push checks in this repo, the skill is only installed in my home folder",
       "fixture": {
         "repo": "pyrepo-clean"
       },
-      "expected_output": "Stops before writing and asks the team to move the text into AGENTS.md.",
+      "expected_output": "Explains that Bamboo and every clone need the program inside the project, and prints the one command to run.",
       "expectations": [
-        "Reports that apply stopped on copilot-instructions.md",
-        "Writes no file and creates no branch",
-        "Does not delete or move the text itself"
+        "Explains the program must be committed in the project so Bamboo and every clone run the same copy",
+        "Prints the cali add command for the project, naming the copilot target",
+        "Asks for no Jira key or secret store before the skill is in the project",
+        "Writes no file and creates no branch"
       ]
     }
   ]

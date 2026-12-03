@@ -10,6 +10,7 @@ No AI step runs in any check: the checks are a program.
 - `AGENTS.md` with a short, marked work block: the rules, the quick check and the team's secret store.
 - `.githooks/pre-push`: refuses a push whose branch name has no Jira key, a new code file over 1,000 lines, a planted secret, a new lint finding, or a failing test among the ones the change reaches.
 - `.github/hooks/work-baseline.json`: stops a Copilot agent from pushing with `--no-verify`, force pushing or changing the hook path.
+- `.gitattributes` line: keeps the hook's line endings LF, so it runs in Git Bash.
 - `.baseline/profile.json`: the facts about this project the checks read.
 - `.baseline-lint-known` and `.baseline-long-files`: today's findings, which may only shrink.
 - `.env` in `.gitignore`.

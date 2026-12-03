@@ -218,6 +218,12 @@ class TestHookInMavenProject(ScratchProject):
         self.assertEqual(self.push("feature/PROJ-9-long")[0], 0)
 
 
+    def test_the_derived_maven_command_tolerates_modules_without_the_picked_class(self):
+        self.applied()
+        run = json.loads((self.work / ".baseline" / "profile.json").read_text())["picker"]["run"]
+        self.assertIn("-Dsurefire.failIfNoSpecifiedTests=false", run)
+
+
 class TestBambooRunsTheSameChecks(ScratchProject):
     """Bamboo runs the printed command in a fresh clone that has no hook configured."""
 
@@ -255,7 +261,7 @@ class TestApply(ScratchProject):
         changed = git(self.work, "show", "--name-only", "--format=%s", "HEAD").stdout.split("\n")
         self.assertEqual(changed[0], "PROJ-2 chore: set the project up to the work baseline")
         self.assertEqual(sorted(f for f in changed[1:] if f), [
-            ".baseline-lint-known", ".baseline/profile.json", ".githooks/pre-push",
+            ".baseline-lint-known", ".baseline/profile.json", ".gitattributes", ".githooks/pre-push",
             ".github/hooks/work-baseline.json", ".gitignore", "AGENTS.md"])
         head = git(self.work, "rev-parse", "HEAD").stdout
         code, out = self.program("apply")
@@ -263,6 +269,53 @@ class TestApply(ScratchProject):
         self.assertIn("nothing to change", out)
         self.assertEqual(git(self.work, "rev-parse", "HEAD").stdout, head)
         self.assertEqual(git(self.work, "status", "--porcelain").stdout, "")
+
+    def test_apply_commits_the_profile_answers_the_skill_wrote_before_it(self):
+        """SKILL.md steps 4 and 5: the answers go into the profile, then apply runs on that uncommitted change."""
+        profile = json.loads((self.work / ".baseline" / "profile.json").read_text())
+        profile["secret_store"] = "the answered vault"
+        self.write(".baseline/profile.json", json.dumps(profile))
+        code, out = self.program("apply", "--key", "PROJ-2")
+        self.assertEqual(code, 0, out)
+        committed = json.loads(git(self.work, "show", "HEAD:.baseline/profile.json").stdout)
+        self.assertEqual(committed["secret_store"], "the answered vault")
+        self.assertEqual(git(self.work, "status", "--porcelain").stdout, "")
+
+    def test_a_failed_apply_keeps_the_profile_answers(self):
+        profile = json.loads((self.work / ".baseline" / "profile.json").read_text())
+        profile["secret_store"] = "the answered vault"
+        profile["lint_steps"] = {"broken": "python3 -c 'import sys; sys.exit(3)'"}
+        self.write(".baseline/profile.json", json.dumps(profile))
+        code, out = self.program("apply", "--key", "PROJ-2")
+        self.assertEqual(code, 2, out)
+        self.assertEqual(git(self.work, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip(), "develop")
+        self.assertEqual(json.loads((self.work / ".baseline" / "profile.json").read_text())["secret_store"],
+                         "the answered vault")
+
+    def test_the_committed_hook_is_executable_and_lf_even_when_the_computer_ignores_file_modes(self):
+        """A Windows computer commits no executable bit, so macOS and Linux clones would skip the hook."""
+        git(self.work, "config", "core.fileMode", "false")
+        git(self.work, "config", "core.autocrlf", "true")
+        self.assertEqual(self.program("apply", "--key", "PROJ-2")[0], 0)
+        self.assertTrue(git(self.work, "ls-tree", "HEAD", ".githooks/pre-push").stdout.startswith("100755"))
+        self.assertNotIn(b"\r", (self.work / ".githooks" / "pre-push").read_bytes())
+        self.assertIn(".githooks/pre-push text eol=lf", git(self.work, "show", "HEAD:.gitattributes").stdout)
+
+    def test_apply_keeps_the_text_of_an_existing_agents_file_and_adds_the_block(self):
+        self.write("AGENTS.md", "# Shop\n\nRun the app with make run.\n")
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-qm", "PROJ-1 agents file")
+        self.assertEqual(self.program("apply", "--key", "PROJ-2")[0], 0)
+        agents = (self.work / "AGENTS.md").read_text()
+        self.assertIn("Run the app with make run.", agents)
+        self.assertIn("<!-- work-baseline:start", agents)
+
+    def test_apply_check_and_bamboo_print_the_same_task(self):
+        out = self.program("apply", "--key", "PROJ-2")[1]
+        task = next(l for l in out.splitlines() if l.startswith("bamboo task: "))[len("bamboo task: "):]
+        printed = [l.strip() for l in self.program("bamboo")[1].splitlines() if "work_baseline.py" in l]
+        self.assertEqual(task, " && ".join(printed))
+        self.assertIn("tests --base=origin/develop", task)
 
     def test_apply_without_a_jira_key_writes_nothing(self):
         code, out = self.program("apply")
@@ -323,7 +376,8 @@ class TestCopilotGuard(unittest.TestCase):
                         "git push --force-with-lease", "git push origin +feature/PROJ-1-x", "git push --mirror",
                         "git -c core.hooksPath=/dev/null push", "git config core.hooksPath /tmp/none",
                         "git config --unset core.hooksPath", "GIT_CONFIG_KEY_0=core.hooksPath git push",
-                        'bash -c "git push --no-verify"', "git status && git push -f", "git.exe push --no-verify"):
+                        'bash -c "git push --no-verify"', "git status && git push -f", "git.exe push --no-verify", "/usr/bin/git push --no-verify",
+                        "git config --get core.hooksPath; git config core.hooksPath /tmp/x"):
             with self.subTest(command=command):
                 code, out = self.run_guard(command)
                 self.assertEqual(code, 2)

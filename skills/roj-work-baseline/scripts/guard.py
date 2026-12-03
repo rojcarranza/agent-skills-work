@@ -10,7 +10,7 @@ import json
 import re
 import sys
 
-GIT = re.compile(r"(?<![\w./-])git(?:\.exe)?(?![\w.-])")
+GIT = re.compile(r"(?<![\w.-])git(?:\.exe)?(?![\w.-])")
 SEPARATORS = re.compile(r"[;&|\n)`]")
 # Options git takes before the subcommand, with the number of words they consume.
 GLOBAL_WITH_VALUE = {"-c", "-C", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
@@ -49,6 +49,8 @@ def check_span(span):
             index += 1
     if any(value.lower().startswith("core.hookspath") for value in config):
         return "changing core.hooksPath would turn off the pre-push hook"
+    if index < len(args) and args[index] == "config":
+        return _config_reason(args[index + 1:])
     if index >= len(args) or args[index] != "push":
         return None
     for arg in args[index + 1:]:
@@ -64,11 +66,24 @@ def check_span(span):
     return None
 
 
+def _config_reason(args):
+    """git config that touches core.hooksPath: reading it and turning on .githooks are allowed."""
+    if not any("core.hookspath" in a.lower() for a in args):
+        return None
+    if any(a in ("--get", "--get-all", "--list", "-l") for a in args):
+        return None
+    if [a for a in args if not a.startswith("--")] == ["core.hooksPath", ".githooks"]:
+        return None
+    return "changing core.hooksPath would turn off the pre-push hook"
+
+
 def refusal(text, depth=0):
     # Turning the hook on, with the folder the project commits, is the one change allowed.
     if re.fullmatch(r"\s*git config core\.hooksPath \.githooks/?\s*", text, re.IGNORECASE):
         return None
-    if "core.hookspath" in text.lower() and not re.search(r"--get\b|--list\b", text):
+    # Outside a git config command, as in an environment setting or a script line, any mention is refused.
+    outside = re.sub(r"(?<![\w.-])git(?:\.exe)?\s+config\b[^;&|\n)`]*", " ", text)
+    if "core.hookspath" in outside.lower():
         return "changing core.hooksPath would turn off the pre-push hook"
     for match in GIT.finditer(text):
         span = SEPARATORS.split(text[match.end():], 1)[0]
