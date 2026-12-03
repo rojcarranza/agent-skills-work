@@ -383,7 +383,7 @@ class TestCopilotGuard(unittest.TestCase):
                         "git config --unset core.hooksPath", "GIT_CONFIG_KEY_0=core.hooksPath git push",
                         'bash -c "git push --no-verify"', "git status && git push -f", "git.exe push --no-verify", "/usr/bin/git push --no-verify",
                         "git config --get core.hooksPath; git config core.hooksPath /tmp/x",
-                        "git config core.hooksPath /tmp/x # --get"):
+                        "git config core.hooksPath /tmp/x # --get", "git config core.hooksPath /tmp/x --get"):
             with self.subTest(command=command):
                 code, out = self.run_guard(command)
                 self.assertEqual(code, 2)
