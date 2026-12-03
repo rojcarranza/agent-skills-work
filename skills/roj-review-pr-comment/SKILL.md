@@ -184,7 +184,8 @@ as below.
 
 Otherwise follow the loaded method, including its `Tested by:` line (the
 tests, checks or pasted evidence the author gives, or `nothing stated`, also
-when the PR description could not be read, unless the diff itself names a test): severity (🔴 Blocker, 🟠 Major, 🟡 Minor,
+when the PR description could not be read, but tests and checks in the diff
+still count): severity (🔴 Blocker, 🟠 Major, 🟡 Minor,
 🔵 Nit), confidence (Confirmed, Probable; Speculative never becomes a
 finding), and its gates and never-report list. With `improve` on, run the
 improvement pass after the defects are final, with the full-mode caps.

@@ -72,9 +72,9 @@ never guessed from `origin/HEAD`.
    its own block. Findings without a commentable line, and any past 15, go in
    the summary, with a reused review's unmet Goal check requirements.
    The
-   summary always has a `Tested by:` line; when the PR states no testing, or
-   its description could not be read, a question asks the author how the
-   change was verified.
+   summary always has a `Tested by:` line; when the PR states no testing and the
+   diff names no test or check, a question asks the author how the change was
+   verified.
 6. On an explicit request, or a yes: posts the inline defect comments and
    the question for the author (and the suggestion comments only when you
    said `improve`) and then one

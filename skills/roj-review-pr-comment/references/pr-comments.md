@@ -62,7 +62,8 @@ Instead: <existing helper path:line, or a plain fenced block of at most 6 lines>
 ```
 
 A question for the author, only when the review's `Tested by:` line says
-`nothing stated` (also when the PR text could not be read): one comment, anchored to the riskiest changed line of the
+`nothing stated` (PR text this run did not read counts as not stated, but tests
+and checks in the diff still count): one comment, anchored to the riskiest changed line of the
 *What can break* table, never blocking and never counted as a finding:
 
 ```text
