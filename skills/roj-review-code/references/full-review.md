@@ -130,7 +130,7 @@ registry or server, or the whole integration suite.
    symbols, configuration-to-code coupling, data crossing boundaries,
    idempotency and partial failure, rolling-deploy compatibility.
 3. **Design pass** - with `improve` on (else print `Design: skipped (no
-   suggestions)`), read `design-pass.md` and fill `### Design` for the
+   suggestions)`), read `design-pass.md` and note Design candidates for the
    code the diff adds or edits: fit, place and direction, the named smells,
    one SOLID question per principle, size and refactor, and Bamboo Specs
    reuse. Non-blocking: its points count as recommendations, never in the
@@ -144,7 +144,8 @@ registry or server, or the whole integration suite.
    file and drop the ones the surrounding code already handles.
 
 6. **Recommendations pass** - only with `improve` on, and only after the
-   defects are final: read `improvement-pass.md` and add the Major and Minor
+   defects are final: fill `### Design` from the candidates that survived the
+   verification pass, read `improvement-pass.md` and add the Major and Minor
    recommendations it admits. They never change a finding, a severity or the
    verdict.
 7. **Comments pass** - a PR target only, after the defects, recommendations and

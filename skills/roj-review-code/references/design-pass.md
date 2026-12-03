@@ -1,7 +1,7 @@
 # Design pass
 
-Loaded in full mode only, after the walkthrough and before the defects are
-final. It asks whether the change is built the right way, not whether it
+Loaded in full mode only. Candidates are noted during the per-file pass and
+printed after the verification pass, like any recommendation. It asks whether the change is built the right way, not whether it
 works. Everything here is **non-blocking**: a design point never changes the
 verdict and never prints as a defect, unless it comes with a failure scenario
 (concrete inputs or state, a concrete wrong outcome). With one, it is a defect
@@ -120,8 +120,7 @@ Specs are Java, so the code's own tools apply:
 
 - A new `Job`, `Stage` or `ScriptTask` that copies an existing one and
   changes a key, a name or one argument is a `possible duplicated code` point
-  with the existing builder method's `path:line` (`buildJob()` above, for
-  example). Move: call or extend that method with the one varying parameter.
+  with the existing builder method's `path:line` (such as `deployJob()`). Move: call or extend that method with the one varying parameter.
 - Two or more jobs that repeat the same requirement, artifact definition or
   task list: one private method returning the shared part.
 - A plan, key or variable name typed as a string in several places: one

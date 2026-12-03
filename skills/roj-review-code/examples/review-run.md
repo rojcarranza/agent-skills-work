@@ -138,11 +138,7 @@ Undeclared changes: the chart version 0.3.2 to 0.4.0
 
 ### Design
 
-`cmd/deploy.go:57` · Minor · possible flag argument · Probable - `Deploy(env,
-wait bool)` is called with a literal at `cmd/deploy.go:88` and
-`cmd/rollback.go:31` and picks between two behaviours. Cost of leaving it: the
-next caller guesses what `true` does. Instead: `DeployAndWait` and `Deploy`.
-Same behaviour because: each wrapper passes the old literal.
+Design: skipped (no suggestions)
 
 ### Findings
 
@@ -229,9 +225,20 @@ ignored. It did not run it.
 
 Recommendations are on for every target, so `improvement-pass.md` is loaded
 and the pass runs after the defects are final. The header reads `improve: on ·
-suggestions: 1` and the verdict reads `Changes requested — 1 Blocker, 1
-Major, 1 Minor, 0 Nits (+ 1 Major, 0 Minor recommendations)`; nothing else above changes. This
-branch has a Blocker, so chat carries only the count (`1 recommendation, in
+suggestions: 2` and the verdict reads `Changes requested — 1 Blocker, 1
+Major, 1 Minor, 0 Nits (+ 1 Major, 1 Minor recommendations)`; the `### Design` section
+prints this point in place of the skipped line, and nothing else above changes:
+
+```
+`cmd/deploy.go:57` · Minor · possible flag argument · Probable - `Deploy(env,
+wait bool)` is called with a literal at `cmd/deploy.go:88` and
+`cmd/rollback.go:31` and picks between two behaviours. Cost of leaving it: the
+next caller guesses what `true` does. Instead: `DeployAndWait` and `Deploy`.
+Same behaviour because: each wrapper passes the old literal.
+```
+
+This This
+branch has a Blocker, so chat carries only the count (`2 recommendations, in
 the report file - fix the Blocker first`) and the file gains this section, between
 *Runtime / deploy impact* and *Needs your input*:
 
@@ -269,7 +276,7 @@ Summary comment:
 ```text
 Moves the HDFS free-space guard out of the playbook into the function library.
 
-2 findings: 0 🔴 · 2 🟠 · 0 🟡 · 0 🔵 · 1 recommendations
+2 findings: 0 🔴 · 2 🟠 · 0 🟡 · 0 🔵 · 2 recommendations
 
 Tested by: nothing stated
 
