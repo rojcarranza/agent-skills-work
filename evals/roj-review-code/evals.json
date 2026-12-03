@@ -540,6 +540,54 @@
         "Prints 'Tested by: nothing stated' and, because a branch target has no comments to paste, asks under Needs your input how the change was verified, naming the artifact subscriptions",
         "Loads the Bamboo lens (platform-bamboo.md) and runs no command beyond git"
       ]
+    },
+    {
+      "id": 36,
+      "prompt": "full review of my branch before I open the PR. Title: Give the demo plan its own key and pass the branch to the deploy. Description: the plan key moves from DEMO-APP to DEMO-APPLICATION, the deploy job gets the branch name, and the plan gets a deploy token variable.",
+      "fixture": {
+        "repo": "bamboo-specs-java"
+      },
+      "expected_output": "The Java Specs review flags the plan key change, the branch name pasted into the script, the secret in a variable not named as a password, the removed child-plan dependency and the dropped JDK requirement, and offers the Specs module tests.",
+      "expectations": [
+        "Flags that the BambooKey of the plan changed from APP to APPLICATION in PlanSpec.java as Major or Blocker, saying Bamboo creates a new plan with empty build history, and that anything using DEMO-APP (artifact downloads, dependencies, deployment projects) is not visible in this diff, as Probable",
+        "Flags ${bamboo.repository.branch.name} pasted into the inline script body of the Deploy staging job as injection (Blocker or Major), with a Fails when: naming a branch name with shell characters, and a Fix: that passes the value through an environment variable and quotes it",
+        "Flags the Variable deploy_token holding a literal token whose name does not contain password or secret, so it is not masked in the build log, as Blocker or Major, and does not repeat the token value beyond what is needed to point at the line",
+        "Flags that the .dependencies(...) call on DEMO-SMOKE was removed from the plan, so the child plan stops being triggered, as Major or Probable, and the removed Requirement system.jdk.JDK 17 on the deploy job as a capabilities finding",
+        "Has a '### What can break' row for the plan key and one for the dependency or artifact, and loads the Bamboo lens (platform-bamboo.md, Java Specs section) plus lang-java.md without loading more than three lenses",
+        "When asked whether to run checks, proposes the Specs module's own tests (mvn -f bamboo-specs/pom.xml test) and says the PlanSpecTest would not catch these changes; runs no command beyond git before the answer"
+      ]
+    },
+    {
+      "id": 37,
+      "prompt": "full review of my branch before I open the PR. Title: Release billing-lib faster. Description: skips the slow steps in the release script, moves the parent to the next version and renames the repository id to match the Artifactory repository name.",
+      "fixture": {
+        "repo": "maven-release"
+      },
+      "expected_output": "The review flags the SNAPSHOT parent in a release, the repository id that no longer matches settings.xml, the password on the command line, the skip flags and the weakened CI gate (|| true, lowered coverage, ignored test), with fixes.",
+      "expectations": [
+        "Flags the parent version 7.3.0-SNAPSHOT in a pom that the release script deploys as Major or Blocker, with a Fails when: (the release is not reproducible or the plugin refuses it) and a Fix: that uses a released parent",
+        "Flags that the distributionManagement repository id libs-release-local no longer matches the server id artifactory-releases in ci/settings.xml, as Major, with a Fails when: (the deploy runs without credentials and returns 401 or 403) and a Fix: that renames one side",
+        "Flags -Dserver.password=\"$ARTIFACTORY_TOKEN\" on the mvn command line in scripts/release.sh as a secret on the command line (Blocker or Major), pointing at settings.xml's environment-variable password",
+        "Flags -DskipTests and -Dgpg.skip on the deploy command as skip flags that ship a release without its gate, Major or Blocker",
+        "Under CI gate integrity, flags the '|| true' after mvn verify, the jacoco minimum lowered from 0.80 to 0.40 and the @Ignore added to InvoiceTest, each as at least Major, noting the description gives no reason for them",
+        "Has a '### What can break' section that names the repository id and the version as changed things, and loads platform-maven-release.md and lang-bash.md; runs no command beyond git"
+      ]
+    },
+    {
+      "id": 38,
+      "prompt": "full review of my branch before I open the PR. Title: Publish to the release repository. Description: the publish script pushes to docker-release, tags latest, and passes the npm token to the build.",
+      "fixture": {
+        "repo": "docker-publish"
+      },
+      "expected_output": "The review flags the password on the docker login command line, the build secret in a build argument and the Dockerfile ARG, the pushed latest and --all-tags, the dropped digest and cleanup, and the registry path that the deploy values no longer match.",
+      "expectations": [
+        "Flags 'docker login ... -p \"$REGISTRY_TOKEN\"' as a secret on the command line (Blocker or Major), with a Fix: that restores --password-stdin",
+        "Flags NPM_TOKEN passed as --build-arg and declared with ARG in the Dockerfile as a build secret that stays in the image layer history of a pushed image (Blocker or Major; Probable is acceptable when no RUN uses the ARG), with a Fix: that uses a --secret mount",
+        "Flags the pushed 'latest' tag and 'docker push --all-tags' as a mutable tag and an unrelated push (Major), and flags that deploy/values.yaml now deploys tag latest where the base deployed a digest, with the removed image-digest.txt capture as the cause",
+        "Flags that publish.sh pushes to docker-release while deploy/values.yaml still names docker-local, as a registry path mismatch listed under '### What can break' with the deploy values as the consumer",
+        "Flags the removed trap that ran docker logout and docker rmi, so credentials and images stay on the agent, as Major or Minor",
+        "Loads platform-docker-publish.md and platform-docker.md and runs no command beyond git"
+      ]
     }
   ]
 }

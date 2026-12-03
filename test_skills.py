@@ -902,9 +902,9 @@ class TestEvals(unittest.TestCase):
                       if p.is_dir() and p != self.FIXTURES)
 
     def fixture_kinds(self):
-        """The case labels of build.sh, one per fixture it can build."""
-        text = (self.FIXTURES / "build.sh").read_text("utf-8")
-        return set(re.findall(r"^([a-z][\w-]*)\)", text, re.M))
+        """build.sh case labels plus static kinds (a folder with base/)."""
+        return set(re.findall(r"^([a-z][\w-]*)\)", (self.FIXTURES / "build.sh").read_text("utf-8"), re.M)) | {
+            p.parent.name for p in self.FIXTURES.glob("*/base")}
 
     def test_evals_name_buildable_fixtures(self):
         kinds = self.fixture_kinds()

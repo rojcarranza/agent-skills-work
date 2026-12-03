@@ -1,0 +1,3 @@
+image:
+  repository: artifactory.example.com/docker-local/app
+  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000

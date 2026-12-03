@@ -3,6 +3,18 @@
 Loaded when the diff touches `*.java`, `pom.xml`, `.mvn/**`, or `mvnw*`.
 Gradle is not used in these projects.
 
+## Contents
+
+- Correctness
+- Resources and errors
+- Concurrency
+- Spring and DI (when present)
+- Maven (`pom.xml`)
+- Process execution and Bamboo Specs
+- Logging
+- Tests
+- Not a finding here
+
 ## Correctness
 
 - `equals` changed without `hashCode` (or the reverse); either used on a
@@ -69,6 +81,20 @@ Gradle is not used in these projects.
   reverse.
 - Surefire or Failsafe configuration that skips tests, excludes a pattern, or
   sets `testFailureIgnore`.
+
+## Process execution and Bamboo Specs
+
+- `Runtime.exec(String)` or `new ProcessBuilder("sh", "-c", …)` with a value
+  from a branch name, a PR field or a plan variable.
+  Use an argument list and
+  no shell.
+  See *Injection* in `cross-cutting.md`.
+- A Bamboo Specs class (`*Spec.java`, `PlanSpec`): review it with
+  `platform-bamboo.md` *Java Specs*.
+  A key, artifact or permission change
+  there is a pipeline change before it is a Java change.
+- Release and deploy configuration in the pom (`distributionManagement`,
+  `maven-release-plugin`, skip flags): `platform-maven-release.md`.
 
 ## Logging
 

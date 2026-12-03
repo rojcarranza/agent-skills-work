@@ -4,6 +4,18 @@ Loaded when the diff touches `*.py`, `pyproject.toml`, `requirements*.txt`,
 `setup.py`, or `tox.ini`. These are automation and scripting projects, so
 weight failure paths and subprocess handling over API design.
 
+## Contents
+
+- Correctness
+- Subprocess and shell interaction
+- Files, paths, IO
+- Errors and control flow
+- Typing and interfaces
+- Dependencies and packaging
+- Tests
+- Injection and gate integrity
+- Not a finding here
+
 ## Correctness
 
 - Mutable default argument (`def f(x=[])`, `={}`).
@@ -81,6 +93,20 @@ This is the highest-value area for these repositories.
 - Tests that hit the network or the filesystem outside `tmp_path`.
 - A test asserting only that no exception was raised.
 - `pytest.mark.skip` added in this diff with no reason.
+
+## Injection and gate integrity
+
+- `subprocess` with a list, but a user-controlled value that can start with
+  `-` and be read as an option (no `--`); a value built from a branch name
+  or PR field.
+  See *Injection* in `cross-cutting.md`.
+- `yaml.load` without `SafeLoader`, `pickle.loads` or `eval` on data from a
+  PR, a file in the checkout or a response.
+- A path from a branch name or a file name joined with no check that the
+  result stays inside the intended directory.
+- A wrapper script that catches the test runner's failure, or ignores its exit
+  code 5 (nothing collected), and exits 0. See *CI gate integrity* in
+  `cross-cutting.md`.
 
 ## Not a finding here
 

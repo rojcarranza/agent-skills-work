@@ -235,9 +235,10 @@ checklists, not code.
 - `review-method.md` - severity, confidence, intent findings, suppression
   rules, output skeleton, calibration examples.
 - `cross-cutting.md` - secrets, idempotency, error handling, timeouts,
-  destructive operations.
+  destructive operations, CI gate integrity, injection.
 - `lang-java.md`, `lang-python.md`, `lang-bash.md`, `lang-go.md`.
-- `platform-bamboo.md`, `platform-k8s.md`, `platform-helm.md`,
+- `platform-bamboo.md` (with a Java Specs section), `platform-maven-release.md`,
+  `platform-docker-publish.md`, `platform-k8s.md`, `platform-helm.md`,
   `platform-docker.md`.
 - `full-review.md` - the full-mode procedure, checks and report rules.
 - `walkthrough.md` - the walkthrough shape, quick and full, and review effort.
@@ -293,3 +294,4 @@ names of well-known code smells.
 | [trailofbits/skills](https://github.com/trailofbits/skills) | CC BY-SA 4.0 | the idea of sizing a change by how many callers it has (ideas only, no text taken) |
 | [alibaba/open-code-review](https://github.com/alibaba/open-code-review) | Apache-2.0 | the idea of a before and after view of changed behaviour (ideas only) |
 | [Conventional Comments](https://conventionalcomments.org/) | CC BY 3.0 | the non-blocking "suggestion" label used in pasted PR comments |
+| Atlassian Bamboo Specs, Apache Maven, Docker and JFrog Artifactory documentation | read for facts only | the pipeline checklists (`platform-bamboo.md` Java Specs, `platform-maven-release.md`, `platform-docker-publish.md`) are written in this skill's own words from what those pages state; each claim about server behaviour is reported as Probable |

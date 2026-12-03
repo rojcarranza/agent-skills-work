@@ -110,7 +110,11 @@ Candidates, only for what the diff touches and the repository declares
 `pyproject.toml`, `.pre-commit-config.yaml`): `shellcheck`, `go vet`,
 `golangci-lint run`, `ruff check`, `mvn -q -DskipTests verify`, `helm lint`,
 `helm template`, `kubeconform`, and the narrowest test command that covers
-the change. Never run installs, deploys, anything that talks to a cluster,
+the change.
+When the diff touches Bamboo Specs, that includes the Specs
+module's own tests (`mvn -q -f bamboo-specs/pom.xml test`, or the module's
+declared equivalent), which build the plan objects and never publish them.
+Never run installs, deploys, anything that talks to a cluster,
 registry or server, or the whole integration suite.
 
 ## 5. Review
