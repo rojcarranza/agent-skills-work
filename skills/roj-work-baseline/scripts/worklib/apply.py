@@ -157,10 +157,8 @@ def _write(p, files):
     for rel, text in sorted(files.items()):
         path = p.root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        if rel == PROFILE and not text:
-            continue
-        # A hook with CRLF line endings does not run under sh, so a Windows computer writes LF too.
-        path.write_bytes(text.encode("utf-8") if rel != HOOK else text.replace("\r\n", "\n").encode("utf-8"))
+        # A hook with CRLF line endings does not run under sh, so every file is written with LF.
+        path.write_bytes(text.encode("utf-8"))
         if rel == HOOK:
             path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     p._profile = None

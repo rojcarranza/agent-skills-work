@@ -291,6 +291,7 @@ class TestApply(ScratchProject):
         self.assertEqual(git(self.work, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip(), "develop")
         self.assertEqual(json.loads((self.work / ".baseline" / "profile.json").read_text())["secret_store"],
                          "the answered vault")
+        self.assertEqual(git(self.work, "status", "--porcelain").stdout, " M .baseline/profile.json\n")
 
     def test_the_committed_hook_is_executable_and_lf_even_when_the_computer_ignores_file_modes(self):
         """A Windows computer commits no executable bit, so macOS and Linux clones would skip the hook."""
@@ -298,7 +299,10 @@ class TestApply(ScratchProject):
         git(self.work, "config", "core.autocrlf", "true")
         self.assertEqual(self.program("apply", "--key", "PROJ-2")[0], 0)
         self.assertTrue(git(self.work, "ls-tree", "HEAD", ".githooks/pre-push").stdout.startswith("100755"))
-        self.assertNotIn(b"\r", (self.work / ".githooks" / "pre-push").read_bytes())
+        clone = self.work.parent / "windows-clone"
+        subprocess.run(["git", "-c", "core.autocrlf=true", "clone", "-q", str(self.work), str(clone), "-b",
+                        git(self.work, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()], check=True)
+        self.assertNotIn(b"\r", (clone / ".githooks" / "pre-push").read_bytes())
         self.assertIn(".githooks/pre-push text eol=lf", git(self.work, "show", "HEAD:.gitattributes").stdout)
 
     def test_apply_keeps_the_text_of_an_existing_agents_file_and_adds_the_block(self):
@@ -316,6 +320,7 @@ class TestApply(ScratchProject):
         printed = [l.strip() for l in self.program("bamboo")[1].splitlines() if "work_baseline.py" in l]
         self.assertEqual(task, " && ".join(printed))
         self.assertIn("tests --base=origin/develop", task)
+        self.assertIn(task.split(" && ")[1], self.program("check")[1])
 
     def test_apply_without_a_jira_key_writes_nothing(self):
         code, out = self.program("apply")
@@ -377,7 +382,8 @@ class TestCopilotGuard(unittest.TestCase):
                         "git -c core.hooksPath=/dev/null push", "git config core.hooksPath /tmp/none",
                         "git config --unset core.hooksPath", "GIT_CONFIG_KEY_0=core.hooksPath git push",
                         'bash -c "git push --no-verify"', "git status && git push -f", "git.exe push --no-verify", "/usr/bin/git push --no-verify",
-                        "git config --get core.hooksPath; git config core.hooksPath /tmp/x"):
+                        "git config --get core.hooksPath; git config core.hooksPath /tmp/x",
+                        "git config core.hooksPath /tmp/x # --get"):
             with self.subTest(command=command):
                 code, out = self.run_guard(command)
                 self.assertEqual(code, 2)
