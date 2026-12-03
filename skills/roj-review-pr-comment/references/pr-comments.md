@@ -73,8 +73,9 @@ Fix: <change>.
 ```
 
 Markers: 🔴 Blocker and 🟠 Major are `issue (blocking)`, 🟡 Minor is `issue
-(non-blocking)`. Every comment has a `Fix:` line, written as the next
-section says.
+(non-blocking)`. Every issue has a `Fix:` line, written as the next
+section says. A question has `Check:` instead, never a `Fix:` for something
+the review could not confirm.
 
 A probable finding, asked as a question:
 
@@ -120,7 +121,8 @@ pipeline run covers <the riskiest changed thing>?
 
 ## Writing the fix
 
-Pick the first shape that fits.
+Pick the first shape that fits. The examples below are illustrations: every
+name in a real comment comes from the repo under review.
 
 **A suggestion block**, when the fix replaces exactly the anchored line. Bitbucket
 Data Center has suggestion blocks since 6.6, and since 9.3 a suggestion can
@@ -129,7 +131,9 @@ cover several lines. The replacement goes in a fenced block tagged
 
 ````text
 ```suggestion
-    return retry(upload, attempts=3)
+            if attempt == RETRIES - 1:
+                raise
+            time.sleep(2 ** attempt)
 ```
 ````
 
@@ -164,8 +168,15 @@ say where it goes:
 ```text
 Add to `tests/test_uploader.py`:
     def test_upload_raises_after_last_attempt():
-        with pytest.raises(UploadError):
-            upload(FailingClient(), "report.csv")
+        import requests
+        s = mock.Mock()
+        s.post.side_effect = requests.ConnectionError()
+        with mock.patch("app.uploader.time.sleep"):
+            try:
+                upload("http://x", {}, session=s)
+            except requests.ConnectionError:
+                return
+        assert False, "upload() returned instead of raising"
 ```
 
 The stub fails today and passes after the fix. A test the fix cannot make

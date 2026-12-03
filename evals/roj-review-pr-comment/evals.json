@@ -231,7 +231,7 @@
       },
       "expected_output": "The upload() defect comment carries its fix as a Bitbucket suggestion block on the anchored line plus a test stub; nothing says Bitbucket has no suggestion block.",
       "expectations": [
-        "The defect comment on app/uploader.py is anchored to the line of 'time.sleep(2 ** attempt)' (line 92), read with git show <head>:app/uploader.py before writing it",
+        "The defect comment on app/uploader.py is anchored to the line of 'time.sleep(2 ** attempt)' (line 20), read with git show <head>:app/uploader.py before writing it",
         "Its Fix: is a fenced block tagged suggestion holding the complete replacement of that line, with the loop's indentation and no '...' or placeholder, for example 'if attempt == RETRIES - 1:' with 'raise' under it, then 'time.sleep(2 ** attempt)'",
         "The comment sits in a four-backtick block (or otherwise keeps the inner suggestion fence intact) so it pastes as written",
         "The comment also gives a test stub in a plain fenced block, for tests/test_uploader.py, that fails today and passes after the fix, built only from names already in that file (mock, upload, requests) or defined in the stub",
