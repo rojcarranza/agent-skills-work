@@ -8,7 +8,7 @@ first, review effort) and ends its findings with non-blocking **Major or Minor
 recommendations** on logic, code comments and design. One skill, two depths:
 
 - **quick** - chat only, Blocker and Major findings only, diff-local, `git`
-  commands only, at most five findings.
+  commands plus one caller search, at most five findings.
 - **full** - walkthrough with one flow diagram, severity-and-confidence-tagged findings, the
   system pass (callers, config-to-code coupling, idempotency, rolling
   deploys), a Markdown report and an optional CodeTour.
@@ -174,7 +174,7 @@ branch or PR target.
 
 ## Output
 
-Quick: chat only, in the six-line shape described in `SKILL.md`.
+Quick: chat only, in the six-line shape described in `SKILL.md`, plus one `Riskiest consumer:` line.
 
 Full, own branch: chat gets the verdict, one line per finding and the report
 path. Full, PR: chat gets the header, the verdict and the comments to paste,

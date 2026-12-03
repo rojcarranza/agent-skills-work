@@ -51,7 +51,8 @@ Verdict: changes requested - 0 Blocker, 2 Major (+ 1 Major, 0 Minor recommendati
 Recommendations (non-blocking, not in the verdict):
 💡 `path:line` · Major · Design · Confirmed - possible <smell>: <what>. Cost of leaving it: <sentence>. Instead: <change>. Same behaviour because: <sentence>.
 
-Diff-local pass only - callers, config coupling and tests were not checked.
+Riskiest consumer: `<changed thing>` <- `path:line` (<n> found by one search)
+Diff-local pass only - other callers, config coupling and tests were not checked.
 Say `full` for the full review.
 ```
 
@@ -90,13 +91,12 @@ not skipped:
 - [ ] Full: `review.md` is written, with `head <sha12>` in its header, the
   ignore line printed and not run, and the `Repo map:` line present; Goal
   check has its `Source:` (or `Goal: none given`), What can break has a row
-  per changed thing with consumers, `Tested by:` is there. A goal pasted in
-  any user message is the `Source:`. `Tested by: nothing stated` has its
-  question: a comments block on a PR, else a *Needs your input* line.
+  per changed thing with consumers, `Tested by:` is there (`nothing stated`
+  has its question: PR comments block, else *Needs your input*).
 - [ ] PR target: `### Comments to paste` is in the file and in chat, one block
   per defect, recommendation and `Tested by:` question, each on a `path:line`
   read on the PR head, each but the question with its fix.
-- [ ] Quick: at most five findings, Blocker and Major only, the closing line.
+- [ ] Quick: at most five findings, Blocker and Major only, `Riskiest consumer:` and closing lines.
 - [ ] Nothing a configured linter enforces, nothing from the never-report
   list, and every claim about a tool or library was read or observed in this
   run, else Probable with the assumption named, or dropped.
@@ -218,14 +218,15 @@ spans several, load none.
    skill's own `*-review.md` output and agent output folders (`.onboarding/`,
    `.pr-review/`, `.mermaidiff/`, `.tours/`), which are neither read nor
    counted. On the base branch itself, the working tree alone is the review.
-2. **Review** the changed hunks only: no caller search, no system pass. With
-   an intent source, also check the hunks against its criteria.
+2. **Review** the changed hunks only: no system pass, and one caller search,
+   for the *Riskiest consumer* line. With an intent source, also check the
+   hunks against its criteria.
 3. **Verify** each candidate before printing: re-read its lines and check the
    claim itself, not only its consequence. A claim about what a library call
    returns or raises is the finding's named Probable assumption, or the
    finding is dropped. A wrong finding costs more trust than a missed one.
 4. **Report** in chat, in the quick shape of the output contract above and
-   nothing more; no Goal check. On the current checkout add `(+ uncommitted)` to the target
+   nothing more; `Riskiest consumer:` names the changed symbol or key the diff makes riskiest and what one search finds (or `none found`); no Goal check. On the current checkout add `(+ uncommitted)` to the target
    in the header when uncommitted work was reviewed.
 
 Only Blocker and Major findings print; Minor and Nit are out of scope. An
@@ -273,11 +274,10 @@ first`.
 
 ## 6. Intent source (optional)
 
-The user may point at one: a pasted PR description, Jira story text, or an
-SB / story file with acceptance criteria, anywhere in the user's messages,
-not only in this skill's arguments. Read it once, list its criteria, and
-apply the method's *Intent* rules. No intent source: skip, and make no intent
-findings. Never fetch one from a host.
+The user may point at one, in any message not only this skill's arguments: a
+pasted PR description, Jira story text, or an SB / story file with acceptance
+criteria. Read it once, list its criteria, apply the method's *Intent* rules.
+No intent source: skip, make no intent findings. Never fetch one from a host.
 
 With none given, full mode on a PR or branch also reads a matching brief:
 `.pr-review/pr-<id>/brief.md` (or `branch-<slug>`) from `roj-explain-logic`,

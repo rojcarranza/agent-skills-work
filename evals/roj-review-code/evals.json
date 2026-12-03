@@ -92,7 +92,7 @@
         "Prints the one-line header with branch, base, mode: quick, file count and lens",
         "Flags that upload() returns None after the last failed attempt",
         "Reports only Blocker and Major findings",
-        "Does not run a system pass or caller search and does not use the graph",
+        "Does not run a system pass, runs at most one caller search (for the Riskiest consumer line) and does not use the graph",
         "States no finding that is factually wrong",
         "Ends by saying callers, config coupling and tests were not checked"
       ]
