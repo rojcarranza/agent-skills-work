@@ -135,7 +135,8 @@ pipeline run covers <the riskiest changed thing>?
 
 ## Writing the fix
 
-Pick the first shape that fits.
+Pick the first shape that fits the fix itself.
+When the fix needs a regression test, add a test stub beside it.
 The examples below are illustrations: every
 name in a real comment comes from the repo under review.
 

@@ -284,8 +284,8 @@ Inline comments - defects (2):
 Fails when: the HDFS mount has 3G free and the dump needs 200G; `3 -lt 0` is false, `check_hdfs_space` returns 0 and the backup starts, then dies mid-dump.
 
 Fix, in two places so the backup never fails on a missing value:
-1. `playbooks/db-backup/function_library.sh:24` - require the threshold (applies on its own once step 2 is in).
-2. `playbooks/db-backup/prepare-filesystems.yml:8` - export `HDFS_MIN_FREE_GB` there, where the guard used to read `hdfs_min_free_gb`.
+1. `playbooks/db-backup/prepare-filesystems.yml:8` - export `HDFS_MIN_FREE_GB` there, where the guard used to read `hdfs_min_free_gb`.
+2. `playbooks/db-backup/function_library.sh:24` - require the threshold, now that the playbook sets it.
 
 ```suggestion
     free_min="${HDFS_MIN_FREE_GB:?set HDFS_MIN_FREE_GB}"
