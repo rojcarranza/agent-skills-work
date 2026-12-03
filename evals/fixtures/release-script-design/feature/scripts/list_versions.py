@@ -20,7 +20,7 @@ class VersionClient:
 
 def render(rows, with_date):
     if with_date:
-        return ["version={} date={}".format(v, d) for v, d in rows]
+        return [f"version={v} date={d}" for v, d in rows]
     return [v for v, _d in rows]
 
 

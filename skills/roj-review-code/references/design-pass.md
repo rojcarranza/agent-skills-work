@@ -1,5 +1,15 @@
 # Design pass
 
+## Contents
+
+- Output
+- 1. Fit, place and direction
+- 2. Named smells
+- 3. One SOLID question per principle
+- 4. Size and refactors
+- 5. Pipeline design: Bamboo Specs reuse
+- Not a design point
+
 Loaded in full mode only.
 Candidates are noted during the per-file pass and
 printed after the verification pass, like any recommendation.
@@ -18,16 +28,6 @@ refactoring catalogue's smells.
 A rule in the repository's `CLAUDE.md`,
 `AGENTS.md`, `CONTRIBUTING.md` or lint config overrides this file, and so does
 a pattern the repository already uses in two or more places.
-
-## Contents
-
-- Output
-- 1. Fit, place and direction
-- 2. Named smells
-- 3. One SOLID question per principle
-- 4. Size and refactors
-- 5. Pipeline design: Bamboo Specs reuse
-- Not a design point
 
 ## Output
 
