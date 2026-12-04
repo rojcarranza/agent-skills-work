@@ -16,19 +16,25 @@ SEPARATORS = re.compile(r"[;&|\n)`]")
 GLOBAL_WITH_VALUE = {"-c", "-C", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
 
 
-def command_texts(node):
-    """Every string in the tool call; a string that is itself JSON is read too."""
+# Only what an agent runs in the terminal is checked: a file edit or an explanation that merely
+# mentions these commands is not a push.
+COMMAND_KEYS = {"command", "cmd", "commandline"}
+
+
+def command_texts(node, in_command=False):
+    """Every command string in the tool call; a command that is itself JSON is read too."""
     if isinstance(node, dict):
-        for value in node.values():
-            yield from command_texts(value)
+        for key, value in node.items():
+            yield from command_texts(value, in_command or str(key).lower() in COMMAND_KEYS)
     elif isinstance(node, list):
         for value in node:
-            yield from command_texts(value)
+            yield from command_texts(value, in_command)
     elif isinstance(node, str):
-        yield node
+        if in_command:
+            yield node
         if node.lstrip().startswith(("{", "[")):
             try:
-                yield from command_texts(json.loads(node))
+                yield from command_texts(json.loads(node), in_command)
             except ValueError:
                 pass
 

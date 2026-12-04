@@ -174,14 +174,34 @@ class TestHook(ScratchProject):
         self.assertEqual(code, 0, err)
         self.assertTrue(self.on_remote("feature/PROJ-6-clean"))
 
-    def test_a_branch_that_is_not_checked_out_is_refused(self):
+    def test_a_branch_that_is_not_checked_out_is_checked_too(self):
         self.branch("feature/PROJ-7-other")
-        self.write("app/calc.py", "def add(a, b):\n    return b + a\n")
-        git(self.work, "commit", "-qam", "PROJ-7 reorder")
+        self.write("app/big.py", python_source(1001))
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-qm", "PROJ-7 big file")
         git(self.work, "switch", "-q", "develop")
         code, err = self.push("feature/PROJ-7-other")
         self.assertNotEqual(code, 0)
-        self.assertIn("is not the commit checked out here", err)
+        self.assertIn("fail: size app/big.py has 1001 lines", err)
+        self.assertFalse(self.on_remote("feature/PROJ-7-other"))
+
+    def test_the_pushed_commit_is_checked_not_the_working_copy(self):
+        """The captain's choice: a problem committed and then removed only in an uncommitted edit still stops the push."""
+        self.branch("feature/PROJ-11-edited")
+        self.write("app/big.py", python_source(1001))
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-qm", "PROJ-11 big file")
+        (self.work / "app" / "big.py").unlink()
+        code, err = self.push("feature/PROJ-11-edited")
+        self.assertNotEqual(code, 0)
+        self.assertIn("fail: size app/big.py has 1001 lines", err)
+
+    def test_files_that_are_not_pushed_do_not_stop_the_push(self):
+        self.branch("feature/PROJ-12-untracked")
+        self.write("app/scratch.py", python_source(1001))
+        code, err = self.push("feature/PROJ-12-untracked")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(git(self.work, "worktree", "list").stdout.count("\n"), 1)
 
     def test_the_hook_runs_with_only_python_on_the_path(self):
         """Git for Windows has python, not python3: the hook tries both names."""
@@ -397,6 +417,25 @@ class TestCopilotGuard(unittest.TestCase):
                         "git status", "git commit -m fix --no-verify", "ls -la", "mvn -B test"):
             with self.subTest(command=command):
                 self.assertEqual(self.run_guard(command), (0, ""))
+
+    def test_only_the_terminal_command_is_read(self):
+        """The captain's choice: a file edit or an explanation that mentions these commands is not a push."""
+        note = "Run git push --force only after git config core.hooksPath /tmp/x is undone."
+        for payload in (
+                {"tool_name": "replace_string_in_file", "tool_input": {"filePath": "README.md", "newString": note}},
+                {"tool_name": "run_in_terminal", "tool_input": {"command": "git config core.hooksPath .githooks",
+                                                                 "explanation": note}},
+                {"tool_name": "run_in_terminal", "tool_input": {"command": "git status", "explanation": note}}):
+            with self.subTest(tool=payload["tool_name"]):
+                run = subprocess.run([sys.executable, str(GUARD)], input=json.dumps(payload),
+                                     check=False, capture_output=True, text=True)
+                self.assertEqual((run.returncode, run.stdout), (0, ""))
+
+    def test_a_command_inside_a_json_string_argument_is_read(self):
+        payload = {"tool_name": "run_in_terminal", "tool_input": json.dumps({"command": "git push --no-verify"})}
+        run = subprocess.run([sys.executable, str(GUARD)], input=json.dumps(payload),
+                             check=False, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 2)
 
     def test_a_call_with_no_command_is_allowed(self):
         run = subprocess.run([sys.executable, str(GUARD)], input='{"tool_name": "read_file", "tool_input": {"path": "a.py"}}',
