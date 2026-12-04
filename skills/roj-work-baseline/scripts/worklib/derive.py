@@ -8,7 +8,7 @@ from pathlib import Path
 
 from baselinelib.project import git
 
-from .common import KEY, program_command
+from .common import KEY, PYTHON_ENV, program_command
 
 LANGUAGE_BY_SUFFIX = {".java": "java", ".py": "python", ".sh": "shell", ".bash": "shell", ".go": "go",
                       ".ts": "javascript", ".tsx": "javascript", ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript"}
@@ -41,6 +41,11 @@ def lint_steps(project, langs):
     return steps
 
 
+# The program exports the interpreter it runs under, so a picked test uses a Python that exists on
+# this computer: Git for Windows may have only python, and the picker never swaps names.
+PYTHON = f'"${{{PYTHON_ENV}:-python3}}"'
+
+
 def picker_block(project, langs):
     """A picker block for the project's main test runner, or None when the files do not show one."""
     if project.exists("pom.xml"):
@@ -48,7 +53,7 @@ def picker_block(project, langs):
                 "run": "mvn -B -q test -Dtest={classes} -Dsurefire.failIfNoSpecifiedTests=false", "run_all": "mvn -B -q verify", "budget_seconds": 900}
     if "python" in langs:
         text = (project.read("pyproject.toml") or "") + (project.read("requirements.txt") or "")
-        runner = "python3 -m pytest {files}" if "pytest" in text else "python3 -m unittest {modules}"
+        runner = f"{PYTHON} -m pytest {{files}}" if "pytest" in text else f"{PYTHON} -m unittest {{modules}}"
         return {"test_files": ["test_*.py", "*_test.py"], "shared": [], "run": runner,
                 "run_all": runner.split(" {")[0] + (" discover" if "unittest" in runner else ""), "budget_seconds": 600}
     return None

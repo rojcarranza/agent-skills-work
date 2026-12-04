@@ -19,6 +19,9 @@ def skill_dir(project):
     return rel.as_posix() if rel.as_posix().startswith(SKILL_DIRS) else None
 
 
+PYTHON_ENV = "WORK_BASELINE_PYTHON"
+
+
 def program_command(project, python="python3"):
     """The command Bamboo and the quick check run, from the project root."""
     where = skill_dir(project) or ".github/skills/roj-work-baseline"

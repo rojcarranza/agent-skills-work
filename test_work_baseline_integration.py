@@ -223,6 +223,29 @@ class TestHook(ScratchProject):
         self.assertEqual(code, 0, err)
         self.assertEqual(git(self.work, "worktree", "list").stdout.count("\n"), 1)
 
+    def test_a_picked_test_runs_with_only_python_on_the_path(self):
+        """The derived test command uses the interpreter the hook runs under, as Git for Windows has no python3."""
+        bin_dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, bin_dir, ignore_errors=True)
+        for name, target in (("git", shutil.which("git")), ("sh", shutil.which("sh")), ("python", sys.executable)):
+            (bin_dir / name).symlink_to(target)
+        env = dict(os.environ, PATH=str(bin_dir))
+        self.branch("feature/PROJ-14-python-only-tests")
+        profile = json.loads((self.work / ".baseline" / "profile.json").read_text())
+        profile["lint_steps"] = {"always-passes": "python -c pass"}
+        self.write(".baseline/profile.json", json.dumps(profile))
+        self.write("app/calc.py", "def add(a, b):\n    return a + b + 0\n")
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-qm", "PROJ-14 touch calc")
+        run = git(self.work, "push", "origin", "feature/PROJ-14-python-only-tests", check=False, env=env)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.write("app/calc.py", "def add(a, b):\n    return a - b\n")
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-qm", "PROJ-14 break calc")
+        run = git(self.work, "push", "origin", "feature/PROJ-14-python-only-tests", check=False, env=env)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("test_add", run.stderr)
+
     def test_the_hook_runs_with_only_python_on_the_path(self):
         """Git for Windows has python, not python3: the hook tries both names."""
         bin_dir = Path(tempfile.mkdtemp())
