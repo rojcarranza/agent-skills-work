@@ -1,4 +1,5 @@
 """The pre-push check: branch name, then, in a clean copy of the pushed commit, lint (secrets and size included) and the tests the change reaches."""
+import os
 import shutil
 import sys
 import tempfile
@@ -49,11 +50,24 @@ def _check_copy(project, sha, out):
         if added.returncode != 0:
             out("refused: could not check out the pushed commit: " + added.stderr.strip())
             return 1
-        return _checks(Project(copy), out)
+        return _checks_in_copy(copy, out)
     finally:
         git(project.root, "worktree", "remove", "--force", str(copy), check=False)
         shutil.rmtree(copy, ignore_errors=True)
         git(project.root, "worktree", "prune", check=False)
+
+
+# Git exports these to a hook run from a linked worktree; left in place, every git command in the
+# copy would read the pushing worktree's HEAD and index instead of the pushed commit.
+INHERITED = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX")
+
+
+def _checks_in_copy(copy, out):
+    kept = {name: os.environ.pop(name) for name in INHERITED if name in os.environ}
+    try:
+        return _checks(Project(copy), out)
+    finally:
+        os.environ.update(kept)
 
 
 def _checks(project, out):

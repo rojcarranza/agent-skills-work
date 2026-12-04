@@ -115,7 +115,7 @@ class ScratchProject(unittest.TestCase):
 
 
 class TestHook(ScratchProject):
-    """The pre-push hook, as the captain's work projects run it (the spec's first scenario)."""
+    """The pre-push hook as a work project runs it, in scratch Python and Maven projects."""
 
     def setUp(self):
         super().setUp()
@@ -186,7 +186,7 @@ class TestHook(ScratchProject):
         self.assertFalse(self.on_remote("feature/PROJ-7-other"))
 
     def test_the_pushed_commit_is_checked_not_the_working_copy(self):
-        """The captain's choice: a problem committed and then removed only in an uncommitted edit still stops the push."""
+        """A problem committed and then removed only in an uncommitted edit still stops the push."""
         self.branch("feature/PROJ-11-edited")
         self.write("app/big.py", python_source(1001))
         git(self.work, "add", "-A")
@@ -195,6 +195,26 @@ class TestHook(ScratchProject):
         code, err = self.push("feature/PROJ-11-edited")
         self.assertNotEqual(code, 0)
         self.assertIn("fail: size app/big.py has 1001 lines", err)
+
+    def test_a_push_from_a_linked_worktree_checks_the_pushed_commit(self):
+        """Git exports GIT_DIR to the hook there; git commands in the checked copy must still read the pushed commit."""
+        self.write("app/extra.py", "EXTRA = 1\n")
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-qm", "PROJ-13 add extra")
+        self.branch("feature/PROJ-13-wt")
+        git(self.work, "rm", "-q", "app/extra.py")
+        profile = json.loads((self.work / ".baseline" / "profile.json").read_text())
+        profile["lint_steps"]["tracked-files-exist"] = (
+            "python3 -c \"import os, subprocess, sys; names = subprocess.run(['git', 'ls-files'], "
+            "capture_output=True, text=True).stdout.split(); sys.exit(0 if all(map(os.path.exists, names)) else 1)\"")
+        self.write(".baseline/profile.json", json.dumps(profile))
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-qm", "PROJ-13 drop extra")
+        git(self.work, "switch", "-q", "develop")
+        linked = self.work.parent / "linked"
+        git(self.work, "worktree", "add", "-q", "--detach", str(linked), "develop")
+        run = git(linked, "push", "origin", "feature/PROJ-13-wt", check=False)
+        self.assertEqual(run.returncode, 0, run.stderr)
 
     def test_files_that_are_not_pushed_do_not_stop_the_push(self):
         self.branch("feature/PROJ-12-untracked")
@@ -388,7 +408,7 @@ GUARD = SKILL / "scripts" / "guard.py"
 
 
 class TestCopilotGuard(unittest.TestCase):
-    """The agent hook (the spec's third scenario): fed the JSON a Copilot pre-tool hook receives."""
+    """The agent hook, fed the JSON a Copilot pre-tool hook receives."""
 
     def run_guard(self, command):
         payload = json.dumps({"tool_name": "run_in_terminal", "tool_input": {"command": command}})
@@ -419,7 +439,7 @@ class TestCopilotGuard(unittest.TestCase):
                 self.assertEqual(self.run_guard(command), (0, ""))
 
     def test_only_the_terminal_command_is_read(self):
-        """The captain's choice: a file edit or an explanation that mentions these commands is not a push."""
+        """A file edit or an explanation that mentions these commands is not a push."""
         note = "Run git push --force only after git config core.hooksPath /tmp/x is undone."
         for payload in (
                 {"tool_name": "replace_string_in_file", "tool_input": {"filePath": "README.md", "newString": note}},
@@ -452,7 +472,7 @@ class TestCopilotGuard(unittest.TestCase):
 
 
 class TestPinnedEngine(unittest.TestCase):
-    """The pinned copy of the baseline's check code stays equal to what PINNED.json records (the spec's fifth scenario)."""
+    """The pinned copy of the baseline's check code stays equal to what PINNED.json records."""
 
     def setUp(self):
         base = Path(tempfile.mkdtemp())
