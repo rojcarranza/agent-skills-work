@@ -65,9 +65,10 @@ Git runs the hook before a push leaves the computer, in this order.
 
 1. The branch name matches the prefix and Jira key pattern.
    Tags and deleted branches are not checked.
-2. The pushed commit is the one checked out, because the checks read the working copy.
-3. Lint: every lint step, the baseline's searches, the size check and the secret scan.
-4. The tests the change reaches, inside the picker's time budget.
+2. The hook checks out a clean copy of exactly the pushed commit in a temporary folder, so uncommitted edits and untracked files never count, and removes it afterwards.
+3. In that copy, lint: every lint step, the baseline's searches, the size check and the secret scan.
+4. In that copy, the tests the change reaches, inside the picker's time budget.
+   Ignored folders such as `target` are not in the copy, so a Maven build starts from scratch on each push.
 
 Any failure refuses the push and prints each finding with its file and line.
 A secret is reported by file, line and pattern name, never by value.
@@ -77,5 +78,6 @@ A secret is reported by file, line and pattern name, never by value.
 - The hook runs only where `core.hooksPath` is `.githooks`, which each clone sets once.
   Bamboo is the check that cannot be skipped.
 - The Copilot agent hook works in Copilot Chat's agent mode, is in preview and depends on the editor's policy.
+  It reads only the terminal command of a tool call (a field named `command`), so a file edit that mentions these commands passes, and an editor that names the field differently goes unchecked.
   A person at a terminal is stopped by the pre-push hook and Bamboo, not by the guard.
 - The program needs Python 3.9 or newer, as `python3` or `python`.

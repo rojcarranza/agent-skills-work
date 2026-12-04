@@ -1,8 +1,11 @@
-"""The pre-push check: branch name, then lint (secrets and size included), then the tests the change reaches."""
+"""The pre-push check: branch name, then, in a clean copy of the pushed commit, lint (secrets and size included) and the tests the change reaches."""
+import shutil
 import sys
+import tempfile
+from pathlib import Path
 
 from baselinelib import picker
-from baselinelib.project import UsageError, git
+from baselinelib.project import Project, UsageError, git
 
 from . import lint_run
 from .common import branch_problem
@@ -30,14 +33,30 @@ def run(project, lines, out):
             refused = True
     if refused or not branches:
         return 1 if refused else 0
-    head = git(project.root, "rev-parse", "HEAD").stdout.strip()
     for sha, ref in branches:
-        if sha != head:
-            out(f"refused: {ref} is not the commit checked out here; the checks read this working copy. Check the branch out, then push")
+        out(f"checking a clean copy of {ref} at {sha[:9]}")
+        code = _check_copy(project, sha, out)
+        if code != 0:
+            return code
+    return 0
+
+
+def _check_copy(project, sha, out):
+    """Lint and test exactly the pushed commit, in a throwaway checkout, so uncommitted edits never count."""
+    copy = Path(tempfile.mkdtemp(prefix="work-baseline-"))
+    added = git(project.root, "worktree", "add", "--detach", "--force", str(copy), sha, check=False)
+    try:
+        if added.returncode != 0:
+            out("refused: could not check out the pushed commit: " + added.stderr.strip())
             return 1
-    dirty = git(project.root, "status", "--porcelain", "--untracked-files=no").stdout.strip()
-    if dirty:
-        out("note: tracked files have uncommitted changes; the checks read them, the push sends the commit")
+        return _checks(Project(copy), out)
+    finally:
+        git(project.root, "worktree", "remove", "--force", str(copy), check=False)
+        shutil.rmtree(copy, ignore_errors=True)
+        git(project.root, "worktree", "prune", check=False)
+
+
+def _checks(project, out):
     if lint_run.run(project, out) != 0:
         out("refused: lint failed")
         return 1
