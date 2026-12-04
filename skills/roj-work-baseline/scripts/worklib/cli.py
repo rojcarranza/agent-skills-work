@@ -1,11 +1,14 @@
 """Command line: check, apply, lint, size, scan, tests, prepush, bamboo, doctor. It never asks a question."""
+import os
 import sys
+from pathlib import Path
 
 from baselinelib import picker, scan, size
 from baselinelib.project import Project, UsageError
 
 from . import apply, checks, doctor, lint_run, prepush
 from .common import (
+    PYTHON_ENV,
     STATUS_GAP,
     STATUS_NOT_YET,
     STATUS_PASS,
@@ -79,6 +82,7 @@ def main(argv, out=print):
         out(USAGE.rstrip())
         return 0
     command, rest = argv[0], argv[1:]
+    os.environ.setdefault(PYTHON_ENV, Path(sys.executable).as_posix())
     say = _words(out)
     try:
         options, positional = _parse(command, rest)

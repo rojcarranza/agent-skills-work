@@ -81,3 +81,5 @@ A secret is reported by file, line and pattern name, never by value.
   It reads only the terminal command of a tool call (a field named `command`), so a file edit that mentions these commands passes, and an editor that names the field differently goes unchecked.
   A person at a terminal is stopped by the pre-push hook and Bamboo, not by the guard.
 - The program needs Python 3.9 or newer, as `python3` or `python`.
+  It exports the interpreter it runs under as `WORK_BASELINE_PYTHON`, and the derived test commands use it, so a Git Bash with only `python` still runs the picked tests.
+  The test picker never swaps `python3` for `python` in a command someone wrote into the profile: name a Python that Git Bash finds, or use the variable.
