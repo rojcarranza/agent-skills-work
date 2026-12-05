@@ -16,7 +16,7 @@
     {"id": "agent-no-push", "number": 5, "text": "Copilot's agent hook refuses a push with --no-verify, a force push and a hook-path override"},
     {"id": "no-secrets", "number": 6, "text": "Secrets are never committed: one scanner in the hook and in Bamboo, and .env files ignored"},
     {"id": "size-limit", "number": 7, "text": "No code file over 1,000 lines, and a warning from 900; listed files may only shrink"},
-    {"id": "issue-first", "number": 8, "text": "Jira key first: the branch carries the key under the project's own prefix, and the pull request title starts with it"},
+    {"id": "issue-first", "number": 8, "text": "Jira key first: the branch carries the key under the project's own prefix, except a release or hotfix branch named with a version (release/1.4.0) and the default branch itself, and the pull request title starts with the key"},
     {"id": "bitbucket-settings", "number": 9, "text": "Bitbucket settings: the default branch needs a pull request, a passing Bamboo build and approvals"},
     {"id": "secret-store", "number": 10, "text": "Secrets live in the team's own secret store, and the profile names it"},
     {"id": "tests-lint", "number": 11, "text": "Tests and lint run in the hook and again in a Bamboo plan"},
