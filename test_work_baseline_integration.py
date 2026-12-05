@@ -505,6 +505,8 @@ class TestCopilotGuard(unittest.TestCase):
                         "X='push -f' git --config-env=alias.p=X p", "X='push -f' git --config-env alias.p=X p",
                         "$env:GIT_CONFIG_COUNT=1; $env:GIT_CONFIG_KEY_0='alias.p'; $env:GIT_CONFIG_VALUE_0='push -f'; git p",
                         'X="push --no-verify"; git config alias.p "$X" && git p',
+                        "git config alias.p push && git p --no-verify", "git config alias.p '!git push' && git p --force",
+                        "GIT_CONFIG_PARAMETERS=\"'alias.p'='push -f'\" git p", "git -c alias.p=push p -f",
                         "git config --get alias.x `\nGIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git push`",
                         ("git config --get alias.x C:\\\n$env:GIT_CONFIG_KEY_0='core.hooksPath'\n$env:GIT_CONFIG_COUNT=1\n"
                          "$env:GIT_CONFIG_VALUE_0='/dev/null'\ngit push")):
@@ -519,7 +521,7 @@ class TestCopilotGuard(unittest.TestCase):
         for command in ("git push", "git push -u origin feature/PROJ-1-x", "git push --follow-tags",
                         "git push -n origin x", "git config core.hooksPath .githooks", "git config --get core.hooksPath",
                         "git status", "git commit -m fix --no-verify", "git config alias.st status",
-                        "git -c alias.p=push p", "ls -la", "mvn -B test"):
+                        "git -c alias.pu=pull pu", "ls -la", "mvn -B test"):
             with self.subTest(command=command):
                 self.assertEqual(self.run_guard(command), (0, ""))
 
