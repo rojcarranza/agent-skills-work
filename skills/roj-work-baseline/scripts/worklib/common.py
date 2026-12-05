@@ -42,13 +42,30 @@ def branch_prefixes(project, rules):
     return value
 
 
+VERSION = r"[0-9]+(?:\.[0-9]+)+(?:-[-.a-zA-Z0-9]+)?"
+VERSIONED = ("release", "hotfix")
+
+
 def branch_pattern(project, rules):
-    return re.compile(r"({})/{}([-._a-zA-Z0-9]*)".format("|".join(branch_prefixes(project, rules)), KEY))
+    prefixes = branch_prefixes(project, rules)
+    named = r"(?:{})/{}[-._a-zA-Z0-9]*".format("|".join(prefixes), KEY)
+    versioned = [p for p in prefixes if p in VERSIONED]
+    if versioned:
+        named += r"|(?:{})/{}".format("|".join(versioned), VERSION)
+    default = project.profile().get("default_branch")
+    if isinstance(default, str) and default:
+        named += "|" + re.escape(default)
+    return re.compile(named)
 
 
 def branch_problem(project, rules, branch):
     """Why a branch name is refused, or None."""
     if branch_pattern(project, rules).fullmatch(branch):
         return None
-    return "branch '{}' must be named <prefix>/<JIRA-KEY>-<topic> with a prefix of {}, such as {}/PROJ-123-short-topic".format(
-        branch, ", ".join(branch_prefixes(project, rules)), branch_prefixes(project, rules)[0])
+    prefixes = branch_prefixes(project, rules)
+    message = "branch '{}' must be named <prefix>/<JIRA-KEY>-<topic> with a prefix of {}, such as {}/PROJ-123-short-topic".format(
+        branch, ", ".join(prefixes), prefixes[0])
+    versioned = [p for p in prefixes if p in VERSIONED]
+    if versioned:
+        message += ", or {}, such as {}/1.4.0".format(" or ".join(p + "/<version>" for p in versioned), versioned[0])
+    return message

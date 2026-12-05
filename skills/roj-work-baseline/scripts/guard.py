@@ -91,6 +91,7 @@ def _config_reason(args):
 
 
 def refusal(text, depth=0):
+    text = re.sub(r"[\\`]\r?\n", " ", text)
     # Turning the hook on, with the folder the project commits, is the one change allowed.
     if re.fullmatch(r"\s*git config core\.hooksPath \.githooks/?\s*", text, re.IGNORECASE):
         return None

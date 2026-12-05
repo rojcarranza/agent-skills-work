@@ -100,8 +100,7 @@ class ScratchProject(unittest.TestCase):
         self.assertEqual(code, 0, out)
         git(self.work, "switch", "-q", "develop")
         git(self.work, "merge", "-q", "--ff-only", "chore/PROJ-2-work-baseline")
-        # Bitbucket merges the setup pull request; the hook refuses a direct push to develop.
-        git(self.work, "push", "--no-verify", "-q", "origin", "develop")
+        git(self.work, "push", "-q", "origin", "develop")
 
     def branch(self, name):
         git(self.work, "switch", "-q", "-c", name)
@@ -281,10 +280,43 @@ class TestHookInMavenProject(ScratchProject):
         self.assertEqual(self.push("feature/PROJ-9-long")[0], 0)
 
 
-    def test_the_derived_maven_command_tolerates_modules_without_the_picked_class(self):
+    def test_the_generated_profile_picker_command_tolerates_modules_without_the_picked_class(self):
         self.applied()
         run = json.loads((self.work / ".baseline" / "profile.json").read_text())["picker"]["run"]
         self.assertIn("-Dsurefire.failIfNoSpecifiedTests=false", run)
+
+
+class TestBranchNames(ScratchProject):
+    """Release and hotfix branches named with a version, and the default branch, pass the hook's branch rule."""
+
+    def setUp(self):
+        super().setUp()
+        self.applied()
+
+    def test_versioned_release_and_hotfix_branches_reach_the_remote(self):
+        for name in ("release/1.4.0", "hotfix/1.4.1", "release/2.0.0-rc.1"):
+            with self.subTest(branch=name):
+                git(self.work, "switch", "-q", "-c", name, "develop")
+                code, err = self.push(name)
+                self.assertEqual(code, 0, err)
+                self.assertTrue(self.on_remote(name))
+
+    def test_the_default_branch_reaches_the_remote(self):
+        self.write("app/extra.py", "VALUE = 1\n")
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-qm", "PROJ-2 back-merge")
+        code, err = self.push("develop")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(git(self.work, "rev-parse", "HEAD").stdout, git(self.work, "rev-parse", "origin/develop").stdout)
+
+    def test_a_release_without_a_version_and_a_feature_with_one_are_refused(self):
+        for name in ("release/foo", "feature/1.4.0"):
+            with self.subTest(branch=name):
+                git(self.work, "switch", "-q", "-c", name, "develop")
+                code, err = self.push(name)
+                self.assertNotEqual(code, 0)
+                self.assertIn("release/<version>", err)
+                self.assertFalse(self.on_remote(name))
 
 
 class TestBambooRunsTheSameChecks(ScratchProject):
@@ -446,7 +478,8 @@ class TestCopilotGuard(unittest.TestCase):
                         "git config --unset core.hooksPath", "GIT_CONFIG_KEY_0=core.hooksPath git push",
                         'bash -c "git push --no-verify"', "git status && git push -f", "git.exe push --no-verify", "/usr/bin/git push --no-verify",
                         "git config --get core.hooksPath; git config core.hooksPath /tmp/x",
-                        "git config core.hooksPath /tmp/x # --get", "git config core.hooksPath /tmp/x --get"):
+                        "git config core.hooksPath /tmp/x # --get", "git config core.hooksPath /tmp/x --get",
+                        "git push origin feature/PROJ-1-x \\\n  --no-verify", "git push origin x `\r\n  --force"):
             with self.subTest(command=command):
                 code, out = self.run_guard(command)
                 self.assertEqual(code, 2)
@@ -485,13 +518,19 @@ class TestCopilotGuard(unittest.TestCase):
                              check=False, capture_output=True, text=True)
         self.assertEqual((run.returncode, run.stdout), (0, ""))
 
-    def test_hook_file_runs_the_guard_on_both_shells(self):
+    def test_hook_file_command_refuses_a_skipped_hook_from_the_project_root(self):
         hooks = json.loads(subprocess.run(
             [sys.executable, "-c", "import sys; sys.path.insert(0, {!r}); from worklib import apply; print(apply.hook_json("
              "'.github/skills/roj-work-baseline'))".format(str(SKILL / "scripts"))], check=False, capture_output=True, text=True).stdout)
         (entry,) = hooks["hooks"]["PreToolUse"]
-        self.assertEqual(entry["command"], "python3 .github/skills/roj-work-baseline/scripts/guard.py")
-        self.assertEqual(entry["windows"], "python .github/skills/roj-work-baseline/scripts/guard.py")
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        shutil.copytree(SKILL, root / ".github" / "skills" / "roj-work-baseline", ignore=shutil.ignore_patterns("__pycache__"))
+        payload = json.dumps({"tool_name": "run_in_terminal", "tool_input": {"command": "git push --no-verify"}})
+        run = subprocess.run(entry["windows" if os.name == "nt" else "command"], shell=True, cwd=str(root), input=payload,
+                             check=False, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 2, run.stderr)
+        self.assertEqual(json.loads(run.stdout)["hookSpecificOutput"]["permissionDecision"], "deny")
 
 
 class TestPinnedEngine(unittest.TestCase):
