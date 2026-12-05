@@ -13,6 +13,7 @@ import sys
 GIT = re.compile(r"(?<![\w.-])git(?:\.exe)?(?![\w.-])")
 SEPARATORS = re.compile(r"[;&|\n)`]")
 # Options git takes before the subcommand, with the number of words they consume.
+ALIAS = re.compile(r"(?<![\w.-])alias\.[\w.-]+(?:\s*=\s*|\s+)([^;&|\n)`]*)", re.IGNORECASE)
 GLOBAL_WITH_VALUE = {"-c", "-C", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
 
 
@@ -109,6 +110,15 @@ def _refusal(text, depth):
     outside = re.sub(r"(?<![\w.-])git(?:\.exe)?\s+config\b[^;&|\n)`]*", " ", text)
     if "core.hookspath" in outside.lower():
         return "changing core.hooksPath would turn off the pre-push hook"
+    # An alias runs its value as a git subcommand, or as a shell command when it starts with !.
+    for value in ALIAS.findall(text):
+        alias = words(value)
+        if alias and alias[0].startswith("!"):
+            reason = _refusal(" ".join([alias[0][1:]] + alias[1:]), depth)
+        else:
+            reason = check_span(" ".join(alias))
+        if reason:
+            return reason
     for match in GIT.finditer(text):
         span = SEPARATORS.split(text[match.end():], 1)[0]
         reason = check_span(span)

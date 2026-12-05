@@ -498,6 +498,9 @@ class TestCopilotGuard(unittest.TestCase):
                         "git config --get core.hooksPath; git config core.hooksPath /tmp/x",
                         "git config core.hooksPath /tmp/x # --get", "git config core.hooksPath /tmp/x --get",
                         "git push origin feature/PROJ-1-x \\\n  --no-verify", "git push origin x `\r\n  --force",
+                        'git config alias.p "push --no-verify" && git p', "git config --global alias.p 'push -f'",
+                        "git -c alias.p='push --no-verify' p", 'git -c "alias.p=push --force" p',
+                        "git config alias.p '!sh -c \"git push --no-verify\"'", "git config set ALIAS.p push --mirror",
                         "git config --get alias.x `\nGIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git push`",
                         ("git config --get alias.x C:\\\n$env:GIT_CONFIG_KEY_0='core.hooksPath'\n$env:GIT_CONFIG_COUNT=1\n"
                          "$env:GIT_CONFIG_VALUE_0='/dev/null'\ngit push")):
@@ -511,7 +514,8 @@ class TestCopilotGuard(unittest.TestCase):
     def test_ordinary_commands_are_allowed(self):
         for command in ("git push", "git push -u origin feature/PROJ-1-x", "git push --follow-tags",
                         "git push -n origin x", "git config core.hooksPath .githooks", "git config --get core.hooksPath",
-                        "git status", "git commit -m fix --no-verify", "ls -la", "mvn -B test"):
+                        "git status", "git commit -m fix --no-verify", "git config alias.st status",
+                        "git -c alias.p=push p", "ls -la", "mvn -B test"):
             with self.subTest(command=command):
                 self.assertEqual(self.run_guard(command), (0, ""))
 
