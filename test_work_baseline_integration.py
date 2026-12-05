@@ -448,13 +448,14 @@ class TestApply(ScratchProject):
         profile = json.loads((self.work / ".baseline" / "profile.json").read_text())
         self.assertEqual(profile["branch_prefixes"], ["bugfix"])
 
-    def test_apply_keeps_release_and_hotfix_prefixes_named_with_a_version(self):
-        for name in ("feature/PROJ-51-login", "release/1.4.0", "hotfix/1.4.1"):
-            git(self.work, "push", "-q", "origin", "develop:refs/heads/" + name)
+    def test_a_versioned_release_reaches_the_remote_when_no_release_branch_was_there(self):
+        # The project owner chose that release/<version> passes, whatever prefixes the remote already uses.
+        git(self.work, "push", "-q", "origin", "develop:refs/heads/feature/PROJ-51-login")
         git(self.work, "fetch", "-q", "origin")
         self.assertEqual(self.program("apply", "--key", "PROJ-2")[0], 0)
-        profile = json.loads((self.work / ".baseline" / "profile.json").read_text())
-        self.assertEqual(sorted(profile["branch_prefixes"]), ["feature", "hotfix", "release"])
+        git(self.work, "switch", "-q", "-c", "release/1.5.0")
+        code, err = self.push("release/1.5.0")
+        self.assertEqual(code, 0, err)
 
     def test_apply_keeps_the_default_prefixes_when_only_a_versioned_release_is_on_the_remote(self):
         git(self.work, "push", "-q", "origin", "develop:refs/heads/release/1.4.0")

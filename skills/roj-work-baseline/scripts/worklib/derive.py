@@ -8,7 +8,7 @@ from pathlib import Path
 
 from baselinelib.project import git
 
-from .common import KEY, PYTHON_ENV, VERSION, VERSIONED, program_command
+from .common import KEY, PYTHON_ENV, program_command
 
 LANGUAGE_BY_SUFFIX = {".java": "java", ".py": "python", ".sh": "shell", ".bash": "shell", ".go": "go",
                       ".ts": "javascript", ".tsx": "javascript", ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript"}
@@ -70,19 +70,14 @@ def default_branch(project):
 
 
 def prefixes_in_use(project):
-    """Prefixes of the remote branches that already carry a Jira key, in order of use, then release and hotfix
-    when a branch carries a version under them; none when no branch carries a key, so the defaults stay."""
+    """Prefixes of the remote branches that already carry a Jira key, in order of use."""
     names = git(project.root, "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin", check=False).stdout.splitlines()
-    counts, versioned = {}, set()
+    counts = {}
     for name in names:
         m = re.fullmatch(rf"origin/([a-z]+)/{KEY}.*", name)
         if m:
             counts[m.group(1)] = counts.get(m.group(1), 0) + 1
-        m = re.fullmatch(rf"origin/({'|'.join(VERSIONED)})/{VERSION}", name)
-        if m:
-            versioned.add(m.group(1))
-    keyed = [p for p, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
-    return keyed + sorted(versioned - set(keyed)) if keyed else []
+    return [p for p, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
 
 
 def defaults(project, skill):

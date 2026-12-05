@@ -48,10 +48,7 @@ VERSIONED = ("release", "hotfix")
 
 def branch_pattern(project, rules):
     prefixes = branch_prefixes(project, rules)
-    named = r"(?:{})/{}[-._a-zA-Z0-9]*".format("|".join(prefixes), KEY)
-    versioned = [p for p in prefixes if p in VERSIONED]
-    if versioned:
-        named += r"|(?:{})/{}".format("|".join(versioned), VERSION)
+    named = r"(?:{})/{}[-._a-zA-Z0-9]*|(?:{})/{}".format("|".join(prefixes), KEY, "|".join(VERSIONED), VERSION)
     default = project.profile().get("default_branch")
     if isinstance(default, str) and default:
         named += "|" + re.escape(default)
@@ -65,7 +62,4 @@ def branch_problem(project, rules, branch):
     prefixes = branch_prefixes(project, rules)
     message = "branch '{}' must be named <prefix>/<JIRA-KEY>-<topic> with a prefix of {}, such as {}/PROJ-123-short-topic".format(
         branch, ", ".join(prefixes), prefixes[0])
-    versioned = [p for p in prefixes if p in VERSIONED]
-    if versioned:
-        message += ", or {}, such as {}/1.4.0".format(" or ".join(p + "/<version>" for p in versioned), versioned[0])
-    return message
+    return message + ", or release/<version> or hotfix/<version>, such as release/1.4.0"

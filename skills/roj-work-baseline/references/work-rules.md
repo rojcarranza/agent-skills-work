@@ -24,7 +24,7 @@ Sixteen rules: eight as the baseline has them, eight rebuilt for Bitbucket, Bamb
 | 5 | Agent cannot skip the hook | `.github/hooks/work-baseline.json` runs `guard.py` before each Copilot agent tool call and refuses `--no-verify`, a force push and a hook-path override. |
 | 6 | Secrets never committed | The baseline's scanner, in the hook and in Bamboo. `.env` files are ignored. Bitbucket's own secret scanning only reports after a push. |
 | 7 | No code file over 1,000 lines | A warning from 900. Files that are long today are listed in `.baseline-long-files` and may only shrink. |
-| 8 | Jira key first | The branch is `<prefix>/<KEY>-<topic>` under the project's own Bitbucket prefix, and the pull request title starts with the key. A `release` or `hotfix` branch may instead carry a version (`release/1.4.0`, `hotfix/1.4.1`, `release/2.0.0-rc.1`) when that prefix is in `branch_prefixes`, and the default branch itself passes, since Bitbucket's branch permissions guard it. |
+| 8 | Jira key first | The branch is `<prefix>/<KEY>-<topic>` under the project's own Bitbucket prefix, and the pull request title starts with the key. A `release` or `hotfix` branch may instead carry a version (`release/1.4.0`, `hotfix/1.4.1`, `release/2.0.0-rc.1`) whatever `branch_prefixes` holds, and the default branch itself passes, since Bitbucket's branch permissions guard it. |
 | 9 | Bitbucket settings | Read only, by a later check. Until then a repository admin confirms the default branch needs a pull request, a passing Bamboo build and approvals. |
 | 10 | Secrets in the team's store | The profile names the store, and the work block names it. |
 | 11 | Tests and lint in the gate | The fast part runs in the hook, the same commands run in a Bamboo plan. The program prints the Bamboo task and never edits Bamboo Specs. |
@@ -63,7 +63,7 @@ Apply writes what the files show, and the skill asks for the rest.
 
 Git runs the hook before a push leaves the computer, in this order.
 
-1. The branch name matches the prefix and Jira key pattern, is `release/<version>` or `hotfix/<version>` when that prefix is in `branch_prefixes`, or is the default branch.
+1. The branch name matches the prefix and Jira key pattern, is `release/<version>` or `hotfix/<version>`, or is the default branch.
    Tags and deleted branches are not checked.
 2. The hook checks out a clean copy of exactly the pushed commit in a temporary folder, so uncommitted edits and untracked files never count, and removes it afterwards.
 3. In that copy, lint: every lint step, the baseline's searches, the size check and the secret scan.
