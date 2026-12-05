@@ -91,10 +91,20 @@ def _config_reason(args):
 
 
 def refusal(text, depth=0):
-    text = re.sub(r"[\\`]\r?\n", " ", text)
+    # A backslash continues a line in bash and a backtick in PowerShell, but each is literal or opens a
+    # command substitution in the other shell, so the command is judged both as written and joined.
+    joined = re.sub(r"[\\`]\r?\n", " ", text)
     # Turning the hook on, with the folder the project commits, is the one change allowed.
-    if re.fullmatch(r"\s*git config core\.hooksPath \.githooks/?\s*", text, re.IGNORECASE):
+    if re.fullmatch(r"\s*git config core\.hooksPath \.githooks/?\s*", joined, re.IGNORECASE):
         return None
+    for form in dict.fromkeys((text, joined)):
+        reason = _refusal(form, depth)
+        if reason:
+            return reason
+    return None
+
+
+def _refusal(text, depth):
     # Outside a git config command, as in an environment setting or a script line, any mention is refused.
     outside = re.sub(r"(?<![\w.-])git(?:\.exe)?\s+config\b[^;&|\n)`]*", " ", text)
     if "core.hookspath" in outside.lower():

@@ -497,7 +497,10 @@ class TestCopilotGuard(unittest.TestCase):
                         'bash -c "git push --no-verify"', "git status && git push -f", "git.exe push --no-verify", "/usr/bin/git push --no-verify",
                         "git config --get core.hooksPath; git config core.hooksPath /tmp/x",
                         "git config core.hooksPath /tmp/x # --get", "git config core.hooksPath /tmp/x --get",
-                        "git push origin feature/PROJ-1-x \\\n  --no-verify", "git push origin x `\r\n  --force"):
+                        "git push origin feature/PROJ-1-x \\\n  --no-verify", "git push origin x `\r\n  --force",
+                        "git config --get alias.x `\nGIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git push`",
+                        ("git config --get alias.x C:\\\n$env:GIT_CONFIG_KEY_0='core.hooksPath'\n$env:GIT_CONFIG_COUNT=1\n"
+                         "$env:GIT_CONFIG_VALUE_0='/dev/null'\ngit push")):
             with self.subTest(command=command):
                 code, out = self.run_guard(command)
                 self.assertEqual(code, 2)
