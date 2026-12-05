@@ -21,7 +21,7 @@ Sixteen rules: eight as the baseline has them, eight rebuilt for Bitbucket, Bamb
 | 1 | One rule file | `AGENTS.md` only, with a marked work block. Copilot reads it in VS Code and JetBrains. No `CLAUDE.md`. Text in `.github/copilot-instructions.md` stops the setup until the team decides. |
 | 2 | Rule file stays small | A warning above 1,200 words, a gap above 1,500, and every path it names must exist. |
 | 4 | Push hook | `.githooks/pre-push` is the gate: branch name, lint, size, secret scan and the picked tests. |
-| 5 | Agent cannot skip the hook | `.github/hooks/work-baseline.json` runs `guard.py` before each Copilot agent tool call and refuses `--no-verify`, a force push and a hook-path override. |
+| 5 | Agent cannot skip the hook | `.github/hooks/work-baseline.json` runs `guard.py` before each Copilot agent tool call and refuses `--no-verify`, a force push, a hook-path override and a git alias the command defines for push. |
 | 6 | Secrets never committed | The baseline's scanner, in the hook and in Bamboo. `.env` files are ignored. Bitbucket's own secret scanning only reports after a push. |
 | 7 | No code file over 1,000 lines | A warning from 900. Files that are long today are listed in `.baseline-long-files` and may only shrink. |
 | 8 | Jira key first | The branch is `<prefix>/<KEY>-<topic>` under the project's own Bitbucket prefix, and the pull request title starts with the key. A `release` or `hotfix` branch may instead carry a version (`release/1.4.0`, `hotfix/1.4.1`, `release/2.0.0-rc.1`) whatever `branch_prefixes` holds, and the default branch itself passes, since Bitbucket's branch permissions guard it. |
@@ -80,6 +80,7 @@ A secret is reported by file, line and pattern name, never by value.
 - The Copilot agent hook works in Copilot Chat's agent mode, is in preview and depends on the editor's policy.
   It reads only the terminal command of a tool call (a field named `command`), so a file edit that mentions these commands passes, and an editor that names the field differently goes unchecked.
   A person at a terminal is stopped by the pre-push hook and Bamboo, not by the guard.
+  An alias already in someone's own git config is invisible to the guard; the pre-push hook and Bamboo still hold there.
 - The program needs Python 3.9 or newer, as `python3` or `python`.
   It exports the interpreter it runs under as `WORK_BASELINE_PYTHON`, and the derived test commands use it, so a Git Bash with only `python` still runs the picked tests.
   The test picker never swaps `python3` for `python` in a command someone wrote into the profile: name a Python that Git Bash finds, or use the variable.

@@ -2,8 +2,8 @@
 """Copilot agent pre-tool hook: refuse a push that skips the pre-push hook.
 
 Copilot Chat's agent mode runs this before each tool call and sends the call as JSON on stdin.
-A terminal command that pushes with --no-verify, forces a push or changes core.hooksPath is
-refused with exit code 2 and a deny decision on stdout; anything else is allowed.
+A terminal command that pushes with --no-verify, forces a push, changes core.hooksPath or defines
+a git alias that could hide such a push is refused with exit code 2 and a deny decision on stdout; anything else is allowed.
 Python 3.9 or newer, standard library only.
 """
 import json
