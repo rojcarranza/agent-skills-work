@@ -12,8 +12,11 @@ import sys
 
 GIT = re.compile(r"(?<![\w.-])git(?:\.exe)?(?![\w.-])")
 SEPARATORS = re.compile(r"[;&|\n)`]")
-# Options git takes before the subcommand, with the number of words they consume.
+# A git alias defined in the command, with the text that follows its name.
 ALIAS = re.compile(r"(?<![\w.-])alias\.[\w.-]+(?:\s*=\s*|\s+)([^;&|\n)`]*)", re.IGNORECASE)
+# A git alias whose value comes from an environment variable.
+ENV_ALIAS = re.compile(r"(?:GIT_CONFIG_KEY_\w*|--config-env)\W*alias\.", re.IGNORECASE)
+# Options git takes before the subcommand, with the number of words they consume.
 GLOBAL_WITH_VALUE = {"-c", "-C", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
 
 
@@ -111,8 +114,13 @@ def _refusal(text, depth):
     if "core.hookspath" in outside.lower():
         return "changing core.hooksPath would turn off the pre-push hook"
     # An alias runs its value as a git subcommand, or as a shell command when it starts with !.
+    unreadable = "a git alias whose value comes from a variable could hide a push that skips the pre-push hook"
+    if ENV_ALIAS.search(text):
+        return unreadable
     for value in ALIAS.findall(text):
         alias = words(value)
+        if re.search(r"[$%]", value):
+            return unreadable
         if alias and alias[0].startswith("!"):
             reason = _refusal(" ".join([alias[0][1:]] + alias[1:]), depth)
         else:

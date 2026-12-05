@@ -501,6 +501,10 @@ class TestCopilotGuard(unittest.TestCase):
                         'git config alias.p "push --no-verify" && git p', "git config --global alias.p 'push -f'",
                         "git -c alias.p='push --no-verify' p", 'git -c "alias.p=push --force" p',
                         "git config alias.p '!sh -c \"git push --no-verify\"'", "git config set ALIAS.p push --mirror",
+                        'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=alias.p GIT_CONFIG_VALUE_0="push --no-verify" git p',
+                        "X='push -f' git --config-env=alias.p=X p", "X='push -f' git --config-env alias.p=X p",
+                        "$env:GIT_CONFIG_COUNT=1; $env:GIT_CONFIG_KEY_0='alias.p'; $env:GIT_CONFIG_VALUE_0='push -f'; git p",
+                        'X="push --no-verify"; git config alias.p "$X" && git p',
                         "git config --get alias.x `\nGIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git push`",
                         ("git config --get alias.x C:\\\n$env:GIT_CONFIG_KEY_0='core.hooksPath'\n$env:GIT_CONFIG_COUNT=1\n"
                          "$env:GIT_CONFIG_VALUE_0='/dev/null'\ngit push")):
