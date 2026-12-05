@@ -448,6 +448,14 @@ class TestApply(ScratchProject):
         profile = json.loads((self.work / ".baseline" / "profile.json").read_text())
         self.assertEqual(profile["branch_prefixes"], ["bugfix"])
 
+    def test_apply_keeps_release_and_hotfix_prefixes_named_with_a_version(self):
+        for name in ("feature/PROJ-51-login", "release/1.4.0", "hotfix/1.4.1"):
+            git(self.work, "push", "-q", "origin", "develop:refs/heads/" + name)
+        git(self.work, "fetch", "-q", "origin")
+        self.assertEqual(self.program("apply", "--key", "PROJ-2")[0], 0)
+        profile = json.loads((self.work / ".baseline" / "profile.json").read_text())
+        self.assertEqual(sorted(profile["branch_prefixes"]), ["feature", "hotfix", "release"])
+
     def test_check_lists_one_line_per_work_rule(self):
         self.applied()
         code, out = self.program("check")
