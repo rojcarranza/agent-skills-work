@@ -80,7 +80,7 @@ A secret is reported by file, line and pattern name, never by value.
 - The Copilot agent hook works in Copilot Chat's agent mode, is in preview and depends on the editor's policy.
   It reads only the terminal command of a tool call (a field named `command`), so a file edit that mentions these commands passes, and an editor that names the field differently goes unchecked.
   A person at a terminal is stopped by the pre-push hook and Bamboo, not by the guard.
-  An alias already in someone's own git config is invisible to the guard; the pre-push hook and Bamboo still hold there.
+  The guard reads command text, so it misses an alias already in someone's own git config, an option held in a variable (`git push $X`) and a word split by quotes (`git pu""sh`); a push made that way can skip the pre-push hook, and Bamboo still runs the same checks on the pushed branch.
 - The program needs Python 3.9 or newer, as `python3` or `python`.
   It exports the interpreter it runs under as `WORK_BASELINE_PYTHON`, and the derived test commands use it, so a Git Bash with only `python` still runs the picked tests.
   The test picker never swaps `python3` for `python` in a command someone wrote into the profile: name a Python that Git Bash finds, or use the variable.
