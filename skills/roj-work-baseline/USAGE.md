@@ -8,7 +8,7 @@ No AI step runs in any check: the checks are a program.
 ## What you get
 
 - `AGENTS.md` with a short, marked work block: the rules, the quick check and the team's secret store.
-- `.githooks/pre-push`: refuses a push whose branch name has no Jira key, a new code file over 1,000 lines, a planted secret, a new lint finding, or a failing test among the ones the change reaches.
+- `.githooks/pre-push`: refuses a push whose branch name has no Jira key (a versioned `release/1.4.0` or `hotfix/1.4.1` and the default branch itself pass), a new code file over 1,000 lines, a planted secret, a new lint finding, or a failing test among the ones the change reaches.
 - `.github/hooks/work-baseline.json`: stops a Copilot agent from pushing with `--no-verify`, force pushing or changing the hook path.
 - `.gitattributes` line: keeps the hook's line endings LF, so it runs in Git Bash.
 - `.baseline/profile.json`: the facts about this project the checks read.
@@ -65,7 +65,7 @@ A second `apply` changes nothing.
   Move the text into `AGENTS.md` or delete it, then run again.
 - `apply` stops on a dirty tree: commit or stash your changes first.
 - The hook says no Python was found: install Python 3.9 or newer so `python3` or `python` works in Git Bash.
-- The hook refuses a branch: rename it to `<prefix>/PROJ-123-topic`, using a prefix the project already uses, with `git branch -m`.
+- The hook refuses a branch: rename it to `<prefix>/PROJ-123-topic`, using a prefix the project already uses, or to `release/<version>` or `hotfix/<version>`, with `git branch -m`.
 - A finding that was there before: `python3 .github/skills/roj-work-baseline/scripts/work_baseline.py lint` lists it.
   Fix it, or keep it on the known list and let the list shrink.
 - Windows: use Git Bash.
