@@ -68,6 +68,8 @@ A second `apply` changes nothing.
   Move the text into `AGENTS.md` or delete it, then run again.
 - `apply` stops on a dirty tree: commit or stash your changes first.
 - The hook says no Python was found: install Python 3.9 or newer so `python3` or `python` works in Git Bash.
+- Every Copilot agent step is refused: the agent hook could not start Python, and a failed start denies the call.
+  Make `python` work in PowerShell on Windows, or `python3` or `python` elsewhere.
 - The hook refuses a branch: rename it to `<prefix>/PROJ-123-topic`, using a prefix the project already uses, or to `release/<version>` or `hotfix/<version>`, with `git branch -m`.
 - A finding that was there before: `python3 .github/skills/roj-work-baseline/scripts/work_baseline.py lint` lists it.
   Fix it, or keep it on the known list and let the list shrink.

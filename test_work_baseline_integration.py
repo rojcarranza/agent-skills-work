@@ -670,7 +670,9 @@ class TestCopilotGuard(unittest.TestCase):
         run = subprocess.run(entry["powershell" if os.name == "nt" else "bash"], shell=True, cwd=str(root), input=payload,
                              check=False, capture_output=True, text=True)
         self.assertEqual(run.returncode, 2, run.stderr)
-        self.assertEqual(json.loads(run.stdout)["hookSpecificOutput"]["permissionDecision"], "deny")
+        out = json.loads(run.stdout)
+        self.assertEqual((out["permissionDecision"], out["hookSpecificOutput"]["permissionDecision"]), ("deny", "deny"))
+        self.assertIn("pre-push hook", out["permissionDecisionReason"])
 
 
 class TestPinnedEngine(unittest.TestCase):
