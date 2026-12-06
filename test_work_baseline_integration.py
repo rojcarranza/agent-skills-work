@@ -564,6 +564,23 @@ class TestApply(ScratchProject):
         self.assertRegex(out, r"PASS\s+5 agent-no-push")
 
 
+@unittest.skipUnless(shutil.which("uv"), "needs uv to fetch the oldest Python the skill accepts")
+class TestOldestPython(unittest.TestCase):
+    """USAGE.md and the hooks accept Python 3.9; the gate runs 3.12, which accepts syntax 3.9 rejects."""
+
+    def test_every_script_compiles_and_the_program_starts_under_python_3_9(self):
+        scripts = SKILL / "scripts"
+        base = ["uv", "run", "--no-project", "--python", "3.9", "python", "-B"]
+        with tempfile.TemporaryDirectory() as scratch:
+            source = Path(scratch) / "check_syntax.py"
+            source.write_text("import pathlib, sys\nfor path in sorted(pathlib.Path(sys.argv[1]).rglob('*.py')):\n"
+                              "    compile(path.read_text('utf-8'), str(path), 'exec')\n")
+            compiled = subprocess.run([*base, str(source), str(scripts)], capture_output=True, text=True)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            started = subprocess.run([*base, str(scripts / "work_baseline.py"), "--help"], capture_output=True, text=True)
+            self.assertEqual(started.returncode, 0, started.stderr)
+
+
 GUARD = SKILL / "scripts" / "guard.py"
 
 

@@ -63,7 +63,7 @@ Apply writes what the files show, and the skill asks for the rest.
 
 Git runs the hook before a push leaves the computer, in this order.
 
-0. `commit-msg` runs at each commit and refuses a first line that does not start with a Jira key and a word.
+0. `commit-msg` runs at each commit and refuses a first line that does not start with a Jira key followed by some text.
    It needs only git and Python, so it works in a terminal, in VS Code and in JetBrains, with or without Copilot.
 1. The branch name matches the prefix and Jira key pattern, is `release/<version>` or `hotfix/<version>`, or is the default branch.
    Tags and deleted branches are not checked.

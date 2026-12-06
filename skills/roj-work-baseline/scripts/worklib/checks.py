@@ -174,7 +174,8 @@ def _tests_lint(p):
     plan = p.profile().get("bamboo_plan")
     if isinstance(plan, str) and plan.strip():
         return PASS, f"Bamboo plan {plan} is named; it lives outside the project, so confirm it runs: {' && '.join(bamboo_task(p))}"
-    return GAP, f"no Bamboo task runs the checks: add the task `{"` and `".join(bamboo_task(p))}`, then name the plan as bamboo_plan in the profile"
+    lines = "` and `".join(bamboo_task(p))
+    return GAP, f"no Bamboo task runs the checks: add the task `{lines}`, then name the plan as bamboo_plan in the profile"
 
 
 def _quick_check(p):
