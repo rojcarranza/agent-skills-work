@@ -166,7 +166,7 @@ class TestHook(ScratchProject):
 
     def commit_with_message(self, message, *flags):
         self.edits = getattr(self, "edits", 0) + 1
-        self.write("docs/notes.txt", "edit %d\n" % self.edits)
+        self.write("docs/notes.txt", f"edit {self.edits}\n")
         git(self.work, "add", "-A")
         return git(self.work, "commit", "-q", *flags, "-m", message, check=False)
 
@@ -578,9 +578,9 @@ class TestOldestPython(unittest.TestCase):
             source = Path(scratch) / "check_syntax.py"
             source.write_text("import pathlib, sys\nfor path in sorted(pathlib.Path(sys.argv[1]).rglob('*.py')):\n"
                               "    compile(path.read_text('utf-8'), str(path), 'exec')\n")
-            compiled = subprocess.run([*base, str(source), str(scripts)], capture_output=True, text=True)
+            compiled = subprocess.run([*base, str(source), str(scripts)], check=False, capture_output=True, text=True)
             self.assertEqual(compiled.returncode, 0, compiled.stderr)
-            started = subprocess.run([*base, str(scripts / "work_baseline.py"), "--help"], capture_output=True, text=True)
+            started = subprocess.run([*base, str(scripts / "work_baseline.py"), "--help"], check=False, capture_output=True, text=True)
             self.assertEqual(started.returncode, 0, started.stderr)
 
 

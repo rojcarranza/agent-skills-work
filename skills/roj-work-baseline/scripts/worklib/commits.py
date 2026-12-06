@@ -1,14 +1,13 @@
 """Commit messages start with a Jira key: the commit-msg hook, the pushed commits and the Bamboo check use this one rule."""
 import re
-import sys
 
 from baselinelib.project import UsageError, git
 
 from .common import KEY
 
-KEYS = r"{k}(?:\s*(?:/|,|&|\+)\s*{k})*".format(k=KEY)
+KEYS = KEY + r"(?:\s*(?:/|,|&|\+)\s*" + KEY + r")*"
 # The keys, then any separator the team likes (" - ", ": ", a space) and then any other character, so a bare key or a key and separators fails.
-SUBJECT = re.compile(r"{}(?![A-Za-z0-9])[\s:,./|-]*[^\s:,./|-]".format(KEYS))
+SUBJECT = re.compile(KEYS + r"(?![A-Za-z0-9])[\s:,./|-]*[^\s:,./|-]")
 # Subjects git or Bitbucket write themselves, and the ones git rebase --autosquash folds away.
 EXEMPT = re.compile(r'(?:Merge |Merged in |Revert "|(?:fixup|squash|amend)! )')
 EXAMPLE = 'such as "PROJ-123 - Add totals" or "PROJ-123 / PROJ-456: Add totals"'
@@ -19,7 +18,7 @@ def subject_problem(subject):
     """Why a commit subject is refused, or None."""
     if EXEMPT.match(subject) or SUBJECT.match(subject):
         return None
-    return "commit message '{}' must start with the Jira key, then what changed, {}".format(subject, EXAMPLE)
+    return f"commit message '{subject}' must start with the Jira key, then what changed, {EXAMPLE}"
 
 
 def message_problem(text):
