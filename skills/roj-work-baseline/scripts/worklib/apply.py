@@ -24,8 +24,9 @@ def hook_json(skill):
 
 
 PROFILE = ".baseline/profile.json"
-HOOK = ".githooks/pre-push"
-ATTRIBUTES = f"{HOOK} text eol=lf"
+HOOKS = ("pre-push", "commit-msg")
+HOOK_PATHS = tuple(".githooks/" + name for name in HOOKS)
+ATTRIBUTES = tuple(f"{path} text eol=lf" for path in HOOK_PATHS)
 
 
 def _tree_dirty(p):
@@ -58,12 +59,14 @@ def plan(p, skill):
         new = STARTER % p.root.name + new
     if new != agents:
         files["AGENTS.md"] = new
-    hook = (TEMPLATES / "pre-push").read_text()
-    if p.read(".githooks/pre-push") != hook:
-        files[".githooks/pre-push"] = hook
+    for name in HOOKS:
+        text = (TEMPLATES / name).read_text()
+        if p.read(".githooks/" + name) != text:
+            files[".githooks/" + name] = text
     attributes = p.read(".gitattributes") or ""
-    if ATTRIBUTES not in [x.strip() for x in attributes.splitlines()]:
-        files[".gitattributes"] = attributes + ("" if not attributes or attributes.endswith("\n") else "\n") + ATTRIBUTES + "\n"
+    lacking = [line for line in ATTRIBUTES if line not in [x.strip() for x in attributes.splitlines()]]
+    if lacking:
+        files[".gitattributes"] = attributes + ("" if not attributes or attributes.endswith("\n") else "\n") + "\n".join(lacking) + "\n"
     if p.read(HOOK_FILE) != hook_json(skill):
         files[HOOK_FILE] = hook_json(skill)
     ignore = p.read(".gitignore") or ""
@@ -131,8 +134,9 @@ def run(p, key, branch, out):
         _write(p, files)
         files.setdefault(PROFILE, "")
         git(p.root, "add", "--", *sorted(files))
-        if HOOK in files:
-            git(p.root, "add", "--chmod=+x", "--", HOOK)
+        for path in HOOK_PATHS:
+            if path in files:
+                git(p.root, "add", "--chmod=+x", "--", path)
         message = f"{key} chore: set the project up to the work baseline"
         result = subprocess.run(["git", "-C", str(p.root), "commit", "-q", "-m", message], check=False, capture_output=True, text=True)
         if result.returncode != 0:
@@ -159,7 +163,7 @@ def _write(p, files):
         path.parent.mkdir(parents=True, exist_ok=True)
         # A hook with CRLF line endings does not run under sh, so every file is written with LF.
         path.write_bytes(text.encode("utf-8"))
-        if rel == HOOK:
+        if rel in HOOK_PATHS:
             path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     p._profile = None
 

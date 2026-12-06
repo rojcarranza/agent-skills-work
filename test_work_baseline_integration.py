@@ -164,6 +164,54 @@ class TestHook(ScratchProject):
         self.assertIn("refused: tests failed", err)
         self.assertFalse(self.on_remote("feature/PROJ-5-break"))
 
+    def commit_with_message(self, message, *flags):
+        self.edits = getattr(self, "edits", 0) + 1
+        self.write("docs/notes.txt", "edit %d\n" % self.edits)
+        git(self.work, "add", "-A")
+        return git(self.work, "commit", "-q", *flags, "-m", message, check=False)
+
+    def test_the_captains_commit_message_formats_are_accepted(self):
+        """Intent: any text may follow the Jira key, as in 'LISA-1234 - Feature one' or 'LISA-1234 / LISA-4567: Feature One'."""
+        self.branch("feature/PROJ-12-messages")
+        for message in ("LISA-1234 - Feature one", "LISA-1234 / LISA-4567: Feature One", "PROJ-12 add totals",
+                        "PROJ-12: add totals", "PROJ-12, PROJ-13 add totals", "AB1-9 fix"):
+            run = self.commit_with_message(message)
+            self.assertEqual(run.returncode, 0, message + run.stderr)
+
+    def test_a_commit_message_without_a_jira_key_is_refused_at_commit_time(self):
+        self.branch("feature/PROJ-12-messages")
+        for message in ("add totals", "Add totals for PROJ-12", "PROJ-12", "proj-12 add totals", "PROJ-12-: ", "12 PROJ-12 add"):
+            run = self.commit_with_message(message)
+            self.assertNotEqual(run.returncode, 0, message)
+            self.assertIn("must start with the Jira key", run.stderr)
+
+    def test_git_and_bitbucket_written_subjects_are_not_refused(self):
+        self.branch("feature/PROJ-12-messages")
+        git(self.work, "commit", "--allow-empty", "-q", "-m", 'fixup! PROJ-1 initial project')
+        git(self.work, "commit", "--allow-empty", "-q", "-m", 'Revert "PROJ-1 initial project"')
+
+    def test_a_commit_made_without_the_commit_hook_is_refused_on_push(self):
+        """The pushed commits are read too, so a clone that skipped the commit-msg hook cannot push a bare message."""
+        self.branch("feature/PROJ-13-bare")
+        git(self.work, "config", "core.hooksPath", "/dev/null")
+        self.assertEqual(self.commit_with_message("add totals").returncode, 0)
+        git(self.work, "config", "core.hooksPath", ".githooks")
+        code, err = self.push("feature/PROJ-13-bare")
+        self.assertNotEqual(code, 0)
+        self.assertIn("'add totals' must start with the Jira key", err)
+        self.assertFalse(self.on_remote("feature/PROJ-13-bare"))
+
+    def test_only_the_new_commits_of_a_push_are_read(self):
+        """Older history without keys is not the pusher's to fix: a push adds only what the remote lacks."""
+        git(self.work, "config", "core.hooksPath", "/dev/null")
+        git(self.work, "commit", "--allow-empty", "-q", "-m", "old bare message")
+        git(self.work, "push", "-q", "--no-verify", "origin", "develop")
+        git(self.work, "config", "core.hooksPath", ".githooks")
+        self.branch("feature/PROJ-14-after")
+        self.assertEqual(self.commit_with_message("PROJ-14 add totals").returncode, 0)
+        code, err = self.push("feature/PROJ-14-after")
+        self.assertEqual(code, 0, err)
+
     def test_clean_branch_reaches_the_remote(self):
         self.branch("feature/PROJ-6-clean")
         self.write("app/calc.py", "def add(a, b):\n    return b + a\n")
@@ -345,7 +393,24 @@ class TestBambooRunsTheSameChecks(ScratchProject):
         self.assertEqual(code, 0)
         self.assertIn("%s lint" % ("python3 " + PROGRAM), out)
         self.assertIn("tests --base=origin/develop", out)
+        self.assertIn("commits --base=origin/develop", out)
         self.assertEqual(git(self.work, "status", "--porcelain").stdout, before)
+
+    def test_a_fresh_clone_fails_on_a_commit_message_without_a_jira_key(self):
+        self.applied()
+        self.branch("feature/PROJ-11-quiet")
+        self.write("app/calc.py", "def add(a, b):\n    return b + a\n")
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "--no-verify", "-qm", "reorder the sum")
+        git(self.work, "push", "--no-verify", "-q", "origin", "feature/PROJ-11-quiet")
+        clone = self.work.parent / "bamboo-agent"
+        subprocess.run(["git", "clone", "-q", "-b", "feature/PROJ-11-quiet", str(self.remote), str(clone)], check=True)
+        git(clone, "fetch", "-q", "origin", "develop")
+        code, out = self.program("commits", "--base=origin/develop", cwd=clone)
+        self.assertEqual(code, 1, out)
+        self.assertIn("'reorder the sum' must start with the Jira key", out)
+        git(clone, "switch", "-q", "develop")
+        self.assertEqual(self.program("commits", "--base=origin/develop", cwd=clone)[0], 0)
 
 
 class TestApply(ScratchProject):
@@ -356,7 +421,7 @@ class TestApply(ScratchProject):
         changed = git(self.work, "show", "--name-only", "--format=%s", "HEAD").stdout.split("\n")
         self.assertEqual(changed[0], "PROJ-2 chore: set the project up to the work baseline")
         self.assertEqual(sorted(f for f in changed[1:] if f), [
-            ".baseline-lint-known", ".baseline/profile.json", ".gitattributes", ".githooks/pre-push",
+            ".baseline-lint-known", ".baseline/profile.json", ".gitattributes", ".githooks/commit-msg", ".githooks/pre-push",
             ".github/hooks/work-baseline.json", ".gitignore", "AGENTS.md"])
         head = git(self.work, "rev-parse", "HEAD").stdout
         code, out = self.program("apply")

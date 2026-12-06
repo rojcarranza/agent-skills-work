@@ -8,7 +8,7 @@ from pathlib import Path
 from baselinelib import picker
 from baselinelib.project import Project, UsageError, git
 
-from . import lint_run
+from . import commits, lint_run
 from .common import branch_problem
 
 ZERO = "0" * 40
@@ -32,6 +32,15 @@ def run(project, lines, out):
         if problem:
             out("refused: " + problem)
             refused = True
+    for _, sha, ref, remote_sha in pushes:
+        if ref.startswith("refs/heads/") and sha != ZERO:
+            try:
+                found = commits.pushed(project, sha, remote_sha)
+            except UsageError as error:
+                found = [str(error)]
+            for line in found:
+                out("refused: " + line)
+            refused = refused or bool(found)
     if refused or not branches:
         return 1 if refused else 0
     for sha, ref in branches:

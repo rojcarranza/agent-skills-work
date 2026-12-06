@@ -49,7 +49,7 @@ Rules and profile keys are in `references/work-rules.md`, the Bamboo side in `re
    Keys are in `references/work-rules.md`.
 5. **Apply.**
    Run `python3 <skill>/scripts/work_baseline.py apply --key PROJ-123`.
-   It writes `AGENTS.md` (the work block), `.githooks/pre-push`, `.github/hooks/work-baseline.json`, `.gitattributes` (the hook keeps LF line endings), `.baseline/profile.json`, the two lists of today's findings and `.env` in `.gitignore`, then commits them on a new branch and turns the hook on in this clone.
+   It writes `AGENTS.md` (the work block), `.githooks/pre-push`, `.githooks/commit-msg`, `.github/hooks/work-baseline.json`, `.gitattributes` (the hook keeps LF line endings), `.baseline/profile.json`, the two lists of today's findings and `.env` in `.gitignore`, then commits them on a new branch and turns the hook on in this clone.
    A second run changes nothing.
    A stop, such as a dirty working copy, is printed in plain words: read it, fix it, run again.
 6. **Tailor.**
@@ -62,6 +62,7 @@ Rules and profile keys are in `references/work-rules.md`, the Bamboo side in `re
    Never edit Bamboo Specs: a Specs change is a pipeline change for the team.
 8. **Hand over.**
    Say what changed and what is left for the user:
+   - start each commit message with a Jira key (`PROJ-123 - Add totals`); the commit-msg hook checks it, in Copilot Chat's commit box too;
    - push the branch with a plain `git push`; the hook runs the checks first;
    - open the Bitbucket pull request titled `PROJ-123 chore: set the project up to the work baseline`;
    - add the Bamboo task and name the plans in the profile;

@@ -29,10 +29,10 @@ def program_command(project, python="python3"):
 
 
 def bamboo_task(project):
-    """The two lines of the Bamboo Script task; bamboo.md documents the same form."""
+    """The three lines of the Bamboo Script task; bamboo.md documents the same form."""
     program = program_command(project)
     base = project.profile().get("default_branch") or "develop"
-    return [f"{program} lint", f"{program} tests --base=origin/{base}"]
+    return [f"{program} lint", f"{program} tests --base=origin/{base}", f"{program} commits --base=origin/{base}"]
 
 
 def branch_prefixes(project, rules):

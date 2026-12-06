@@ -8,7 +8,9 @@ No AI step runs in any check: the checks are a program.
 ## What you get
 
 - `AGENTS.md` with a short, marked work block: the rules, the quick check and the team's secret store.
-- `.githooks/pre-push`: refuses a push whose branch name has no Jira key (a versioned `release/1.4.0` or `hotfix/1.4.1` and the default branch itself pass), a new code file over 1,000 lines, a planted secret, a new lint finding, or a failing test among the ones the change reaches.
+- `.githooks/commit-msg`: refuses a commit whose first line does not start with a Jira key, such as `LISA-1234 - Feature one` or `LISA-1234 / LISA-4567: Feature One`.
+  Any format may follow the key. It runs in a terminal and in the editor's commit box, and needs no Copilot CLI.
+- `.githooks/pre-push`: refuses a push whose branch name has no Jira key, or whose new commits have none (a versioned `release/1.4.0` or `hotfix/1.4.1` and the default branch itself pass), a new code file over 1,000 lines, a planted secret, a new lint finding, or a failing test among the ones the change reaches.
 - `.github/hooks/work-baseline.json`: stops a Copilot agent from pushing with `--no-verify`, force pushing or changing the hook path.
 - `.gitattributes` line: keeps the hook's line endings LF, so it runs in Git Bash.
 - `.baseline/profile.json`: the facts about this project the checks read.

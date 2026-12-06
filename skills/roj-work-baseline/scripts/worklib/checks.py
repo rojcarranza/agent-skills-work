@@ -87,10 +87,15 @@ def _push_hook(p):
         return GAP, ".githooks/pre-push is not the roj-work-baseline hook"
     if not os.access(hook, os.X_OK):
         return GAP, ".githooks/pre-push is not executable"
+    message_hook = p.root / ".githooks" / "commit-msg"
+    if not message_hook.is_file() or "roj-work-baseline" not in message_hook.read_text():
+        return GAP, ".githooks/commit-msg missing: run apply"
+    if not os.access(message_hook, os.X_OK):
+        return GAP, ".githooks/commit-msg is not executable"
     path = git(p.root, "config", "--local", "core.hooksPath", check=False).stdout.strip()
     if path != ".githooks":
         return GAP, "core.hooksPath is not .githooks in this clone: run git config core.hooksPath .githooks"
-    return PASS, ".githooks/pre-push is set in this clone"
+    return PASS, ".githooks/pre-push and commit-msg are set in this clone"
 
 
 def _agent_no_push(p):
@@ -139,7 +144,7 @@ def _issue_first(p):
         prefixes = branch_prefixes(p, p.rules)
     except UsageError as error:
         return GAP, str(error)
-    return PASS, "rule in the block; the hook checks branch names with prefixes {}".format(", ".join(prefixes))
+    return PASS, "rule in the block; the hooks check commit messages and branch names with prefixes {}".format(", ".join(prefixes))
 
 
 def _bitbucket_settings(p):

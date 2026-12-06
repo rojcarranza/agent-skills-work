@@ -6,7 +6,7 @@ from pathlib import Path
 from baselinelib import picker, scan, size
 from baselinelib.project import Project, UsageError
 
-from . import apply, checks, doctor, lint_run, prepush
+from . import apply, checks, commits, doctor, lint_run, prepush
 from .common import (
     PYTHON_ENV,
     STATUS_GAP,
@@ -29,6 +29,9 @@ commands:
   scan [project]              the secret scanner; exit 1 on a suspected secret; never prints the value
   tests [--list] [--base=REF] [project]
                               run only the tests the change reaches, as the profile's picker block says
+  commits [--base=REF] [project]
+                              refuse commits since REF (the default branch) whose first line has no Jira key; merges are skipped
+  commitmsg FILE              the commit-msg hook's entry: refuse a message file that does not start with a Jira key
   bamboo [project]            print the Bamboo tasks to add; edits nothing
   doctor [project]            list the tools this computer needs as present or missing
   prepush REMOTE URL          the pre-push hook's entry; reads the pushed refs on stdin
@@ -37,7 +40,7 @@ project defaults to the current folder. Python 3.9 or newer.
 exit codes: 0 ok, 1 a gap or finding, 2 a usage error
 """
 LABELS = {STATUS_PASS: "PASS", STATUS_GAP: "GAP", STATUS_WARNING: "WARNING", STATUS_NOT_YET: "NOT YET"}
-OPTIONS = {"apply": ("--key", "--branch"), "tests": ("--list", "--base")}
+OPTIONS = {"apply": ("--key", "--branch"), "tests": ("--list", "--base"), "commits": ("--base",)}
 # The baseline's own messages name its program; here the program is this one.
 REWRITES = (("run baseline apply . to list today's", "run apply to list today's"), ("baseline lint --fix", "fixing the lines by hand"),
             ("run baseline apply . to lower the list", "run apply to lower the list"), ("baseline lint", "lint"),
@@ -50,6 +53,13 @@ def _words(out):
             line = line.replace(old, new)
         out(line)
     return say
+
+
+def _default_base(project):
+    name = project.profile().get("default_branch")
+    if not isinstance(name, str) or not name:
+        raise UsageError("name the base: commits --base=origin/develop")
+    return "origin/" + name
 
 
 def _parse(command, args):
@@ -89,6 +99,10 @@ def main(argv, out=print):
         if command == "prepush":
             project = Project(".")
             return prepush.main(project, lambda line: print(line, file=sys.stderr))
+        if command == "commitmsg":
+            if len(positional) != 1:
+                raise UsageError("commitmsg takes the commit message file")
+            return commits.commit_msg(positional[0], lambda line: print(line, file=sys.stderr))
         if len(positional) > 1:
             raise UsageError(f"{command} takes at most one project folder")
         project = Project(positional[0] if positional else ".")
@@ -126,6 +140,8 @@ def main(argv, out=print):
                 out("note: " + line)
             out(f"size: {len(long)} files over {project.rules['size_warn_line']} lines, {len(problems)} problems")
             return 1 if problems else 0
+        if command == "commits":
+            return commits.since(project, options.get("--base") or _default_base(project), say)
         if command == "bamboo":
             out("Add one Script task to each plan that builds a branch, before the build and test tasks:")
             for line in bamboo_task(project):

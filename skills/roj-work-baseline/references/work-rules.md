@@ -20,11 +20,11 @@ Sixteen rules: eight as the baseline has them, eight rebuilt for Bitbucket, Bamb
 | --- | --- | --- |
 | 1 | One rule file | `AGENTS.md` only, with a marked work block. Copilot reads it in VS Code and JetBrains. No `CLAUDE.md`. Text in `.github/copilot-instructions.md` stops the setup until the team decides. |
 | 2 | Rule file stays small | A warning above 1,200 words, a gap above 1,500, and every path it names must exist. |
-| 4 | Push hook | `.githooks/pre-push` is the gate: branch name, lint, size, secret scan and the picked tests. |
+| 4 | Push hook | `.githooks/pre-push` is the gate: branch name, the Jira key in each pushed commit message, lint, size, secret scan and the picked tests. `.githooks/commit-msg` refuses a bad message at commit time. |
 | 5 | Agent cannot skip the hook | `.github/hooks/work-baseline.json` runs `guard.py` before each Copilot agent tool call and refuses `--no-verify`, a force push, a hook-path override and a git alias the command defines for push. |
 | 6 | Secrets never committed | The baseline's scanner, in the hook and in Bamboo. `.env` files are ignored. Bitbucket's own secret scanning only reports after a push. |
 | 7 | No code file over 1,000 lines | A warning from 900. Files that are long today are listed in `.baseline-long-files` and may only shrink. |
-| 8 | Jira key first | The branch is `<prefix>/<KEY>-<topic>` under the project's own Bitbucket prefix, and the pull request title starts with the key. A `release` or `hotfix` branch may instead carry a version (`release/1.4.0`, `hotfix/1.4.1`, `release/2.0.0-rc.1`) whatever `branch_prefixes` holds, and the default branch itself passes, since Bitbucket's branch permissions guard it. |
+| 8 | Jira key first | The branch is `<prefix>/<KEY>-<topic>` under the project's own Bitbucket prefix, and the pull request title and every commit message start with the key, in any format after it (`LISA-1234 - Feature one`, `LISA-1234 / LISA-4567: Feature One`). Merge, revert and fixup commits pass. A `release` or `hotfix` branch may instead carry a version (`release/1.4.0`, `hotfix/1.4.1`, `release/2.0.0-rc.1`) whatever `branch_prefixes` holds, and the default branch itself passes, since Bitbucket's branch permissions guard it. |
 | 9 | Bitbucket settings | Read only, by a later check. Until then a repository admin confirms the default branch needs a pull request, a passing Bamboo build and approvals. |
 | 10 | Secrets in the team's store | The profile names the store, and the work block names it. |
 | 11 | Tests and lint in the gate | The fast part runs in the hook, the same commands run in a Bamboo plan. The program prints the Bamboo task and never edits Bamboo Specs. |
@@ -63,11 +63,15 @@ Apply writes what the files show, and the skill asks for the rest.
 
 Git runs the hook before a push leaves the computer, in this order.
 
+0. `commit-msg` runs at each commit and refuses a first line that does not start with a Jira key and a word.
+   It needs only git and Python, so it works in a terminal, in VS Code and in JetBrains, with or without Copilot.
 1. The branch name matches the prefix and Jira key pattern, is `release/<version>` or `hotfix/<version>`, or is the default branch.
    Tags and deleted branches are not checked.
-2. The hook checks out a clean copy of exactly the pushed commit in a temporary folder, so uncommitted edits and untracked files never count, and removes it afterwards.
-3. In that copy, lint: every lint step, the baseline's searches, the size check and the secret scan.
-4. In that copy, the tests the change reaches, inside the picker's time budget.
+2. Each commit the push adds (those the remote lacks, merges skipped) must have a Jira key at the start of its first line.
+   This catches a clone that never turned on `commit-msg`, and a commit made with `--no-verify`.
+3. The hook checks out a clean copy of exactly the pushed commit in a temporary folder, so uncommitted edits and untracked files never count, and removes it afterwards.
+4. In that copy, lint: every lint step, the baseline's searches, the size check and the secret scan.
+5. In that copy, the tests the change reaches, inside the picker's time budget.
    Ignored folders such as `target` are not in the copy, so a Maven build starts from scratch on each push.
 
 Any failure refuses the push and prints each finding with its file and line.

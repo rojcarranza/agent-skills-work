@@ -14,11 +14,12 @@ The program prints the tasks and never edits Bamboo Specs, because a Specs chang
 
 Add one Script task to the plan that builds branches and pull requests, before the build and test tasks.
 Run `python3 .github/skills/roj-work-baseline/scripts/work_baseline.py bamboo` to print it for the project.
-It has two lines:
+It has three lines:
 
 ```sh
 python3 .github/skills/roj-work-baseline/scripts/work_baseline.py lint
 python3 .github/skills/roj-work-baseline/scripts/work_baseline.py tests --base=origin/develop
+python3 .github/skills/roj-work-baseline/scripts/work_baseline.py commits --base=origin/develop
 ```
 
 - The agent needs Python 3.9 or newer, as `python3` or `python`.
@@ -44,6 +45,7 @@ tasks:
       scripts:
         - python3 .github/skills/roj-work-baseline/scripts/work_baseline.py lint
         - python3 .github/skills/roj-work-baseline/scripts/work_baseline.py tests --base=origin/develop
+        - python3 .github/skills/roj-work-baseline/scripts/work_baseline.py commits --base=origin/develop
 ```
 
 `check` finds the task in any Specs file that holds `work_baseline.py`.
