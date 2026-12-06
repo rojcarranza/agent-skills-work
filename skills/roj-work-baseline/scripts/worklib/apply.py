@@ -18,9 +18,11 @@ STARTER = "# %s - instructions for agents working in this repo\n\n"
 
 
 def hook_json(skill):
+    # "windows" is not a documented key in a hook file: bash and powershell are, and a bare command would run in both shells.
     command = f"{skill}/scripts/guard.py"
-    return json.dumps({"hooks": {"PreToolUse": [
-        {"type": "command", "command": "python3 " + command, "windows": "python " + command, "timeout": 10}]}}, indent=2) + "\n"
+    return json.dumps({"version": 1, "hooks": {"PreToolUse": [
+        {"type": "command", "bash": '"$(command -v python3 || command -v python)" ' + command,
+         "powershell": "python " + command, "timeoutSec": 10}]}}, indent=2) + "\n"
 
 
 PROFILE = ".baseline/profile.json"

@@ -106,7 +106,7 @@ def _agent_no_push(p):
         hooks = json.loads(text)["hooks"]["PreToolUse"]
     except (ValueError, KeyError, TypeError):
         return GAP, ".github/hooks/work-baseline.json is not a PreToolUse hook file"
-    if not any("guard.py" in str(h.get("command", "")) for h in hooks if isinstance(h, dict)):
+    if not any("guard.py" in str(h.get(field, "")) for h in hooks if isinstance(h, dict) for field in ("bash", "powershell", "command")):
         return GAP, "no PreToolUse hook runs guard.py"
     where = skill_dir(p) or p.profile().get("skill_dir", "")
     if not (p.root / where / "scripts" / "guard.py").is_file():

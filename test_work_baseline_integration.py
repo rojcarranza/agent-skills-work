@@ -661,11 +661,13 @@ class TestCopilotGuard(unittest.TestCase):
             [sys.executable, "-c", "import sys; sys.path.insert(0, {!r}); from worklib import apply; print(apply.hook_json("
              "'.github/skills/roj-work-baseline'))".format(str(SKILL / "scripts"))], check=False, capture_output=True, text=True).stdout)
         (entry,) = hooks["hooks"]["PreToolUse"]
+        self.assertEqual(hooks["version"], 1)
+        self.assertNotIn("windows", entry)
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
         shutil.copytree(SKILL, root / ".github" / "skills" / "roj-work-baseline", ignore=shutil.ignore_patterns("__pycache__"))
         payload = json.dumps({"tool_name": "run_in_terminal", "tool_input": {"command": "git push --no-verify"}})
-        run = subprocess.run(entry["windows" if os.name == "nt" else "command"], shell=True, cwd=str(root), input=payload,
+        run = subprocess.run(entry["powershell" if os.name == "nt" else "bash"], shell=True, cwd=str(root), input=payload,
                              check=False, capture_output=True, text=True)
         self.assertEqual(run.returncode, 2, run.stderr)
         self.assertEqual(json.loads(run.stdout)["hookSpecificOutput"]["permissionDecision"], "deny")
