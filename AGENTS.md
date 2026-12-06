@@ -51,10 +51,14 @@ python3 tools/sync_shared.py --check
 python3 tools/baseline_size.py
 ```
 
-Push through `git push no-mistakes <branch>`, never `origin`: the
-`.no-mistakes.yaml` gates (the checks above, an installer smoke test and the skills
+Push in two steps, and first run the gate as a check only:
+`git push -o no-mistakes.skip=pr,document,ci,test,intent,review,push no-mistakes <branch>`.
+When the run passes, push the same commit with `git push origin <branch>`.
+The pre-push hook refuses origin until the newest gate run passed for that commit.
+The `.no-mistakes.yaml` gates (the checks above, an installer smoke test and the skills
 listing) need the baseline program on the computer doing the work; the tests run under
 Python 3.12 via `uv`.
+In Copilot Chat, which cannot run commands, a person runs the two pushes.
 Run `/code-review` only on PRs that did not go through no-mistakes. The gates
 cover only the computer they run on: before changing the installer, run the
 commands above by hand on the other two of macOS, Ubuntu and Windows (Git Bash),
