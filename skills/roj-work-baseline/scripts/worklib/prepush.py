@@ -1,4 +1,4 @@
-"""The pre-push check: branch name, then, in a clean copy of the pushed commit, lint (secrets and size included) and the tests the change reaches."""
+"""The pre-push check: branch name, the Jira key in each commit the push adds, then, in a clean copy of the pushed commit, lint (secrets and size included) and the tests the change reaches."""
 import os
 import shutil
 import sys

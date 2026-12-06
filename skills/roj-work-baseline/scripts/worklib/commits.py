@@ -7,8 +7,8 @@ from baselinelib.project import UsageError, git
 from .common import KEY
 
 KEYS = r"{k}(?:\s*(?:/|,|&|\+)\s*{k})*".format(k=KEY)
-# The keys, then any separator the team likes (" - ", ": ", a space) and then a word, so a bare key or a key and punctuation fails.
-SUBJECT = re.compile(r"{}(?![A-Za-z0-9])[\s:,./|-]*\w".format(KEYS))
+# The keys, then any separator the team likes (" - ", ": ", a space) and then any other character, so a bare key or a key and separators fails.
+SUBJECT = re.compile(r"{}(?![A-Za-z0-9])[\s:,./|-]*[^\s:,./|-]".format(KEYS))
 # Subjects git or Bitbucket write themselves, and the ones git rebase --autosquash folds away.
 EXEMPT = re.compile(r'(?:Merge |Merged in |Revert "|(?:fixup|squash|amend)! )')
 EXAMPLE = 'such as "PROJ-123 - Add totals" or "PROJ-123 / PROJ-456: Add totals"'
@@ -62,7 +62,8 @@ def problems(project, revisions):
 def pushed(project, sha, remote_sha):
     """Problems in the commits a push adds: the new ones on the remote's side of the branch, or on no remote branch at all."""
     known = remote_sha != ZERO and git(project.root, "cat-file", "-e", remote_sha + "^{commit}", check=False).returncode == 0
-    return problems(project, [sha, "--not", remote_sha] if known else [sha, "--not", "--remotes"])
+    # Commits already on any remote branch, such as develop merged into the pushed branch, are not the pusher's to fix.
+    return problems(project, [sha, "--not", remote_sha, "--remotes"] if known else [sha, "--not", "--remotes"])
 
 
 def since(project, base, out):

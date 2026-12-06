@@ -170,11 +170,12 @@ class TestHook(ScratchProject):
         git(self.work, "add", "-A")
         return git(self.work, "commit", "-q", *flags, "-m", message, check=False)
 
-    def test_the_captains_commit_message_formats_are_accepted(self):
-        """Intent: any text may follow the Jira key, as in 'LISA-1234 - Feature one' or 'LISA-1234 / LISA-4567: Feature One'."""
+    def test_any_text_after_the_jira_key_is_accepted(self):
+        """Any format may follow the Jira key; the key or keys must come first."""
         self.branch("feature/PROJ-12-messages")
         for message in ("LISA-1234 - Feature one", "LISA-1234 / LISA-4567: Feature One", "PROJ-12 add totals",
-                        "PROJ-12: add totals", "PROJ-12, PROJ-13 add totals", "AB1-9 fix"):
+                        "PROJ-12: add totals", "PROJ-12, PROJ-13 add totals", "AB1-9 fix", "LISA-1234 [WIP] Feature",
+                        "LISA-1234 (api): fix", "LISA-1234 - [api] fix", "LISA-1234 \u2013 Feature"):
             run = self.commit_with_message(message)
             self.assertEqual(run.returncode, 0, message + run.stderr)
 
@@ -189,6 +190,10 @@ class TestHook(ScratchProject):
         self.branch("feature/PROJ-12-messages")
         git(self.work, "commit", "--allow-empty", "-q", "-m", 'fixup! PROJ-1 initial project')
         git(self.work, "commit", "--allow-empty", "-q", "-m", 'Revert "PROJ-1 initial project"')
+        git(self.work, "commit", "--allow-empty", "-q", "-m", "Merged in feature/PROJ-1-x (pull request #1)")
+        code, err = self.push("feature/PROJ-12-messages")
+        self.assertEqual(code, 0, err)
+        self.assertTrue(self.on_remote("feature/PROJ-12-messages"))
 
     def test_a_commit_made_without_the_commit_hook_is_refused_on_push(self):
         """The pushed commits are read too, so a clone that skipped the commit-msg hook cannot push a bare message."""
@@ -210,6 +215,21 @@ class TestHook(ScratchProject):
         self.branch("feature/PROJ-14-after")
         self.assertEqual(self.commit_with_message("PROJ-14 add totals").returncode, 0)
         code, err = self.push("feature/PROJ-14-after")
+        self.assertEqual(code, 0, err)
+
+    def test_commits_already_on_the_remote_are_not_read_after_merging_develop(self):
+        """A teammate's branch that merges a develop holding an old keyless commit still pushes."""
+        self.branch("feature/PROJ-15-merge")
+        self.assertEqual(self.commit_with_message("PROJ-15 add totals").returncode, 0)
+        self.assertEqual(self.push("feature/PROJ-15-merge")[0], 0)
+        git(self.work, "switch", "-q", "develop")
+        git(self.work, "config", "core.hooksPath", "/dev/null")
+        git(self.work, "commit", "--allow-empty", "-q", "-m", "old bare message")
+        git(self.work, "push", "-q", "origin", "develop")
+        git(self.work, "config", "core.hooksPath", ".githooks")
+        git(self.work, "switch", "-q", "feature/PROJ-15-merge")
+        git(self.work, "merge", "--no-edit", "-q", "develop")
+        code, err = self.push("feature/PROJ-15-merge")
         self.assertEqual(code, 0, err)
 
     def test_clean_branch_reaches_the_remote(self):
@@ -480,7 +500,9 @@ class TestApply(ScratchProject):
         printed = [l.strip() for l in self.program("bamboo")[1].splitlines() if "work_baseline.py" in l]
         self.assertEqual(task, " && ".join(printed))
         self.assertIn("tests --base=origin/develop", task)
-        self.assertIn(task.split(" && ")[1], self.program("check")[1])
+        checked = self.program("check")[1]
+        for line in task.split(" && "):
+            self.assertIn(line, checked)
 
     def test_apply_without_a_jira_key_writes_nothing(self):
         code, out = self.program("apply")

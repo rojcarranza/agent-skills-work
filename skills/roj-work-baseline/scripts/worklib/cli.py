@@ -1,4 +1,4 @@
-"""Command line: check, apply, lint, size, scan, tests, prepush, bamboo, doctor. It never asks a question."""
+"""Command line: check, apply, lint, size, scan, tests, commits, commitmsg, prepush, bamboo, doctor. It never asks a question."""
 import os
 import sys
 from pathlib import Path
