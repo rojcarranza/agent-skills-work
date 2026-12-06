@@ -155,7 +155,7 @@ def main():
         reason = refusal(text)
         if reason:
             message = f"roj-work-baseline: refused: {reason}. Push without options and let the pre-push hook run."
-            # The top-level pair is the documented deny output the agent is shown; hookSpecificOutput is the same decision in the VS Code shape.
+            # The top-level pair is the documented deny output the agent is shown; hookSpecificOutput is the same decision in the shape Claude Code's hooks use.
             print(json.dumps({"permissionDecision": "deny", "permissionDecisionReason": message, "hookSpecificOutput": {
                 "hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": message}}))
             print(message, file=sys.stderr)
