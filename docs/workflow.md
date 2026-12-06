@@ -51,8 +51,12 @@ Steps marked **Claude Code** do nothing in other agents.
    { "permissions": { "deny": ["Bash(git push origin:*)"] } }
    ```
 
-4. Add this line to `AGENTS.md`: "Push through `git push no-mistakes`, never
-   `origin`." Other agents only have this line to go on.
+4. Add this line to `AGENTS.md`: "Push in two steps: run the gate with
+   `git push -o no-mistakes.skip=pr,document,ci,test,intent,review,push no-mistakes <branch>`,
+   then push the same commit with `git push origin <branch>`."
+   Other agents only have this line to go on.
+   The baseline's pre-push hook refuses `origin` until the newest gate run passed for that commit.
+   In Copilot Chat, which cannot run commands, a person runs the two pushes.
 5. Add this line to `AGENTS.md` or `CLAUDE.md`: "Use `gh-axi` for GitHub, not
    raw `gh`." Works in any agent, not only Claude Code.
 6. Remove the repo's GitHub Actions workflow only after the pilot criteria
