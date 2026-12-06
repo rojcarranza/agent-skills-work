@@ -478,12 +478,15 @@ class TestApply(ScratchProject):
         git(self.work, "config", "core.fileMode", "false")
         git(self.work, "config", "core.autocrlf", "true")
         self.assertEqual(self.program("apply", "--key", "PROJ-2")[0], 0)
-        self.assertTrue(git(self.work, "ls-tree", "HEAD", ".githooks/pre-push").stdout.startswith("100755"))
+        for hook in ("pre-push", "commit-msg"):
+            self.assertTrue(git(self.work, "ls-tree", "HEAD", ".githooks/" + hook).stdout.startswith("100755"), hook)
         clone = self.work.parent / "windows-clone"
         subprocess.run(["git", "-c", "core.autocrlf=true", "clone", "-q", str(self.work), str(clone), "-b",
                         git(self.work, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()], check=True)
-        self.assertNotIn(b"\r", (clone / ".githooks" / "pre-push").read_bytes())
-        self.assertIn(".githooks/pre-push text eol=lf", git(self.work, "show", "HEAD:.gitattributes").stdout)
+        attributes = git(self.work, "show", "HEAD:.gitattributes").stdout
+        for hook in ("pre-push", "commit-msg"):
+            self.assertNotIn(b"\r", (clone / ".githooks" / hook).read_bytes(), hook)
+            self.assertIn(f".githooks/{hook} text eol=lf", attributes)
 
     def test_apply_keeps_the_text_of_an_existing_agents_file_and_adds_the_block(self):
         self.write("AGENTS.md", "# Shop\n\nRun the app with make run.\n")
