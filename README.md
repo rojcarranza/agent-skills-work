@@ -89,6 +89,9 @@ JetBrains setup are in [docs/installer.md](docs/installer.md).
 Putting a repo behind local `no-mistakes` gates, and updating the pinned
 tools, is in [docs/workflow.md](docs/workflow.md).
 
+What to run in VS Code to see the skills work in the Copilot harness is in
+[docs/copilot-harness-check.md](docs/copilot-harness-check.md).
+
 ## Skills
 
 | Skill | What it does |
@@ -252,6 +255,7 @@ tools/            sync_shared.py — copies shared files into every skill using 
 install.py        deploys instructions, removes the retired GitHub MCP entry, installs graphify; installs no skills (docs/installer.md)
 test_install.py   installer tests
 test_skills.py    spec, publishing, evals and description-routing checks
+test_copilot_harness.py  skill fields and constructs VS Code's Copilot harness accepts
 test_baseline_size.py  the 1,000-line limit checks
 ```
 
@@ -279,6 +283,10 @@ test_baseline_size.py  the 1,000-line limit checks
   bundled Python script reads a variable the skill does not declare, or when
   a declaration names something the skill's body, references and scripts
   never use.
+- Keep it working in VS Code's Copilot harness, which `test_copilot_harness.py` checks:
+  only frontmatter fields documented for skills (`test_skills.py` allows fewer still),
+  no named `.prompt.md` file or `.github/prompts`, no `#tool:`, `#file:` or `#codebase`-style
+  references, `runSubagent` only beside `task`, and no `handoffs`.
 - A skill reads only its own folder. When two skills need the same file,
   the owner keeps it and `tools/sync_shared.py` copies it in — edit the
   owner's copy, then run `python3 tools/sync_shared.py`.
@@ -293,7 +301,7 @@ test_baseline_size.py  the 1,000-line limit checks
 ## Tests
 
 ```bash
-python3 -m unittest test_install test_skills test_baseline_size -v
+python3 -m unittest test_install test_skills test_copilot_harness test_baseline_size -v
 python3 tools/sync_shared.py --check
 python3 tools/baseline_size.py        # no code file over 1,000 lines
 npx skills add . --list               # what skills.sh will discover

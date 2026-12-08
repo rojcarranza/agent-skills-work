@@ -30,7 +30,7 @@
 
 - Every `skills/<name>/SKILL.md` follows the Agent Skills spec; the rules
   are in README.md ("Writing or changing a skill") and enforced by
-  `test_skills.py`.
+  `test_skills.py` and `test_copilot_harness.py`.
 - Shared files have one owner: edit the owner file listed in `tools/sync_shared.py`,
   then run `python3 tools/sync_shared.py` — never edit the copies in
   `roj-review-pr-comment`, `roj-explain-logic` or `roj-explain-my-branch`.
@@ -43,10 +43,10 @@
 ## Before pushing
 
 Quick check, in seconds: `python3 tools/sync_shared.py --check && python3 -m unittest test_baseline_size`.
-The gate runs only the tests a change reaches (`baseline tests`); the nightly full suite is `uv run --no-project --python 3.12 --with python-pptx python -m unittest test_install test_skills test_baseline_size`.
+The gate runs only the tests a change reaches (`baseline tests`); the nightly full suite is `uv run --no-project --python 3.12 --with python-pptx python -m unittest test_install test_skills test_copilot_harness test_baseline_size`.
 
 ```bash
-python3 -m unittest test_install test_skills test_baseline_size
+python3 -m unittest test_install test_skills test_copilot_harness test_baseline_size
 python3 tools/sync_shared.py --check
 python3 tools/baseline_size.py
 ```
