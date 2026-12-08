@@ -20,9 +20,12 @@ STARTER = "# %s - instructions for agents working in this repo\n\n"
 def hook_json(skill):
     # "windows" is not a documented key in a hook file: bash and powershell are, and a bare command would run in both shells.
     command = f"{skill}/scripts/guard.py"
+    # PowerShell reports a program's exit 2 as 1, which Copilot shows as "hook errored" without the reason.
+    # $LASTEXITCODE stays unset when python cannot start, and "exit $null" is 0, which would allow the call.
+    powershell = "python " + command + "; if ($LASTEXITCODE -is [int]) { exit $LASTEXITCODE }; exit 1"
     return json.dumps({"version": 1, "hooks": {"PreToolUse": [
         {"type": "command", "bash": '"$(command -v python3 || command -v python)" ' + command,
-         "powershell": "python " + command, "timeoutSec": 10}]}}, indent=2) + "\n"
+         "powershell": powershell, "timeoutSec": 10}]}}, indent=2) + "\n"
 
 
 PROFILE = ".baseline/profile.json"

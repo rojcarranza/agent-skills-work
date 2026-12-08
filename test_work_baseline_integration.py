@@ -584,6 +584,7 @@ class TestOldestPython(unittest.TestCase):
             self.assertEqual(started.returncode, 0, started.stderr)
 
 
+POWERSHELL = shutil.which("pwsh") or shutil.which("powershell")
 GUARD = SKILL / "scripts" / "guard.py"
 
 
@@ -656,23 +657,52 @@ class TestCopilotGuard(unittest.TestCase):
                              check=False, capture_output=True, text=True)
         self.assertEqual((run.returncode, run.stdout), (0, ""))
 
-    def test_hook_file_command_refuses_a_skipped_hook_from_the_project_root(self):
+    def hook_project(self):
+        """The hook file apply writes, and a project root holding the skill it points at."""
         hooks = json.loads(subprocess.run(
             [sys.executable, "-c", "import sys; sys.path.insert(0, {!r}); from worklib import apply; print(apply.hook_json("
              "'.github/skills/roj-work-baseline'))".format(str(SKILL / "scripts"))], check=False, capture_output=True, text=True).stdout)
-        (entry,) = hooks["hooks"]["PreToolUse"]
-        self.assertEqual(hooks["version"], 1)
-        self.assertNotIn("windows", entry)
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
         shutil.copytree(SKILL, root / ".github" / "skills" / "roj-work-baseline", ignore=shutil.ignore_patterns("__pycache__"))
-        payload = json.dumps({"tool_name": "run_in_terminal", "tool_input": {"command": "git push --no-verify"}})
-        run = subprocess.run(entry["powershell" if os.name == "nt" else "bash"], shell=True, cwd=str(root), input=payload,
-                             check=False, capture_output=True, text=True)
+        return hooks, root
+
+    def assert_refused_with_reason(self, run):
         self.assertEqual(run.returncode, 2, run.stderr)
         out = json.loads(run.stdout)
         self.assertEqual((out["permissionDecision"], out["hookSpecificOutput"]["permissionDecision"]), ("deny", "deny"))
         self.assertIn("pre-push hook", out["permissionDecisionReason"])
+
+    def test_hook_file_command_refuses_a_skipped_hook_from_the_project_root(self):
+        hooks, root = self.hook_project()
+        (entry,) = hooks["hooks"]["PreToolUse"]
+        self.assertEqual(hooks["version"], 1)
+        self.assertNotIn("windows", entry)
+        payload = json.dumps({"tool_name": "run_in_terminal", "tool_input": {"command": "git push --no-verify"}})
+        command = [POWERSHELL, "-NoProfile", "-Command", entry["powershell"]] if os.name == "nt" else ["sh", "-c", entry["bash"]]
+        self.assert_refused_with_reason(subprocess.run(command, cwd=str(root), input=payload, check=False,
+                                                       capture_output=True, text=True))
+
+    @unittest.skipUnless(POWERSHELL, "no PowerShell on this computer")
+    def test_powershell_hook_command_keeps_the_deny_exit_code_and_never_allows_without_python(self):
+        """Copilot on Windows reads exit 2 as this deny and 0 as allow; PowerShell rewrites both unless the command passes them on."""
+        hooks, root = self.hook_project()
+        (entry,) = hooks["hooks"]["PreToolUse"]
+        bin_dir = root / "bin"
+        bin_dir.mkdir()
+        if os.name != "nt":
+            (bin_dir / "python").symlink_to(sys.executable)
+
+        def run(command, path):
+            return subprocess.run(
+                [POWERSHELL, "-NoProfile", "-Command", entry["powershell"]], cwd=str(root), check=False, capture_output=True,
+                input=json.dumps({"tool_name": "run_in_terminal", "tool_input": {"command": command}}), text=True,
+                env=dict(os.environ, PATH=path))
+
+        with_python = str(bin_dir) + os.pathsep + os.environ["PATH"]
+        self.assert_refused_with_reason(run("git push --no-verify", with_python))
+        self.assertEqual(run("git status", with_python).returncode, 0)
+        self.assertNotEqual(run("git status", str(root / "empty")).returncode, 0)
 
 
 class TestPinnedEngine(unittest.TestCase):
