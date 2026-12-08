@@ -693,9 +693,9 @@ class TestCopilotGuard(unittest.TestCase):
         if os.name != "nt":
             (bin_dir / "python").symlink_to(sys.executable)
 
-        def run(command, path):
+        def run(command, path, before=""):
             return subprocess.run(
-                [POWERSHELL, "-NoProfile", "-Command", entry["powershell"]], cwd=str(root), check=False, capture_output=True,
+                [POWERSHELL, "-NoProfile", "-Command", before + entry["powershell"]], cwd=str(root), check=False, capture_output=True,
                 input=json.dumps({"tool_name": "run_in_terminal", "tool_input": {"command": command}}), text=True,
                 env=dict(os.environ, PATH=path))
 
@@ -703,6 +703,9 @@ class TestCopilotGuard(unittest.TestCase):
         self.assert_refused_with_reason(run("git push --no-verify", with_python))
         self.assertEqual(run("git status", with_python).returncode, 0)
         self.assertNotEqual(run("git status", str(root / "empty")).returncode, 0)
+        # A PowerShell profile that runs any program leaves its exit code behind before the hook command starts.
+        after_a_program = "& '{}' -c pass; ".format(sys.executable)
+        self.assertNotEqual(run("git status", str(root / "empty"), before=after_a_program).returncode, 0)
 
 
 class TestPinnedEngine(unittest.TestCase):
