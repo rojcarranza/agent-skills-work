@@ -25,7 +25,7 @@ details.
 ## What install.py does
 
 `install.py` installs my Claude Code and GitHub Copilot extras: the personal
-instructions, the Superpowers start-up note, a JetBrains instruction block,
+instructions, the Superpowers start-up note, the workflow kit agents, a JetBrains instruction block,
 the removal of the retired GitHub MCP entry and `graphify`, a CLI Cali does not install. It
 touches no skills folder except the one `graphify` writes for itself. It
 runs with no `cali` on the machine. Python >= 3.8, standard library only. For
@@ -55,16 +55,16 @@ python3 install.py --windows-home /mnt/c/Users/me   # WSL: name the Windows home
 | `--skills-only` | skip `graphify` (e.g. PyPI blocked) |
 | `--windows-home PATH` | WSL only: the Windows home that gets the JetBrains instructions (default: `%USERPROFILE%`, read through `cmd.exe`) |
 
-Run order: deploy the personal instructions, remove the retired GitHub MCP entry,
+Run order: deploy the personal instructions and the workflow kit agents, remove the retired GitHub MCP entry,
 write the JetBrains block into the Windows home (WSL only), then install
-`graphify`. `--target` limits the instructions, the MCP clean-up and graphify
+`graphify`. `--target` limits the instructions, the agents, the MCP clean-up and graphify
 to that agent.
 
 ### Item states and exit codes
 
 The real run, `--dry-run` and `--status` read the disk the same way: one
 inspect step names a state for each thing `install.py` manages (an
-instruction file, the JetBrains block, an MCP entry, the old Claude rule, a
+instruction file, an agent file, the JetBrains block, an MCP entry, the old Claude rule, a
 graphify skill per agent), and one table (`ACTIONS` in `install.py`) says what
 each state means. A dry run therefore prints what the real run would report,
 and `--status` warns about exactly what a run would change or leave.
@@ -130,6 +130,7 @@ Where things land:
 | --- | --- | --- |
 | Skills (`cali load`, not `install.py`) | `~/.claude/skills/<name>/` | `~/.copilot/skills/<name>/` |
 | Instructions | none (`~/.claude/CLAUDE.md` is yours) | `~/.copilot/instructions/personal.instructions.md` |
+| Agents | none | `~/.copilot/agents/roj-*.agent.md` |
 | MCP servers (retired entry removed) | `~/.claude.json` (`mcpServers`) | `~/.copilot/mcp-config.json` (`mcpServers`) |
 
 The instruction files are `instructions/personal.instructions.md` and
@@ -152,6 +153,10 @@ or a link is kept with a warning. A deployed file is replaced when it is
 missing, a version this repo shipped (any commit of that file), or the
 dotfiles repo's link; one you edited, or a link to anything else, is kept
 with a warning — move the edits into the repo copy and delete it.
+
+The workflow kit's four agent files are in `agents/` ([README](../README.md#workflow-kit-for-big-tasks)).
+They are copied to `~/.copilot/agents/` with the same rules as the instruction files: replaced when missing or a version this repo shipped, kept with a warning when you edited one or made it a link.
+VS Code reads that folder in both harnesses (it is a default of `chat.agentFilesLocations`); JetBrains gets no agents.
 
 Retired MCP servers are listed in `RETIRED_MCP_SERVERS` in `install.py`, in
 the shape each config took ([Claude Code](https://code.claude.com/docs/en/mcp),
@@ -227,7 +232,7 @@ block there:
 Skills reach the Windows home through Cali: `cali setup` finds it once and
 `cali load` then fills both homes. Not written into Windows by `install.py`:
 Claude Code, `graphify` (its CLI has to be on the Windows PATH too), the
-personal instructions. Run `install.py` from Git
+personal instructions, the workflow kit agents. Run `install.py` from Git
 Bash for those.
 
 Which Copilot surface reads which folder (checked against the GitHub and VS
@@ -367,7 +372,7 @@ Run everything with `python` (Git Bash has no `python3` unless you alias it).
 1. Copy this folder over (or clone the repo).
 2. `python install.py --target both --dry-run` — sanity-check paths.
 3. `python install.py --status` — check what's currently installed.
-4. `python install.py --target both` — the instructions, the MCP clean-up,
+4. `python install.py --target both` — the instructions, the agents, the MCP clean-up,
    then `graphify`.
 5. Install `cali`, then load skills (see the top of this page). On a VDI
    whose WSL cannot find the Windows home, `cali setup` says so and names

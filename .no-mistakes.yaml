@@ -34,6 +34,9 @@ gates:
       done
       test -f "$HOME/.copilot/instructions/personal.instructions.md"
       test -f "$HOME/.copilot/instructions/superpowers.instructions.md"
+      for n in roj-coordinator roj-planner roj-implementer roj-reviewer; do
+        cmp "agents/$n.agent.md" "$HOME/.copilot/agents/$n.agent.md"
+      done
       grep -q "BEGIN agent-skills-work" "$HOME/.config/github-copilot/intellij/global-copilot-instructions.md"
       test ! -e "$HOME/.claude/rules/personal.md"
       cat > "$HOME/.claude.json" <<EOF

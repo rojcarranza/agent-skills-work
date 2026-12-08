@@ -1,6 +1,6 @@
 # Code files over the size warning line when this list was written: path, tab, lines.
 # A listed file may shrink but not grow. Remove a line when its file is under the warning line.
 evals/fixtures/build.sh	1163
-install.py	1195
+install.py	1138
 test_install.py	1608
 test_skills.py	2251
