@@ -243,6 +243,7 @@ Stay on the target branch. Every step takes the PR URL or id.
 Four custom agents in [`agents/`](agents) run a large change in Copilot Chat in VS Code, without Copilot CLI.
 `python3 install.py` copies them to `~/.copilot/agents`, which the Copilot and the Local harness both read.
 Pick `roj-coordinator` in the agent picker and describe the change.
+If you switch a chat to another harness, pick it again: an agent selected before the switch can arrive without its instructions.
 
 | Agent | Job |
 | --- | --- |
