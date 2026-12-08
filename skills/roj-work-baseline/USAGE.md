@@ -42,7 +42,7 @@ In Copilot Chat in agent mode, in the work project:
 - VS Code: `/roj-work-baseline apply PROJ-123`
 - JetBrains: `/skill:roj-work-baseline apply PROJ-123`
 
-`check` reports each rule without writing, `doctor` reports what is missing on this computer, and `apply` writes the files on a branch `chore/PROJ-123-work-baseline`.
+`check` reports each rule without writing, `doctor` reports what is missing on this computer, and `apply` writes the files on a new branch, such as `chore/PROJ-123-work-baseline`, with `chore` or a prefix the project already uses.
 The skill asks only what the files cannot show, such as the team's secret store and the Bamboo plan names.
 Outside agent mode it prints the one command to run by hand in a terminal.
 

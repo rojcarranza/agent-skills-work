@@ -27,6 +27,7 @@ Use Windows Git Bash, not WSL: WSL runs Linux Python and proves nothing about Wi
 ## Steps in Git Bash
 
 Start in a scratch clone of a work project, on its default branch.
+Keep the same Git Bash window open, because step 3 saves a name that later steps use.
 
 1. Point the clone at a local copy, so no push reaches the team:
 
@@ -50,12 +51,15 @@ Start in a scratch clone of a work project, on its default branch.
    ```bash
    python .github/skills/roj-work-baseline/scripts/work_baseline.py doctor
    python .github/skills/roj-work-baseline/scripts/work_baseline.py apply --key PROJ-123
+   setup=$(git branch --show-current)
    python .github/skills/roj-work-baseline/scripts/work_baseline.py apply --key PROJ-123
    ```
 
    Install any tool `doctor` lists as `MISSING`.
    A `MISSING` line about `core.hooksPath` is expected here, because `apply` sets it.
    Pass: the second `apply` prints `apply: nothing to change`.
+   The first `apply` prints the setup branch as `committed on <branch>`, and `setup` holds that name.
+   It starts with `chore/` or with a prefix your project already uses.
 
 4. Push:
 
@@ -85,7 +89,7 @@ Start in a scratch clone of a work project, on its default branch.
 7. Check what a teammate gets from a fresh clone:
 
    ```bash
-   git clone -q ../try.git ../try-clone && cd ../try-clone && git checkout chore/PROJ-123-work-baseline
+   git clone -q ../try.git ../try-clone && cd ../try-clone && git checkout "$setup"
    git config core.hooksPath .githooks
    git commit --allow-empty -m "try"
    cd -
@@ -95,10 +99,9 @@ Start in a scratch clone of a work project, on its default branch.
    Fail: an error naming `\r` or `bad interpreter`.
 
 8. Push a failing test.
-   Use a branch prefix your project already uses, if it does not use `feature`.
 
    ```bash
-   git checkout chore/PROJ-123-work-baseline && git checkout -b feature/PROJ-123-broken-test
+   git checkout "$setup" && git checkout -b "${setup%%/*}/PROJ-123-broken-test"
    # edit one existing test so its assertion fails, then:
    git commit -am "PROJ-123 try a failing test" && git push origin HEAD
    ```
@@ -111,7 +114,7 @@ Copilot runs the agent hook through PowerShell on Windows.
 Go back to the setup branch in Git Bash:
 
 ```bash
-git checkout chore/PROJ-123-work-baseline
+git checkout "$setup"
 ```
 
 9. In PowerShell, in the same clone, run the hook's own command on a push that skips the checks, then on a harmless one:
