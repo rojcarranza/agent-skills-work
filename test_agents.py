@@ -14,6 +14,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from test_skills import PRIVATE_RE
+
 REPO_ROOT = Path(__file__).resolve().parent
 AGENTS = REPO_ROOT / "agents"
 NAMES = ("roj-coordinator", "roj-implementer", "roj-planner", "roj-reviewer")
@@ -49,6 +51,14 @@ class AgentFileTest(unittest.TestCase):
                 self.assertEqual(fields["name"], name)
                 self.assertTrue(fields["description"].strip('" '))
                 self.assertLessEqual(tools_of(path), TOOLS)
+
+    def test_no_private_paths_or_employer_details(self):
+        # AGENTS.md's publishing rule: the agent files are published too.
+        for name in FILES:
+            text = (AGENTS / name).read_text(encoding="utf-8")
+            for n, line in enumerate(text.splitlines(), 1):
+                with self.subTest(file=name, line=n):
+                    self.assertIsNone(PRIVATE_RE.search(line), line)
 
     def test_only_the_coordinator_is_in_the_agent_picker(self):
         hidden = {n for n in NAMES

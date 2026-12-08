@@ -66,7 +66,7 @@ Task state lives on the task's checkbox line in the plan:
 | `- [ ]` with no mark | not started | do it |
 | `- [ ] ... (state: in review)` | edits are in the tree, not yet approved | review it again, then stop for the person |
 | `- [ ] ... (state: skipped - <reason>)` | the person skipped it | leave it and report it |
-| `- [ ] ... (state: manual)` | not a code task | never do it; tick it only on the person's word |
+| `- [ ] ... (state: manual)` | not a code task, or one for another repository | never do it; tick it only on the person's word |
 | `- [x]` | approved and staged | done |
 
 ## 1. Is the kit worth it?
@@ -107,14 +107,21 @@ When it returns questions, ask the person, one at a time, and start it again
 with the answers.
 Then write the ledger.
 
+In an SB document the tasks are the checkboxes under Core tasks, never the
+Acceptance Criteria ones, in the order its Task flow gives (the Core tasks order
+when it has none).
+Mark a core task tagged with another repository than this one
+`(state: manual)`: this run cannot review or stage its changes.
+
 **Stop 1.**
-Show the plan file's path, the tasks in order and the open questions.
+Show the plan file's path, the tasks in order, the tasks marked manual and the
+repository each one names, and the open questions.
 Ask: approve, or change?
 Apply changes to the plan and stop again until it is approved.
 
 ## 4. One task at a time
 
-For each unticked task, in the plan's order, keeping the todo list in step:
+For each unticked task not marked skipped or manual, in the plan's order, keeping the todo list in step:
 
 1. Start a fresh `roj-implementer` with the request word for word, the plan
    file's path, this task's text, and what earlier tasks changed.

@@ -276,6 +276,7 @@ tools/            sync_shared.py — copies shared files into every skill using 
                   baseline_size.py - fails a code file over 1,000 lines
 .baseline-long-files  code files over 1,000 lines when the limit came in; they may shrink, never grow
 install.py        deploys instructions and agents, removes the retired GitHub MCP entry, installs graphify; installs no skills (docs/installer.md)
+installer_manifest.py  reads cali.yaml's entries, for install.py and the tests
 test_install.py   installer tests
 test_skills.py    spec, publishing, evals and description-routing checks
 test_copilot_harness.py  skill fields and constructs VS Code's Copilot harness accepts
