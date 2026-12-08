@@ -18,10 +18,12 @@ Tool map. The skills name Claude Code's tools; use these in Copilot Chat:
 - `Skill` tool: read the named skill's `SKILL.md` in
   `~/.copilot/skills/<name>/` (or the workspace's `.github/skills`) and follow
   it.
-- `TodoWrite`: use Copilot's todo list. Without one, keep a checklist in your
+- `TodoWrite`: use the `todo` tool. Without one, keep a checklist in your
   answer and tick it as you go.
-- `Task` with a subagent: use a subagent or `runSubagent` when the chat offers
-  it. Without one, do the work in this chat, step by step, and say so.
+- `Task` with a subagent: use `task` (Copilot harness) or `runSubagent` (Local
+  harness) when the chat offers it. A custom agent that fits the job, such as
+  `roj-implementer` when installed, is a subagent choice: name it. Without a
+  subagent tool, do the work in this chat, step by step, and say so.
 - `Read`, `Write`, `Edit`, `Bash`: use the matching file and terminal tools.
 - Instructions in this note and in the user's other instructions win over a
   skill; a skill wins over default behaviour.

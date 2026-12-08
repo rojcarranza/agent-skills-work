@@ -1,9 +1,9 @@
 {
   "languages": ["python", "shell"],
-  "test_command": "uv run --no-project --python 3.12 --with python-pptx python -m unittest test_install test_skills test_baseline_size",
+  "test_command": "uv run --no-project --python 3.12 --with python-pptx python -m unittest test_install test_skills test_copilot_harness test_baseline_size",
   "lint_steps": {
     "shared-files": "python3 tools/sync_shared.py --check",
-    "ruff": "uvx ruff@0.17.6 check --quiet --output-format concise tools install.py test_install.py test_skills.py test_baseline_size.py skills evals",
+    "ruff": "uvx ruff@0.17.6 check --quiet --output-format concise tools install.py test_install.py test_skills.py test_copilot_harness.py test_baseline_size.py skills evals",
     "shellcheck": "shellcheck -f gcc evals/fixtures/build.sh"
   },
   "quick_check": "python3 tools/sync_shared.py --check && python3 -m unittest test_baseline_size",
@@ -11,11 +11,11 @@
   "picker": {
     "test_files": ["test_*.py"],
     "run": "uv run --no-project --python 3.12 --with python-pptx python -m unittest {modules}",
-    "run_all": "uv run --no-project --python 3.12 --with python-pptx python -m unittest test_install test_skills test_baseline_size",
+    "run_all": "uv run --no-project --python 3.12 --with python-pptx python -m unittest test_install test_skills test_copilot_harness test_baseline_size",
     "budget_seconds": 300,
     "shared": ["skills/*", "evals/*", "instructions/*", "cali.yaml", "tools/*"]
   },
-  "nightly_suite": "uv run --no-project --python 3.12 --with python-pptx python -m unittest test_install test_skills test_baseline_size",
+  "nightly_suite": "uv run --no-project --python 3.12 --with python-pptx python -m unittest test_install test_skills test_copilot_harness test_baseline_size",
   "unit_tests": "none: every test file builds a git working copy or runs install.py and the skill scripts, so all are integration tests",
   "unit_time_limit": 60,
   "nightly_label": "none: no test needs a network, a simulator or a real service",
