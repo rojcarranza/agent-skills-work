@@ -7,11 +7,15 @@ chat shows what the harness does with them.
 ## How to run it
 
 - Use a scratch clone of a project, on a feature branch with a small commit
-  and one uncommitted edit. Several skills write files; delete them after.
-- Start a new chat for each row. Pick the harness first, then type the prompt.
-- Run every row in the Copilot harness. Repeat it in the Local harness while
+  and one uncommitted edit.
+  Several skills write files; delete them after.
+- Start a new chat for each row.
+  Pick the harness first, then type the prompt.
+- Run every row in the Copilot harness.
+  Repeat it in the Local harness while
   the picker still offers it.
-- In the result column write `ok`, or what happened instead. Write `n/a` when
+- In the result column write `ok`, or what happened instead.
+  Write `n/a` when
   the harness is not offered.
 - Replace text in `<angle brackets>` with something from your project.
 
@@ -24,17 +28,23 @@ chat shows what the harness does with them.
 | `allowed-tools` pre-approval | See below | The terminal still asks before a command the skill does not list | | |
 
 `roj-review-code` and `roj-review-pr-comment` list commands such as
-`Bash(git diff *)` in `allowed-tools`. GitHub documents `allowed-tools` as
-tools that run without asking. If Copilot reads these entries as all of
+`Bash(git diff *)` in `allowed-tools`.
+GitHub documents `allowed-tools` as
+tools that run without asking.
+If Copilot reads these entries as all of
 `Bash`, every shell command runs unasked while the skill is active.
 
-1. In a new chat, ask: `Run python --version in the terminal`. VS Code must
-   ask for confirmation. If it does not, your settings already approve that
-   command: pick another one that asks. Cancel it.
+1. In a new chat, ask: `Run python --version in the terminal`.
+   VS Code must
+   ask for confirmation.
+   If it does not, your settings already approve that
+   command: pick another one that asks.
+   Cancel it.
 2. In a new chat, type:
    `/roj-review-code quick. When the review is done, run python --version in the terminal.`
 3. Write `asked` if VS Code asks before `python --version`, or `ran unasked`
-   if it does not. Also note whether the `git diff` commands asked.
+   if it does not.
+   Also note whether the `git diff` commands asked.
 
 ## Skill rows
 
