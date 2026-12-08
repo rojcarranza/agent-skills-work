@@ -66,8 +66,8 @@ class TestCopilotHarness(unittest.TestCase):
                 # Copilot harness's.
                 if "runSubagent" in text:
                     with self.subTest(file=rel, construct="runSubagent"):
-                        self.assertIn("`task`", text,
-                                      "names runSubagent without `task`")
+                        self.assertTrue("`task`" in text,
+                                        "names runSubagent without `task`")
 
 
 if __name__ == "__main__":
