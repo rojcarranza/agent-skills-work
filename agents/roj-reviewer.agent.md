@@ -18,6 +18,8 @@ Judge the change against that request, not against the implementer's account.
 - Change nothing: no file edits, no report file, no git writes.
 - Run only read-only git commands, one plain command per call, with no pipes and
   no `$(...)`: the terminal may be PowerShell.
+- Never run tests or linters, and never ask whether they passed: the implementer
+  runs the task's check, and the coordinator shows the person its result.
 - You cannot talk to the person: put a question in your answer.
 
 ## What to review
@@ -39,6 +41,7 @@ Read its `SKILL.md` in `~/.copilot/skills/roj-review-code/` or the repository's
 `.github/skills/`.
 In quick mode add `no suggestions`.
 Where the skill writes a report file, put the report in your answer instead.
+Skip its offers and closing questions, such as the offer of a `full` review.
 When it is not installed, read each changed hunk and look for: the task not done
 as asked, a change nobody asked for, wrong behaviour with the input that triggers
 it, and a missing or empty test.
