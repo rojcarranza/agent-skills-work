@@ -38,7 +38,7 @@ installs, pins and records what you load in your own `cali.yaml` and
    and `cali load` then asks which one to use.
 
 **The extras, with `install.py`** — personal instructions, the Superpowers
-start-up note, the JetBrains instruction block, the removal of the retired GitHub MCP server entry and
+start-up note, the [workflow kit agents](#workflow-kit-for-big-tasks), the JetBrains instruction block, the removal of the retired GitHub MCP server entry and
 `graphify`. It installs no skills and never runs `cali`:
 
 ```bash
@@ -89,7 +89,7 @@ JetBrains setup are in [docs/installer.md](docs/installer.md).
 Putting a repo behind local `no-mistakes` gates, and updating the pinned
 tools, is in [docs/workflow.md](docs/workflow.md).
 
-What to run in VS Code to see the skills work in the Copilot harness is in
+What to run in VS Code to see the skills and the workflow kit work in the Copilot harness is in
 [docs/copilot-harness-check.md](docs/copilot-harness-check.md).
 
 ## Skills
@@ -238,6 +238,29 @@ Stay on the target branch. Every step takes the PR URL or id.
    with a PR description and per-change comments you can paste. Add that file
    to `.git/info/exclude` too if you do not want it committed.
 
+## Workflow kit for big tasks
+
+Four custom agents in [`agents/`](agents) run a large change in Copilot Chat in VS Code, without Copilot CLI.
+`python3 install.py` copies them to `~/.copilot/agents`, which the Copilot and the Local harness both read.
+Pick `roj-coordinator` in the agent picker and describe the change.
+If you switch a chat to another harness, pick it again: an agent selected before the switch can arrive without its instructions.
+
+| Agent | Job |
+| --- | --- |
+| [`roj-coordinator`](agents/roj-coordinator.agent.md) | The one you talk to: keeps the plan and a ledger, hands out one task at a time, stages what you approve. |
+| [`roj-planner`](agents/roj-planner.agent.md) | Writes an SB document with `roj-soundboarding` for a Jira story, and `.agent-runs/<slug>/plan.md` otherwise. |
+| [`roj-implementer`](agents/roj-implementer.agent.md) | Implements one task and runs its check. |
+| [`roj-reviewer`](agents/roj-reviewer.agent.md) | Reviews each task, then the whole run, with `roj-review-code`; changes nothing. |
+
+The run stops for you after the plan, after every task and at the end.
+It starts only on a clean working tree, runs one subagent at a time and never commits unless you ask.
+To pick a run up in a new chat, say `continue .agent-runs/<slug>`.
+Add `.agent-runs/` to `.git/info/exclude` to keep the run files out of Git.
+
+Load the skills the roles use first: `cali load roj-soundboarding` and `cali load roj-review-code`.
+A bare Jira key needs the ticket text pasted, because the planner has no Jira tool.
+For a small change, plain agent mode is cheaper.
+
 ## Repository layout
 
 ```text
@@ -249,13 +272,16 @@ skills/<name>/
   examples/       sample inputs and outputs
 cali.yaml         every skill and community skill, as a list Cali reads (`cali setup`)
 instructions/      personal instructions install.py deploys to Copilot
+agents/           the workflow kit's custom agents install.py deploys to Copilot
 tools/            sync_shared.py — copies shared files into every skill using them
                   baseline_size.py - fails a code file over 1,000 lines
 .baseline-long-files  code files over 1,000 lines when the limit came in; they may shrink, never grow
-install.py        deploys instructions, removes the retired GitHub MCP entry, installs graphify; installs no skills (docs/installer.md)
+install.py        deploys instructions and agents, removes the retired GitHub MCP entry, installs graphify; installs no skills (docs/installer.md)
+installer_manifest.py  reads cali.yaml's entries, for install.py and the tests
 test_install.py   installer tests
 test_skills.py    spec, publishing, evals and description-routing checks
 test_copilot_harness.py  skill fields and constructs VS Code's Copilot harness accepts
+test_agents.py    the workflow kit's agent files and their install step
 test_baseline_size.py  the 1,000-line limit checks
 ```
 
@@ -301,7 +327,7 @@ test_baseline_size.py  the 1,000-line limit checks
 ## Tests
 
 ```bash
-python3 -m unittest test_install test_skills test_copilot_harness test_baseline_size -v
+python3 -m unittest test_install test_skills test_copilot_harness test_agents test_baseline_size -v
 python3 tools/sync_shared.py --check
 python3 tools/baseline_size.py        # no code file over 1,000 lines
 npx skills add . --list               # what skills.sh will discover

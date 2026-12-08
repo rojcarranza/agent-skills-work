@@ -34,7 +34,7 @@
 - Shared files have one owner: edit the owner file listed in `tools/sync_shared.py`,
   then run `python3 tools/sync_shared.py` — never edit the copies in
   `roj-review-pr-comment`, `roj-explain-logic` or `roj-explain-my-branch`.
-- No personal paths, real ticket IDs or employer details in `skills/`.
+- No personal paths, real ticket IDs or employer details in `skills/` or `agents/`.
   Employer-specific patterns live in the git-ignored `.private-patterns`.
 - A new skill is one PR: `skills/<name>/` and its `cali.yaml` entry
   (`source: .//skills/<name>`). This repo keeps no `cali.lock`: cali pins
@@ -43,10 +43,10 @@
 ## Before pushing
 
 Quick check, in seconds: `python3 tools/sync_shared.py --check && python3 -m unittest test_baseline_size`.
-The gate runs only the tests a change reaches (`baseline tests`); the nightly full suite is `uv run --no-project --python 3.12 --with python-pptx python -m unittest test_install test_skills test_copilot_harness test_baseline_size`.
+The gate runs only the tests a change reaches (`baseline tests`); the nightly full suite is `uv run --no-project --python 3.12 --with python-pptx python -m unittest test_install test_skills test_copilot_harness test_agents test_baseline_size`.
 
 ```bash
-python3 -m unittest test_install test_skills test_copilot_harness test_baseline_size
+python3 -m unittest test_install test_skills test_copilot_harness test_agents test_baseline_size
 python3 tools/sync_shared.py --check
 python3 tools/baseline_size.py
 ```

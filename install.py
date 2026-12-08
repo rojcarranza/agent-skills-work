@@ -18,8 +18,9 @@ This script installs no skills and never runs cali. Skills are installed by
 cali (https://github.com/rojcarranza/cali), which reads this repo's cali.yaml
 from GitHub: `cali setup github:rojcarranza/agent-skills-work` once, then
 `cali load <skill>`. Here: personal instructions, the start-up note, the
-JetBrains block, removal of the retired GitHub MCP entry (RETIRED_MCP_SERVERS)
-and graphify (EXTERNALS), whose own CLI installs its skill.
+workflow kit agents (agents/, Copilot only), the JetBrains block, removal of
+the retired GitHub MCP entry (RETIRED_MCP_SERVERS) and graphify (EXTERNALS),
+whose own CLI installs its skill.
 
 Any single skill also installs without this script, in any agent the
 `skills` CLI supports: npx skills add rojcarranza/agent-skills-work -s <name>.
@@ -37,6 +38,9 @@ import tempfile
 import time
 from pathlib import Path
 from typing import NamedTuple
+
+# Re-exported: the tests read cali.yaml through install.
+from installer_manifest import manifest_deps, manifest_skill_names, parse_manifest  # noqa: F401
 
 REPO_ROOT = Path(__file__).resolve().parent
 SKILLS_SRC = REPO_ROOT / "skills"
@@ -85,81 +89,6 @@ REQUIRES = {
     # each skill by tools/sync_shared.py, so every skill also installs alone
     # through `npx skills add`.
 }
-
-
-# cali.yaml: the list cali reads. Read here only for names and
-# targets — tests — with a line parser for the
-# shapes this repo's cali.yaml uses, so no YAML dependency. A commented skill
-# (`  # name:` with its `  #   key: value` lines) is an optional one.
-# shortcut: inline `[a, b]` target lists only; parse YAML properly if
-# cali.yaml ever needs block lists or anchors.
-MANIFEST_PATH = REPO_ROOT / "cali.yaml"
-_SKILL_LINE_RE = re.compile(r"^  (#\s*)?([\w-]+):\s*(.*)$")
-_FIELD_LINE_RE = re.compile(r"^  (#)?\s+([\w-]+):\s*(.*)$")
-
-
-def _strip_comment(value):
-    return re.sub(r"(^|\s+)#.*$", "", value).strip()
-
-
-def _unquote(value):
-    """A YAML scalar in double quotes (JSON escapes) or single quotes."""
-    if len(value) >= 2 and value[0] == value[-1] == '"':
-        try:
-            return json.loads(value)
-        except ValueError:
-            return value[1:-1]
-    if len(value) >= 2 and value[0] == value[-1] == "'":
-        return value[1:-1]
-    return value
-
-
-def parse_manifest(text: str) -> list:
-    """cali.yaml text -> [{'name', 'source', 'ref', 'targets', 'load', 'active'}].
-    ref is the `ref:` field, else the @ref of the source; targets is a tuple,
-    or None for the manifest's default targets."""
-    skills, current, in_skills = [], None, False
-    for raw in text.splitlines():
-        line = raw.rstrip()
-        if not line.strip():
-            continue
-        if not line.startswith((" ", "#")):
-            in_skills = line.split(":", 1)[0] == "skills"
-            current = None
-            continue
-        if not in_skills:
-            continue
-        entry = _SKILL_LINE_RE.match(line)
-        if entry and not _strip_comment(entry.group(3)):
-            current = {"name": entry.group(2), "active": not entry.group(1),
-                       "source": "", "ref": None, "targets": None,
-                       "load": "always"}
-            skills.append(current)
-            continue
-        field = _FIELD_LINE_RE.match(line)
-        if (field and current is not None
-                and bool(field.group(1)) != current["active"]):
-            key, value = field.group(2), _unquote(_strip_comment(field.group(3)))
-            if key == "targets":
-                current["targets"] = tuple(
-                    t.strip() for t in value.strip("[]").split(",") if t.strip())
-            elif key in ("source", "ref", "load"):
-                current[key] = value
-    for dep in skills:
-        if dep["ref"] is None and "@" in dep["source"].rsplit("//", 1)[-1]:
-            dep["ref"] = dep["source"].rsplit("@", 1)[1]
-    return skills
-
-
-def manifest_deps(path=None):
-    text = Path(path or MANIFEST_PATH).read_text(encoding="utf-8")
-    return parse_manifest(text)
-
-
-def manifest_skill_names(active_only=True):
-    """Skill folder names cali.yaml installs (or lists, with active_only off)."""
-    return {d["name"] for d in manifest_deps()
-            if d["active"] or not active_only}
 
 
 def is_wsl():
@@ -240,6 +169,9 @@ INSTRUCTIONS_OLD_RELS = (".apm/instructions/personal.instructions.md",)
 # The Superpowers start-up note and tool map. Copilot Chat has no plugin hook,
 # so this file is the whole integration: without it the skills stay inert.
 STARTUP_NOTE_SRC = REPO_ROOT / "instructions" / "superpowers.instructions.md"
+# The workflow kit: custom agents both VS Code harnesses read from
+# ~/.copilot/agents. JetBrains is not served.
+AGENTS_SRC = REPO_ROOT / "agents"
 # JetBrains reads one global instruction file and not ~/.copilot/instructions.
 # install.py owns only the part between these markers; text outside is kept.
 JETBRAINS_BEGIN = "<!-- BEGIN agent-skills-work: written by install.py, edits inside are replaced -->"
@@ -412,6 +344,19 @@ def inspect_jetbrains_instructions(path=None, label="copilot"):
 
 def install_jetbrains_instructions(dry_run, path=None, label="copilot"):
     return run_items([inspect_jetbrains_instructions(path, label)], dry_run)
+
+
+def inspect_agents(target):
+    """One item per workflow kit agent file (Copilot only), with the same
+    states as an instruction file."""
+    instructions = instruction_path(target)
+    if instructions is None:
+        return []
+    # ~/.copilot/agents, found from the instructions folder beside it so that
+    # whatever redirects the instructions redirects the agents too.
+    dest = instructions.parent.parent / "agents"
+    return [inspect_instruction(target, src, dest / src.name)
+            for src in sorted(AGENTS_SRC.glob("*.agent.md"))]
 
 
 def inspect_instructions(target):
@@ -1038,13 +983,14 @@ SKILLS_HINT = ("Skills are installed by cali, not this script: "
 
 
 def collect_extras(targets, win_home=None):
-    """Items for the instruction files, MCP servers and the Windows
+    """Items for the instruction and agent files, MCP servers and the Windows
     JetBrains block, in the order a run handles them."""
     items = []
     for target in targets:
         if target == "claude":
             items.append(inspect_claude_rules())
         items.extend(inspect_instructions(target))
+        items.extend(inspect_agents(target))
     for target in targets:
         items.extend(inspect_mcp_servers(target))
     if win_home is not None:
@@ -1055,7 +1001,7 @@ def collect_extras(targets, win_home=None):
 
 
 def show_status(targets, windows_home=None):
-    """What this script wrote: instructions, MCP servers and externals, each
+    """What this script wrote: instructions, agents, MCP servers and externals, each
     read the way a run reads it. Returns the exit code, the worst level."""
     print(f"  {SKILLS_HINT}\n  Installed skills: cali status -g\n")
     items = collect_extras(targets, windows_home)
