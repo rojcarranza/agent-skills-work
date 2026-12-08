@@ -704,7 +704,7 @@ class TestCopilotGuard(unittest.TestCase):
         self.assertEqual(run("git status", with_python).returncode, 0)
         self.assertNotEqual(run("git status", str(root / "empty")).returncode, 0)
         # A PowerShell profile that runs any program leaves its exit code behind before the hook command starts.
-        after_a_program = "& '{}' -c pass; ".format(sys.executable)
+        after_a_program = f"& '{sys.executable}' -c pass; "
         self.assertNotEqual(run("git status", str(root / "empty"), before=after_a_program).returncode, 0)
 
 
