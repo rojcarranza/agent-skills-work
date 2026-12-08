@@ -283,6 +283,10 @@ test_baseline_size.py  the 1,000-line limit checks
   bundled Python script reads a variable the skill does not declare, or when
   a declaration names something the skill's body, references and scripts
   never use.
+- Keep it working in VS Code's Copilot harness, which `test_copilot_harness.py` checks:
+  only frontmatter fields documented for skills (`test_skills.py` allows fewer still),
+  no named `.prompt.md` file or `.github/prompts`, no `#tool:`, `#file:` or `#codebase`-style
+  references, `runSubagent` only beside `task`, and no `handoffs`.
 - A skill reads only its own folder. When two skills need the same file,
   the owner keeps it and `tools/sync_shared.py` copies it in — edit the
   owner's copy, then run `python3 tools/sync_shared.py`.

@@ -16,7 +16,7 @@
     "shared": ["skills/*", "evals/*", "instructions/*", "cali.yaml", "tools/*"]
   },
   "nightly_suite": "uv run --no-project --python 3.12 --with python-pptx python -m unittest test_install test_skills test_copilot_harness test_baseline_size",
-  "unit_tests": "none: every test file builds a git working copy or runs install.py and the skill scripts, so all are integration tests",
+  "unit_tests": "python3 -m unittest test_copilot_harness",
   "unit_time_limit": 60,
   "nightly_label": "none: no test needs a network, a simulator or a real service",
   "gate_command": "no-mistakes",
