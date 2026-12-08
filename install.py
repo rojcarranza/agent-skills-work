@@ -349,9 +349,12 @@ def install_jetbrains_instructions(dry_run, path=None, label="copilot"):
 def inspect_agents(target):
     """One item per workflow kit agent file (Copilot only), with the same
     states as an instruction file."""
-    if target == "claude":
+    instructions = instruction_path(target)
+    if instructions is None:
         return []
-    dest = Path.home() / ".copilot" / "agents"
+    # ~/.copilot/agents, found from the instructions folder beside it so that
+    # whatever redirects the instructions redirects the agents too.
+    dest = instructions.parent.parent / "agents"
     return [inspect_instruction(target, src, dest / src.name)
             for src in sorted(AGENTS_SRC.glob("*.agent.md"))]
 
