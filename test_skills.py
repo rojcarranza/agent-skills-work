@@ -5,6 +5,7 @@ frontmatter breaks the spec, so these fail loudly instead.
   python3 -m unittest test_skills -v
 """
 import ast
+import functools
 import json
 import math
 import os
@@ -99,109 +100,109 @@ def frontmatter(text):
     return fm, body
 
 
-class SkillTest(unittest.TestCase):
-    def each(self):
-        for d in skill_dirs():
-            text = (d / "SKILL.md").read_text(encoding="utf-8")
-            fm, body = frontmatter(text)
-            with self.subTest(skill=d.name):
-                yield d, fm, body
-
-
-class TestSpec(SkillTest):
-    def test_skill_md_exists_with_frontmatter(self):
+def per_skill(test):
+    """Runs test(self, d, fm, body) once per skill inside that skill's
+    subTest, so a failure names its skill and the other skills still run."""
+    @functools.wraps(test)
+    def run(self):
         for d in skill_dirs():
             with self.subTest(skill=d.name):
-                self.assertTrue((d / "SKILL.md").is_file())
-                fm, _ = frontmatter((d / "SKILL.md").read_text("utf-8"))
-                self.assertIsNotNone(fm, "missing --- frontmatter ---")
+                fm, body = frontmatter((d / "SKILL.md").read_text("utf-8"))
+                test(self, d, fm, body)
+    return run
 
-    def test_only_spec_keys(self):
-        for _, fm, _ in self.each():
-            self.assertLessEqual(set(fm), SPEC_KEYS)
 
-    def test_name(self):
-        for d, fm, _ in self.each():
-            name = fm.get("name", "")
-            self.assertEqual(name, d.name, "name must match the directory")
-            self.assertLessEqual(len(name), 64)
-            self.assertRegex(name, NAME_RE)
-            self.assertTrue(name.startswith("roj-"),
-                            "custom skills carry the roj- prefix")
+class TestSpec(unittest.TestCase):
+    @per_skill
+    def test_skill_md_exists_with_frontmatter(self, d, fm, body):
+        self.assertIsNotNone(fm, "missing --- frontmatter ---")
 
-    def test_description(self):
-        for _, fm, _ in self.each():
-            desc = fm.get("description", "")
-            self.assertTrue(desc)
-            self.assertLessEqual(len(desc), 1024)
-            self.assertRegex(desc, r"\bUse (when|this)\b",
-                             "say when to use the skill")
+    @per_skill
+    def test_only_spec_keys(self, d, fm, body):
+        self.assertLessEqual(set(fm), SPEC_KEYS)
 
-    def test_description_is_short_and_third_person(self):
+    @per_skill
+    def test_name(self, d, fm, body):
+        name = fm.get("name", "")
+        self.assertEqual(name, d.name, "name must match the directory")
+        self.assertLessEqual(len(name), 64)
+        self.assertRegex(name, NAME_RE)
+        self.assertTrue(name.startswith("roj-"),
+                        "custom skills carry the roj- prefix")
+
+    @per_skill
+    def test_description(self, d, fm, body):
+        desc = fm.get("description", "")
+        self.assertTrue(desc)
+        self.assertLessEqual(len(desc), 1024)
+        self.assertRegex(desc, r"\bUse (when|this)\b",
+                         "say when to use the skill")
+
+    @per_skill
+    def test_description_is_short_and_third_person(self, d, fm, body):
         """Best practice: a description loads in every session, so it stays
         under DESCRIPTION_CAP and speaks about the user, never to them."""
-        for d, fm, _ in self.each():
-            desc = fm["description"]
-            self.assertLessEqual(len(desc), DESCRIPTION_CAP)
-            # Quoted triggers and skill names (roj-explain-my-branch) are
-            # not second-person prose.
-            prose = re.sub(r'"[^"]*"', "", desc)
-            prose = re.sub(r"\broj-[a-z-]+", "", prose)
-            self.assertNotRegex(prose, r"(?i)\b(you|your|I|my)\b")
+        desc = fm["description"]
+        self.assertLessEqual(len(desc), DESCRIPTION_CAP)
+        # Quoted triggers and skill names (roj-explain-my-branch) are
+        # not second-person prose.
+        prose = re.sub(r'"[^"]*"', "", desc)
+        prose = re.sub(r"\broj-[a-z-]+", "", prose)
+        self.assertNotRegex(prose, r"(?i)\b(you|your|I|my)\b")
 
-    def test_argument_hint(self):
+    @per_skill
+    def test_argument_hint(self, d, fm, body):
         """Every skill takes input (a PR, a file, a story), so each hints at
         it in the slash-command menu."""
-        for d, fm, _ in self.each():
-            hint = fm.get("argument-hint", "")
-            self.assertTrue(hint, "add argument-hint")
-            self.assertLessEqual(len(hint), 80)
+        hint = fm.get("argument-hint", "")
+        self.assertTrue(hint, "add argument-hint")
+        self.assertLessEqual(len(hint), 80)
 
-    def test_plain_values_parse_as_written(self):
+    @per_skill
+    def test_plain_values_parse_as_written(self, d, fm, body):
         """Unquoted YAML ends a value at ' #' (comment) and fails on ': '.
         `npx skills` cut a description at "PR #123" this way — quote it."""
-        for d, _, _ in self.each():
-            head = (d / "SKILL.md").read_text("utf-8")[4:].split("\n---\n")[0]
-            for line in head.splitlines():
-                key, _, value = line.partition(":")
-                value = value.strip()
-                if line.startswith(" ") or not value or value[0] in "\"'":
-                    continue
-                with self.subTest(key=key):
-                    self.assertNotIn(" #", value)
-                    self.assertNotIn(": ", value)
+        head = (d / "SKILL.md").read_text("utf-8")[4:].split("\n---\n")[0]
+        for line in head.splitlines():
+            key, _, value = line.partition(":")
+            value = value.strip()
+            if line.startswith(" ") or not value or value[0] in "\"'":
+                continue
+            with self.subTest(key=key):
+                self.assertNotIn(" #", value)
+                self.assertNotIn(": ", value)
 
-    def test_optional_fields(self):
-        for _, fm, _ in self.each():
-            self.assertEqual(fm.get("license"), "MIT")
-            if "compatibility" in fm:
-                self.assertLessEqual(len(fm["compatibility"]), 500)
-            if "metadata" in fm:
-                self.assertIsInstance(fm["metadata"], dict)
+    @per_skill
+    def test_optional_fields(self, d, fm, body):
+        self.assertEqual(fm.get("license"), "MIT")
+        if "compatibility" in fm:
+            self.assertLessEqual(len(fm["compatibility"]), 500)
+        if "metadata" in fm:
+            self.assertIsInstance(fm["metadata"], dict)
 
-    def test_body_stays_small(self):
+    @per_skill
+    def test_body_stays_small(self, d, fm, body):
         """Spec: the whole SKILL.md loads on activation — under 500 lines,
         detail goes to references/."""
-        for _, _, body in self.each():
-            self.assertLess(len(body.splitlines()), 500)
+        self.assertLess(len(body.splitlines()), 500)
 
 
-class TestSelfContained(SkillTest):
-    def test_referenced_files_exist(self):
-        for d, _, body in self.each():
-            for rel in sorted(set(LOCAL_REF_RE.findall(body))):
-                if "<" in rel or "*" in rel or rel in COMMUNITY_REFS:
-                    continue
-                with self.subTest(path=rel):
-                    self.assertTrue((d / rel).exists(),
-                                    f"{d.name}/{rel} is referenced but missing")
+class TestSelfContained(unittest.TestCase):
+    @per_skill
+    def test_referenced_files_exist(self, d, fm, body):
+        for rel in sorted(set(LOCAL_REF_RE.findall(body))):
+            if "<" in rel or "*" in rel or rel in COMMUNITY_REFS:
+                continue
+            with self.subTest(path=rel):
+                self.assertTrue((d / rel).exists(),
+                                f"{d.name}/{rel} is referenced but missing")
 
-    def test_no_reads_from_another_installed_skill(self):
+    @per_skill
+    def test_no_reads_from_another_installed_skill(self, d, fm, body):
         """A skill installed alone (npx skills add -s <name>) has no sibling
         to read from — copy shared files in with tools/sync_shared.py."""
         pattern = re.compile(r"skills/roj-[\w-]+/(references|assets|scripts)/")
-        for d, _, body in self.each():
-            self.assertIsNone(pattern.search(body))
+        self.assertIsNone(pattern.search(body))
 
     def test_shared_copies_in_sync(self):
         stale = [str(p.relative_to(ROOT)) for p in sync_shared.stale()]
@@ -218,40 +219,39 @@ class TestSelfContained(SkillTest):
                 with self.subTest(file=str(f.relative_to(ROOT))):
                     self.assertIn("## Contents", lines[:20])
 
-    def test_references_one_level_deep(self):
+    @per_skill
+    def test_references_one_level_deep(self, d, fm, body):
         """A reference file may name a sibling only when SKILL.md names it
         too (exactly or by a `prefix-*.md` pattern), so every file the agent
         reads is reached straight from SKILL.md."""
-        for d, _, body in self.each():
-            refs = d / "references"
-            if not refs.is_dir():
-                continue
-            names = {f.name for f in refs.glob("*.md")}
-            globs = re.findall(r"`([\w-]+)-\*\.md`", body)
-            for f in sorted(refs.glob("*.md")):
-                text = f.read_text(encoding="utf-8")
-                for other in sorted(names - {f.name}):
-                    if other not in text:
-                        continue
-                    covered = other in body or any(
-                        other.startswith(g + "-") for g in globs)
-                    with self.subTest(file=f.name, names=other):
-                        self.assertTrue(covered, f"{d.name}/SKILL.md never "
-                                        f"names {other}, which {f.name} does")
+        refs = d / "references"
+        if not refs.is_dir():
+            return
+        names = {f.name for f in refs.glob("*.md")}
+        globs = re.findall(r"`([\w-]+)-\*\.md`", body)
+        for f in sorted(refs.glob("*.md")):
+            text = f.read_text(encoding="utf-8")
+            for other in sorted(names - {f.name}):
+                if other not in text:
+                    continue
+                covered = other in body or any(
+                    other.startswith(g + "-") for g in globs)
+                with self.subTest(file=f.name, names=other):
+                    self.assertTrue(covered, f"{d.name}/SKILL.md never "
+                                    f"names {other}, which {f.name} does")
 
-    def test_tour_offer_paragraph_matches(self):
+    @per_skill
+    def test_tour_offer_paragraph_matches(self, d, fm, body):
         """Walkthrough skills repeat one tour paragraph so each still works
         when installed alone. Copies must not drift: edit them together."""
-        for d, _, body in self.each():
-            if "On a yes, chain to `code-tour`" not in body:
-                continue
-            flat = " ".join(body.split())
-            self.assertIn(" ".join(TOUR_PARAGRAPH.split()), flat)
+        if "On a yes, chain to `code-tour`" not in body:
+            return
+        flat = " ".join(body.split())
+        self.assertIn(" ".join(TOUR_PARAGRAPH.split()), flat)
 
-    def test_every_skill_has_usage_guide(self):
-        for d in skill_dirs():
-            with self.subTest(skill=d.name):
-                self.assertTrue((d / "USAGE.md").is_file())
+    @per_skill
+    def test_every_skill_has_usage_guide(self, d, fm, body):
+        self.assertTrue((d / "USAGE.md").is_file())
 
 
 def declared(fm, key):
@@ -290,7 +290,7 @@ def required_env_reads(script):
     return found
 
 
-class TestDeclaredNeeds(SkillTest):
+class TestDeclaredNeeds(unittest.TestCase):
     """Issue #97: each skill declares what it needs in metadata.cali-env (the
     variables it reads that have no default) and metadata.cali-tools (the
     programs it runs). `cali doctor` warns on an unset variable or a program
@@ -308,46 +308,46 @@ class TestDeclaredNeeds(SkillTest):
         return "\n".join([body] + [f.read_text(encoding="utf-8")
                                    for f in files])
 
-    def test_scripts_read_only_declared_variables(self):
-        for d, fm, _ in self.each():
-            env = set(declared(fm, "cali-env"))
-            for script in sorted((d / "scripts").glob("*.py")):
-                for var in sorted(required_env_reads(script)):
-                    with self.subTest(script=script.name, var=var):
-                        self.assertIn(var, env, f"{script.name} reads {var}: "
-                                      "add it to metadata.cali-env")
+    @per_skill
+    def test_scripts_read_only_declared_variables(self, d, fm, body):
+        env = set(declared(fm, "cali-env"))
+        for script in sorted((d / "scripts").glob("*.py")):
+            for var in sorted(required_env_reads(script)):
+                with self.subTest(script=script.name, var=var):
+                    self.assertIn(var, env, f"{script.name} reads {var}: "
+                                  "add it to metadata.cali-env")
 
-    def test_declared_variables_are_used(self):
-        for d, fm, body in self.each():
-            text = self.texts(d, body)
-            for var in declared(fm, "cali-env"):
-                with self.subTest(var=var):
-                    self.assertRegex(var, self.ENV_RE)
-                    self.assertRegex(text, rf"(?<!\w){var}(?!\w)",
-                                     f"{d.name} never names {var}")
+    @per_skill
+    def test_declared_variables_are_used(self, d, fm, body):
+        text = self.texts(d, body)
+        for var in declared(fm, "cali-env"):
+            with self.subTest(var=var):
+                self.assertRegex(var, self.ENV_RE)
+                self.assertRegex(text, rf"(?<!\w){var}(?!\w)",
+                                 f"{d.name} never names {var}")
 
-    def test_declared_tools_are_run(self):
+    @per_skill
+    def test_declared_tools_are_run(self, d, fm, body):
         """An entry's program is run as a command: `git diff ...` in prose,
         or a code line starting with it. Doctor passes an entry when any of
         its alternatives is on PATH, so one of them being run is enough."""
-        for d, fm, body in self.each():
-            text = self.texts(d, body)
-            for entry in declared(fm, "cali-tools"):
-                with self.subTest(entry=entry):
-                    self.assertRegex(entry, self.TOOL_RE)
-                    self.assertTrue(any(
-                        re.search(rf"(?m)(?:`|^\s*){re.escape(t)}[ `]", text)
-                        for t in entry.split("|")),
-                        f"{d.name} never runs {entry}")
+        text = self.texts(d, body)
+        for entry in declared(fm, "cali-tools"):
+            with self.subTest(entry=entry):
+                self.assertRegex(entry, self.TOOL_RE)
+                self.assertTrue(any(
+                    re.search(rf"(?m)(?:`|^\s*){re.escape(t)}[ `]", text)
+                    for t in entry.split("|")),
+                    f"{d.name} never runs {entry}")
 
-    def test_python_is_declared_by_either_name(self):
+    @per_skill
+    def test_python_is_declared_by_either_name(self, d, fm, body):
         """Issue #97: Python is `python` on Windows and `python3` in WSL and
         Linux, so doctor must accept either: write python3|python."""
-        for d, fm, _ in self.each():
-            for entry in declared(fm, "cali-tools"):
-                if {"python", "python3"} & set(entry.split("|")):
-                    with self.subTest(entry=entry):
-                        self.assertEqual(entry, "python3|python")
+        for entry in declared(fm, "cali-tools"):
+            if {"python", "python3"} & set(entry.split("|")):
+                with self.subTest(entry=entry):
+                    self.assertEqual(entry, "python3|python")
 
 
 class TestGraphFirst(unittest.TestCase):
