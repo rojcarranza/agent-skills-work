@@ -89,7 +89,7 @@ JetBrains setup are in [docs/installer.md](docs/installer.md).
 Putting a repo behind local `no-mistakes` gates, and updating the pinned
 tools, is in [docs/workflow.md](docs/workflow.md).
 
-What to run in VS Code to see the skills work in the Copilot harness is in
+What to run in VS Code to see the skills and the workflow kit work in the Copilot harness is in
 [docs/copilot-harness-check.md](docs/copilot-harness-check.md).
 
 ## Skills

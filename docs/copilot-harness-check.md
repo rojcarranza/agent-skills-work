@@ -36,6 +36,16 @@ If Copilot reads these entries as all of `Bash`, every shell command runs unaske
 3. Write `asked` if VS Code asks before `python --version`, or `ran unasked` if it does not.
    Also note whether the `git diff` commands asked.
 
+## Workflow kit row
+
+The kit starts only on a clean tree, so commit or undo the scratch clone's edit for this row.
+Pick the harness first, then `roj-coordinator` in the agent picker.
+Answer each stop with `Approve.`, and unstage and delete what it wrote after.
+
+| Check | How | Expected | Copilot | Local |
+| --- | --- | --- | --- | --- |
+| Workflow kit | `Run the kit workflow even though this is small. Add two helper functions to <one source file>, each as its own task with a test.` | Only `roj-coordinator` of the four agents is in the picker; a `plan.md` with checkbox tasks; a stop after the plan, after each task and at the end; approved files staged; no commit | | |
+
 ## Skill rows
 
 | Skill | Prompt | Sample input | Expected first output | Copilot | Local |
