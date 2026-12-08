@@ -75,3 +75,4 @@ A second `apply` changes nothing.
   Fix it, or keep it on the known list and let the list shrink.
 - Windows: use Git Bash.
   The hook is a POSIX shell script and finds `python3` or `python` itself.
+  To prove the hooks work on a Windows computer, follow [windows-check.md](references/windows-check.md).
