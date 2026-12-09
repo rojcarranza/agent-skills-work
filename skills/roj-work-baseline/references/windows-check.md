@@ -24,6 +24,11 @@ It takes about 15 minutes and pushes nothing to Bitbucket.
 
 Use Windows Git Bash, not WSL: WSL runs Linux Python and proves nothing about Windows.
 
+An extra run in Ubuntu WSL is welcome but does not replace it.
+In WSL, type `python3` where a step says `python` (Ubuntu has no `python` unless `python-is-python3` is installed),
+install Cali inside WSL with the same `go install` line, skip the PowerShell step,
+and start from a fresh scratch clone, because step 1 fails when `../try.git` already exists.
+
 ## Steps in Git Bash
 
 Start in a scratch clone of a work project, on its default branch.
