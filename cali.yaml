@@ -45,6 +45,10 @@ skills:
     source: .//skills/roj-onboard-repo
     targets: [copilot]
     load: on-demand
+  roj-work-baseline:
+    source: .//skills/roj-work-baseline
+    targets: [copilot]
+    load: on-demand
   roj-one-slide:
     source: .//skills/roj-one-slide
     load: on-demand

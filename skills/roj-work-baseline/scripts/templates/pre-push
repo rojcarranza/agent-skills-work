@@ -1,0 +1,24 @@
+#!/bin/sh
+# roj-work-baseline pre-push hook, committed for the team. Each clone turns it on once:
+#   git config core.hooksPath .githooks
+# It runs the checks in the committed roj-work-baseline skill. Bamboo runs the same checks.
+root=$(git rev-parse --show-toplevel) || exit 1
+program=
+for dir in .github/skills .agents/skills .claude/skills; do
+  if [ -f "$root/$dir/roj-work-baseline/scripts/work_baseline.py" ]; then
+    program="$root/$dir/roj-work-baseline/scripts/work_baseline.py"
+    break
+  fi
+done
+if [ -z "$program" ]; then
+  echo "roj-work-baseline: the skill is not in this clone's .github/skills. Push refused." >&2
+  exit 1
+fi
+# Git for Windows may have only python, a Linux or macOS computer only python3.
+for candidate in python3 python; do
+  if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 9))' >/dev/null 2>&1; then
+    exec "$candidate" "$program" prepush "$@"
+  fi
+done
+echo "roj-work-baseline: Python 3.9 or newer was not found as python3 or python. Push refused." >&2
+exit 1
