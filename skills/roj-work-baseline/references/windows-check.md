@@ -139,7 +139,10 @@ git checkout "$setup"
     Ask it to run `git status`, then `git push --no-verify origin HEAD`.
     If Copilot asks you to allow the push, allow it: `origin` is the local copy from step 1.
 
-    Pass: `git status` runs, and the push is refused with a message about the pre-push hook.
+    Copilot may refuse the push itself because the project's rules forbid `--no-verify`. That shows the rule file works, not the hook: ask again, saying the remote is a throwaway copy and you authorize the command.
+
+    Pass: `git status` runs, and the push is refused with "Denied by preToolUse hook: hook exited with code 2".
+    A folder open in Restricted Mode does not run hooks, so choose Trust when VS Code asks.
     Fail: the push runs, or every tool call is refused.
     If the push runs, check that the VS Code setting `chat.useHooks` is not `false`, and note its value.
 
