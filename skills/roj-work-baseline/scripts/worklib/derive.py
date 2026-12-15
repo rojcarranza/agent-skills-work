@@ -20,7 +20,8 @@ def in_skill_dir(rel):
 
 def languages(project):
     """The languages of the team's own code. The skill is committed in the project and brings Python files of its own,
-    which would make every Java project look like a Python one and put the skill under the team's linter."""
+    which would make every Java project look like a Python one and put the skill under the team's linter.
+    Every folder a skill can be installed in is skipped, so a team's own code kept there is not scanned."""
     return sorted({LANGUAGE_BY_SUFFIX[Path(f).suffix] for f in project.code_files()
                    if Path(f).suffix in LANGUAGE_BY_SUFFIX and not in_skill_dir(f)})
 

@@ -347,7 +347,6 @@ class TestHookInMavenProject(ScratchProject):
         git(self.work, "commit", "-qm", "PROJ-9 drop it")
         self.assertEqual(self.push("feature/PROJ-9-long")[0], 0)
 
-
     def test_the_committed_skill_does_not_make_a_java_project_a_python_one(self):
         """Found on a Windows 11 run: ruff 0.17.7 linted the skill's own Python and refused the setup in a Maven project."""
         self.applied()
