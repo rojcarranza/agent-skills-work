@@ -348,6 +348,11 @@ class TestHookInMavenProject(ScratchProject):
         self.assertEqual(self.push("feature/PROJ-9-long")[0], 0)
 
 
+    def test_the_committed_skill_does_not_make_a_java_project_a_python_one(self):
+        """Found on a Windows 11 run: ruff 0.17.7 linted the skill's own Python and refused the setup in a Maven project."""
+        self.applied()
+        self.assertEqual(json.loads((self.work / ".baseline" / "profile.json").read_text())["languages"], ["java"])
+
     def test_the_generated_profile_picker_command_tolerates_modules_without_the_picked_class(self):
         self.applied()
         run = json.loads((self.work / ".baseline" / "profile.json").read_text())["picker"]["run"]
@@ -449,6 +454,15 @@ class TestApply(ScratchProject):
         self.assertIn("nothing to change", out)
         self.assertEqual(git(self.work, "rev-parse", "HEAD").stdout, head)
         self.assertEqual(git(self.work, "status", "--porcelain").stdout, "")
+
+    def test_the_derived_ruff_step_leaves_the_committed_skill_alone(self):
+        """Found on a Windows 11 run: the team's linter reported findings in the skill's own scripts."""
+        code = ("import sys; sys.path.insert(0, {!r}); from worklib import derive; from baselinelib.project import Project; "
+                "print(derive.lint_steps(Project({!r}), ['python'])['ruff'])").format(str(SKILL / "scripts"), str(self.work))
+        run = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stdout.strip(), "ruff check --quiet --output-format concise "
+                                             "--extend-exclude .github/skills,.agents/skills,.claude/skills .")
 
     def test_apply_commits_the_profile_answers_the_skill_wrote_before_it(self):
         """SKILL.md steps 4 and 5: the answers go into the profile, then apply runs on that uncommitted change."""

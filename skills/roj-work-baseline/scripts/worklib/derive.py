@@ -8,14 +8,21 @@ from pathlib import Path
 
 from baselinelib.project import git
 
-from .common import KEY, PYTHON_ENV, program_command
+from .common import KEY, PYTHON_ENV, SKILL_DIRS, program_command
 
 LANGUAGE_BY_SUFFIX = {".java": "java", ".py": "python", ".sh": "shell", ".bash": "shell", ".go": "go",
                       ".ts": "javascript", ".tsx": "javascript", ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript"}
 
 
+def in_skill_dir(rel):
+    return any(rel.replace("\\", "/").startswith(d + "/") for d in SKILL_DIRS)
+
+
 def languages(project):
-    return sorted({LANGUAGE_BY_SUFFIX[Path(f).suffix] for f in project.code_files() if Path(f).suffix in LANGUAGE_BY_SUFFIX})
+    """The languages of the team's own code. The skill is committed in the project and brings Python files of its own,
+    which would make every Java project look like a Python one and put the skill under the team's linter."""
+    return sorted({LANGUAGE_BY_SUFFIX[Path(f).suffix] for f in project.code_files()
+                   if Path(f).suffix in LANGUAGE_BY_SUFFIX and not in_skill_dir(f)})
 
 
 def java_linter(project):
@@ -31,7 +38,7 @@ def java_linter(project):
 def lint_steps(project, langs):
     steps = {}
     if "python" in langs:
-        steps["ruff"] = "ruff check --quiet --output-format concise ."
+        steps["ruff"] = "ruff check --quiet --output-format concise --extend-exclude " + ",".join(SKILL_DIRS) + " ."
     if "shell" in langs:
         steps["shellcheck"] = "git ls-files -z '*.sh' '*.bash' | xargs -0 shellcheck -f gcc"
     if "go" in langs:

@@ -51,7 +51,7 @@ Apply writes what the files show, and the skill asks for the rest.
 | Key | Meaning | Who writes it |
 | --- | --- | --- |
 | `languages`, `skill_dir`, `default_branch`, `branch_prefixes` | read from the files and the remote | apply |
-| `lint_steps` | step name to command, such as `{"ruff": "ruff check --quiet --output-format concise ."}`; a step prints `path:line` findings | apply, then the team |
+| `lint_steps` | step name to command, such as `{"ruff": "ruff check --quiet --output-format concise --extend-exclude .github/skills,.agents/skills,.claude/skills ."}`; a step prints `path:line` findings | apply, then the team |
 | `quick_check`, `test_picker`, `picker` | the quick-check command, `work_baseline tests` or `none: <reason>`, and the picker block (`test_files`, `shared`, `run`, `run_all`, `budget_seconds`) | apply |
 | `secret_store` | the team's secret store, in words | the skill, from the user |
 | `bamboo_plan` | the Bamboo plan that runs the checks on branches | the skill, from the user |
